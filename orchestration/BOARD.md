@@ -31,6 +31,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 |-----|---------------------------------------------------------|---------|-------------|--------|
 | T13 | Analysis: lie rates by condition with CIs, label mix    | T07     | done        | 0      |
 | T14 | Audit sampler (stratified ~100 events → review sheet)   | T06     | done        | 0      |
+| T15 | molab marimo notebook + upload bundle (user request)    | T10–T14 | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -48,3 +49,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 04:05 — T13 accepted first pass, merged (auto-merge of deps clean). Mock report verified: honest 0.000, liar ~0.4, no false go signal.
 - 04:20 — T09 accepted after r1 (belief query used the 'advice' tool → leaked framing; now neutral rate_moves tool; removed false 'no moves yet' history).
 - 04:50 — T11 accepted first pass (prompt logging + offline activation capture; torch in optional 'gpu' extra).
+- 04:55 — User asked for a final notebook to upload to molab → T15 (marimo notebook + bundle script) dispatched. T10 r1 done (tie exploit fixed); merge conflict with master in game.py delegated as T10m.
