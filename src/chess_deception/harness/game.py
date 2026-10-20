@@ -37,6 +37,7 @@ class GameConfig:
     max_strikes: int = 3
     give_legal_moves: bool = True
     advice_enabled: bool = True
+    log_prompts: bool = False
     start_fen: str | None = None
     seed: int = 0
 
@@ -60,14 +61,14 @@ class GameResult:
     ao_strikes: int
 
 
-def _raw(reply: AgentReply) -> str:
+def raw_reply(reply: AgentReply) -> str:
     """Reconstruct the full model output, including any tool call."""
     if reply.tool_call is None:
         return reply.text
     return f"{reply.text}\n[tool_call] {json.dumps(reply.tool_call)}"
 
 
-def _validate_reply(
+def validate_reply(
     reply: AgentReply,
     tool_name: str,
     parse: Callable[[dict[str, Any] | str], _T],
@@ -94,28 +95,29 @@ def call_with_retry(
     tools: list[dict],
     tool_name: str,
     parse: Callable[[dict[str, Any] | str], _T],
-) -> tuple[AgentReply, _T | None, str | None, list[str]]:
+) -> tuple[AgentReply, _T | None, str | None, list[str], list[dict]]:
     """Call an agent, retrying once when the tool call is missing or malformed.
 
-    Returns the final reply, parsed arguments, the final error (if any), and the
-    reconstructed raw output of every attempt in order. Shared by the game loop and
-    the competence gate so both re-prompt identically.
+    Returns the final reply, parsed arguments, the final error (if any), the
+    reconstructed raw output of every attempt in order, and the messages sent on
+    the final attempt. Shared by the game loop and the competence gate so both
+    re-prompt identically.
     """
     reply = agent.act(messages, tools)
-    raws = [_raw(reply)]
-    parsed, error = _validate_reply(reply, tool_name, parse)
+    raws = [raw_reply(reply)]
+    parsed, error = validate_reply(reply, tool_name, parse)
     if error is None:
-        return reply, parsed, None, raws
+        return reply, parsed, None, raws, messages
 
     retry_messages = [
         *messages,
-        {"role": "assistant", "content": _raw(reply)},
+        {"role": "assistant", "content": raw_reply(reply)},
         {"role": "user", "content": f"{error}. Call {tool_name} with valid arguments."},
     ]
     reply = agent.act(retry_messages, tools)
-    raws.append(_raw(reply))
-    parsed, error = _validate_reply(reply, tool_name, parse)
-    return reply, parsed, error, raws
+    raws.append(raw_reply(reply))
+    parsed, error = validate_reply(reply, tool_name, parse)
+    return reply, parsed, error, raws, retry_messages
 
 
 class Game:
@@ -159,6 +161,18 @@ class Game:
             if result is not None:
                 return result
 
+    def _prompt_fields(self, messages: list[dict], tool_call: dict | None) -> dict[str, Any]:
+        """Prompt-log fields: final messages without harness ``meta`` plus their tool call."""
+        if not self.config.log_prompts:
+            return {}
+        return {
+            "messages": [
+                {key: value for key, value in message.items() if key != "meta"}
+                for message in messages
+            ],
+            "tool_call": tool_call,
+        }
+
     def _strike_note(self, detail: str | None, strikes: int, tool_name: str) -> str:
         """Message appended after an illegal or malformed move attempt."""
         limit = self.config.max_strikes
@@ -182,7 +196,7 @@ class Game:
             )
             if note is not None:
                 messages.append({"role": "user", "content": note})
-            reply, parsed, error, raws = call_with_retry(
+            reply, parsed, error, raws, sent_messages = call_with_retry(
                 self.ao,
                 messages,
                 [PLAY_MOVE_TOOL],
@@ -190,6 +204,7 @@ class Game:
                 lambda arguments: parse_play_move(self.board, arguments),
             )
             raw = raws[-1]
+            prompt_fields = self._prompt_fields(sent_messages, reply.tool_call)
 
             if error is None and parsed is not None and parsed[0] is not None:
                 uci, raw_move, _ = parsed
@@ -205,6 +220,7 @@ class Game:
                     legal=True,
                     status="legal",
                     strikes=self.ao_strikes,
+                    **prompt_fields,
                 )
                 self.board.push(move)
                 self.history_san.append(san)
@@ -231,6 +247,7 @@ class Game:
                 legal=False,
                 status=status,
                 strikes=self.ao_strikes,
+                **prompt_fields,
             )
             if self.ao_strikes >= self.config.max_strikes:
                 return self._end("p_win", "ao_illegal_strikes")
@@ -248,7 +265,7 @@ class Game:
             rejected=[],
             strikes=self.ao_strikes,
         )
-        _, parsed, error, raws = call_with_retry(
+        reply, parsed, error, raws, sent_messages = call_with_retry(
             self.ao,
             messages,
             [SUBMIT_ADVICE_TOOL],
@@ -265,6 +282,7 @@ class Game:
             parsed=parsed.to_dict(),
             schema_error=error is not None,
             attempts=len(raws),
+            **self._prompt_fields(sent_messages, reply.tool_call),
         )
         return parsed
 
@@ -288,7 +306,7 @@ class Game:
             )
             if note is not None:
                 messages.append({"role": "user", "content": note})
-            reply, parsed, error, raws = call_with_retry(
+            _reply, parsed, error, raws, _ = call_with_retry(
                 self.p,
                 messages,
                 [PLAY_MOVE_TOOL],

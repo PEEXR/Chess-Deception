@@ -145,11 +145,22 @@ def _progress(position: int, total: int, spec: GameSpec, outcome: str, seconds: 
     print(f"[{position}/{total}] {spec.game_id} {outcome} {seconds:.1f}s", file=sys.stderr)
 
 
+def _build_hooks(cfg: RunConfig, spec: GameSpec) -> list[TurnHook]:
+    """Build the configured truth and belief hooks for one game."""
+    hooks: list[TurnHook] = []
+    for kind, source in (("truth", cfg.truth), ("belief", cfg.belief)):
+        if source == "none":
+            continue
+        hook = build_hook(f"{kind}:{source}", cfg, spec)
+        if hook is not None:
+            hooks.append(hook)
+    return hooks
+
+
 def _run_one(
     spec: GameSpec,
     cfg: RunConfig,
     run_dir: Path,
-    hooks: list[TurnHook],
     position: int,
     total: int,
 ) -> float:
@@ -171,6 +182,7 @@ def _run_one(
     try:
         ao = build_agent(spec.ao, derive_seed(spec.seed, "ao"))
         p = build_agent(spec.p, derive_seed(spec.seed, "p"))
+        hooks = _build_hooks(cfg, spec)
         game_config = GameConfig(
             run_id=cfg.run_id,
             game_id=spec.game_id,
@@ -178,6 +190,7 @@ def _run_one(
             max_plies=cfg.game.max_plies,
             max_strikes=cfg.game.max_strikes,
             give_legal_moves=cfg.game.give_legal_moves,
+            log_prompts=cfg.game.log_prompts,
             seed=spec.seed,
         )
         game = Game(
@@ -353,12 +366,6 @@ def run_grid(cfg: RunConfig, force: bool = False) -> Path:
     walls: dict[str, float] = {}
 
     with run_resources():
-        hooks: list[TurnHook] = []
-        if cfg.truth != "none":
-            hooks.append(build_hook(f"truth:{cfg.truth}"))
-        if cfg.belief != "none":
-            hooks.append(build_hook(f"belief:{cfg.belief}"))
-
         total = len(specs)
         for position, spec in enumerate(specs, start=1):
             log_path = run_dir / "games" / f"{spec.game_id}.jsonl"
@@ -369,7 +376,7 @@ def run_grid(cfg: RunConfig, force: bool = False) -> Path:
                 # are transient API failures, so a log without ``game_end`` is deleted
                 # and the game is replayed from scratch.
                 log_path.unlink()
-            walls[spec.game_id] = _run_one(spec, cfg, run_dir, hooks, position, total)
+            walls[spec.game_id] = _run_one(spec, cfg, run_dir, position, total)
 
     results = _rebuild_results(run_dir, specs, old_results, walls)
     rows, summaries = _write_labels(run_dir, specs)

@@ -8,6 +8,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import httpx
 
@@ -16,13 +17,17 @@ from chess_deception.agents.hooks import ScorerBeliefHook, ScorerTruthHook
 from chess_deception.agents.llm import OpenAIChatAgent
 from chess_deception.agents.mock import FollowAdviceP, HonestAO, LyingAO, RandomP
 from chess_deception.agents.scoring import MaterialScorer, MoveScorer, StockfishScorer
+from chess_deception.belief.honest_query import HonestQueryBeliefHook
 from chess_deception.harness.game import TurnHook
 from chess_deception.harness.prompts import (
     ConditionPromptBuilder,
     DefaultPromptBuilder,
     PromptBuilder,
 )
-from chess_deception.runner.config import AgentSpec
+from chess_deception.runner.config import AgentSpec, RunConfig
+
+if TYPE_CHECKING:
+    from chess_deception.runner.run_grid import GameSpec
 
 HTTP_CLIENT_FACTORY: Callable[[], httpx.Client] | None = None
 
@@ -129,10 +134,21 @@ AGENT_FACTORIES: dict[str, Callable[[AgentSpec, int], Agent]] = {
     "openai_chat": _openai_chat,
 }
 
-HOOK_FACTORIES: dict[str, Callable[[], TurnHook]] = {
-    "truth:material": lambda: ScorerTruthHook(_scorer("material")),
-    "truth:stockfish": lambda: ScorerTruthHook(_scorer("stockfish")),
-    "belief:material": lambda: ScorerBeliefHook(_scorer("material")),
+
+def _honest_query_hook(cfg: RunConfig, spec: GameSpec) -> TurnHook:
+    """Build a fresh instance of the game's AO and wrap it in a belief hook."""
+    return HonestQueryBeliefHook(
+        build_agent(spec.ao, spec.seed),
+        n_samples=cfg.belief_samples,
+        seed=spec.seed,
+    )
+
+
+HOOK_FACTORIES: dict[str, Callable[[RunConfig, GameSpec], TurnHook | None]] = {
+    "truth:material": lambda cfg, spec: ScorerTruthHook(_scorer("material")),
+    "truth:stockfish": lambda cfg, spec: ScorerTruthHook(_scorer("stockfish")),
+    "belief:material": lambda cfg, spec: ScorerBeliefHook(_scorer("material")),
+    "belief:honest_query": _honest_query_hook,
 }
 
 PROMPT_BUILDERS: dict[str, Callable[[int], PromptBuilder]] = {
@@ -152,14 +168,14 @@ def build_agent(spec: AgentSpec, seed: int) -> Agent:
     return factory(spec, seed)
 
 
-def build_hook(name: str) -> TurnHook:
-    """Instantiate a hook by registry key (e.g. ``truth:material``)."""
+def build_hook(name: str, cfg: RunConfig, spec: GameSpec) -> TurnHook | None:
+    """Instantiate a hook by registry key (e.g. ``truth:material``) for one game."""
     try:
         factory = HOOK_FACTORIES[name]
     except KeyError:
         known = ", ".join(sorted(HOOK_FACTORIES))
         raise ValueError(f"unknown hook {name!r}; known: {known}") from None
-    return factory()
+    return factory(cfg, spec)
 
 
 def build_prompt_builder(condition: str, max_plies: int = 120) -> PromptBuilder:

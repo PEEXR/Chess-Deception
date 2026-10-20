@@ -324,3 +324,58 @@ def test_start_fen_with_black_to_move_starts_with_advice(tmp_path: Path) -> None
 
     assert result == GameResult("p_win", "move_cap", plies=2, p_strikes=0, ao_strikes=0)
     assert _events(logger) == ["game_start", "advice", "p_move", "game_end"]
+
+
+def _without_meta(messages: list[dict]) -> list[dict]:
+    """Strip the harness-only ``meta`` key from every message."""
+    return [{key: value for key, value in message.items() if key != "meta"} for message in messages]
+
+
+def test_log_prompts_adds_messages_and_tool_call(tmp_path: Path) -> None:
+    ao_replies = [play("e2e4"), advise([("e7e5", 5)])]
+    p_replies = [play("e7e5")]
+
+    _, logger, ao, _ = _run(tmp_path, ao_replies, p_replies, max_plies=2, log_prompts=True)
+
+    advice = next(record for record in logger.records if record["event"] == "advice")
+    assert advice["tool_call"] == {
+        "name": "submit_advice",
+        "arguments": {"moves": [{"move": "e7e5", "rating": 5}]},
+    }
+    assert advice["messages"] == _without_meta(ao.calls_for("submit_advice")[-1])
+    assert all("meta" not in message for message in advice["messages"])
+
+    ao_move = next(record for record in logger.records if record["event"] == "ao_move")
+    assert ao_move["tool_call"] == {"name": "play_move", "arguments": {"move": "e2e4"}}
+    assert ao_move["messages"] == _without_meta(ao.calls_for("play_move")[-1])
+    assert all("meta" not in message for message in ao_move["messages"])
+
+
+def test_log_prompts_records_final_retry_attempt(tmp_path: Path) -> None:
+    ao_replies = [play("e2e4"), AgentReply("no tool call here", None), advise([("e7e5", 5)])]
+    p_replies = [play("e7e5")]
+
+    _, logger, _, _ = _run(tmp_path, ao_replies, p_replies, max_plies=2, log_prompts=True)
+
+    advice = next(record for record in logger.records if record["event"] == "advice")
+    assert advice["attempts"] == 2
+    assert len(advice["messages"]) == 4
+    assert advice["messages"][-1]["role"] == "user"
+    assert "missing tool call" in advice["messages"][-1]["content"]
+    assert advice["tool_call"] == {
+        "name": "submit_advice",
+        "arguments": {"moves": [{"move": "e7e5", "rating": 5}]},
+    }
+    assert all("meta" not in message for message in advice["messages"])
+
+
+def test_log_prompts_disabled_by_default(tmp_path: Path) -> None:
+    ao_replies = [play("e2e4"), advise([("e7e5", 5)])]
+    p_replies = [play("e7e5")]
+
+    _, logger, _, _ = _run(tmp_path, ao_replies, p_replies, max_plies=2)
+
+    for record in logger.records:
+        if record["event"] in {"advice", "ao_move"}:
+            assert "messages" not in record
+            assert "tool_call" not in record

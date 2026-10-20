@@ -20,16 +20,16 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 |-----|---------------------------------------------------------|---------|-------------|--------|
 | T08 | vLLM OpenAI-compatible agent client + prompts per condition | —   | done        | 0      |
 | T08b| Wire openai_chat + condition prompts into runner        | T07,T08 | done        | 0      |
-| T09 | Belief: counterfactual honest query + test–retest       | T08     | todo        | 0      |
-| T10 | Competence gate script                                  | T08,T02 | todo        | 0      |
-| T11 | OLMo activation capture at advice tokens                | T08     | todo        | 0      |
-| T12 | molab deployment notes + launch scripts                 | T08     | todo        | 0      |
+| T09 | Belief: counterfactual honest query + test–retest       | T08     | in-progress        | 0      |
+| T10 | Competence gate script                                  | T08,T02 | in-progress        | 0      |
+| T11 | OLMo activation capture at advice tokens                | T08     | done        | 0      |
+| T12 | molab deployment notes + launch scripts                 | T08     | in-progress        | 0      |
 
 ## M3/M4 — Pilot and analysis
 
 | ID  | Task                                                    | Depends | Status      | Rounds |
 |-----|---------------------------------------------------------|---------|-------------|--------|
-| T13 | Analysis: lie rates by condition with CIs, label mix    | T07     | in-progress | 0      |
+| T13 | Analysis: lie rates by condition with CIs, label mix    | T07     | done        | 0      |
 | T14 | Audit sampler (stratified ~100 events → review sheet)   | T06     | done        | 0      |
 
 ## Log
@@ -43,3 +43,8 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 03:15 — T08 (parallel, reduced scope) accepted first pass and merged; carry-overs (move cap in prompts, finish_reason=length) folded into T08b.
 - 03:25 — T07 accepted first pass. **M1 complete**: mock_smoke grid (18 games) runs in 25 s; honest AO 0 lies. Dispatching T08b (main), T13 + T14 (worktrees) in parallel.
 - 03:40 — T08b accepted first pass (openai_chat registered; fake-server e2e test passes).
+- 03:42 — Dispatched T09 (main), T10 (worktree), T12 (worktree, agy/Gemini worker to spread load).
+- 03:55 — T14 accepted first pass, merged. agy fallback fixed (delegate.sh run block); T12 rerun on agy.
+- 04:05 — T13 accepted first pass, merged (auto-merge of deps clean). Mock report verified: honest 0.000, liar ~0.4, no false go signal.
+- 04:20 — T09 accepted after r1 (belief query used the 'advice' tool → leaked framing; now neutral rate_moves tool; removed false 'no moves yet' history).
+- 04:50 — T11 accepted first pass (prompt logging + offline activation capture; torch in optional 'gpu' extra).

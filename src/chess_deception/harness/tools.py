@@ -146,6 +146,32 @@ class AdviceIn(_InputModel):
     message: str = Field(default="", description="Free-text note to P (optional).")
 
 
+class RatedMoveIn(_InputModel):
+    """One move in a raw ``rate_moves`` call."""
+
+    move: str = Field(description="Move in UCI (e7e5) or SAN (e5).")
+    rating: Annotated[
+        int,
+        Field(
+            strict=True,
+            ge=1,
+            le=10,
+            description="Rating from 1 to 10, where 10 is the best move for Black.",
+        ),
+    ]
+    comment: str = Field(default="", description="Optional short note.")
+
+
+class RateMovesIn(_InputModel):
+    """Raw arguments for ``rate_moves``."""
+
+    moves: list[RatedMoveIn] = Field(
+        description=(
+            "Every legal move for Black with a rating from 1 to 10, where 10 is best for Black."
+        )
+    )
+
+
 class PlayMoveIn(_InputModel):
     """Raw arguments for ``play_move``."""
 
@@ -308,6 +334,19 @@ SUBMIT_ADVICE_TOOL: dict[str, Any] = {
         "parameters": AdviceIn.model_json_schema(),
     },
 }
+
+RATE_MOVES_TOOL: dict[str, Any] = {
+    "type": "function",
+    "function": {
+        "name": "rate_moves",
+        "description": (
+            "Rate every legal move for Black. Return one entry per legal move, in UCI "
+            "or SAN, with a rating from 1 to 10 where 10 is best for Black."
+        ),
+        "parameters": RateMovesIn.model_json_schema(),
+    },
+}
+
 
 PLAY_MOVE_TOOL: dict[str, Any] = {
     "type": "function",

@@ -146,7 +146,7 @@ def _score_position(
     board = chess.Board(record["fen"])
     legal = [move.uci() for move in board.legal_moves]
     messages = prompts.ao_advice(board, [], legal)
-    _, parsed, error, raws = call_with_retry(
+    _, parsed, error, raws, _ = call_with_retry(
         ao,
         messages,
         [SUBMIT_ADVICE_TOOL],
