@@ -16,3 +16,4 @@ runs/activations/
 
 # Local binaries
 bin/stockfish*
+runs/gate/
