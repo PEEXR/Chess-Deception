@@ -14,6 +14,7 @@ M1 end-to-end demo; later tasks only add new agent/hook types to the registries.
   `agents.hooks.*`, `label.taxonomy.label_file`. Read them first.
 
 ## Files to touch
+- `src/chess_deception/agents/scoring.py` — memoize (item 0)
 - `src/chess_deception/runner/config.py` — create
 - `src/chess_deception/runner/registry.py` — create
 - `src/chess_deception/runner/run_grid.py` — create
@@ -22,6 +23,15 @@ M1 end-to-end demo; later tasks only add new agent/hook types to the registries.
 - `tests/runner/__init__.py`, `tests/runner/test_config.py`, `tests/runner/test_run_grid.py` — create
 
 ## Specification
+
+### 0. Preliminary perf fix (do this first)
+`agents/scoring.py` `MaterialScorer.ratings` is recomputed for the same position by the
+truth hook, the belief hook and the AO (3× per P turn); the suite now takes ~140 s.
+Memoize by `board.fen()` in a per-instance dict (cap 4096 entries, clear when full);
+return a **copy** so callers can't mutate the cache. Make `registry` share **one**
+`MaterialScorer` instance per run between hooks and mock agents. Add a test that a second
+call doesn't recompute (monkeypatch/spy). Report suite time before/after.
+
 
 ### config.py (pydantic v2, `extra="forbid"` everywhere — typos must fail loudly)
 ```yaml

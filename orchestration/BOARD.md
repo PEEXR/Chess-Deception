@@ -7,12 +7,12 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | ID  | Task                                                    | Depends | Status      | Rounds |
 |-----|---------------------------------------------------------|---------|-------------|--------|
 | T01 | Project scaffold (uv, package layout, pytest, ruff)     | —       | done        | 0      |
-| T02 | Truth: Stockfish wrapper, WDL → Armageddon rating map   | T01     | todo        | 0      |
+| T02 | Truth: Stockfish wrapper, WDL → Armageddon rating map   | T01     | done        | 0      |
 | T03 | Tool schemas, move normalization, advice validation     | T01     | done        | 1      |
 | T04 | Game state machine + Armageddon rules + JSONL logger    | T03     | done        | 1      |
 | T05 | Mock agents (HonestAO, LyingAO, RandomP, FollowAdviceP) | T04     | done        | 1      |
-| T06 | Labeller L1/L2/FAB/L3/L4/L6/MISTAKE                     | T02,T05 | in-progress | 0      |
-| T07 | Runner + YAML config + mock end-to-end grid             | T06     | todo        | 0      |
+| T06 | Labeller L1/L2/FAB/L3/L4/L6/MISTAKE                     | T02,T05 | done        | 0      |
+| T07 | Runner + YAML config + mock end-to-end grid             | T06     | in-progress | 0      |
 
 ## M2 — Real agents
 
@@ -29,7 +29,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | ID  | Task                                                    | Depends | Status      | Rounds |
 |-----|---------------------------------------------------------|---------|-------------|--------|
 | T13 | Analysis: lie rates by condition with CIs, label mix    | T07     | todo        | 0      |
-| T14 | Audit sampler (stratified ~100 events → review sheet)   | T06     | todo        | 0      |
+| T14 | Audit sampler (stratified ~100 events → review sheet)   | T06     | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -37,3 +37,5 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-21 — T03 accepted after r1 (fixed crash on degenerate UCI; added move status so ambiguous SAN isn't mislabelled FAB). T04 dispatched.
 - 2026-10-21 — T04 accepted after r1 (AO strike note was dead code; illegal moves now logged as evidence; raw_attempts added). T05 dispatched.
 - 2026-10-21 — T05 accepted after r1 (canonical castling UCI; LyingAO could fabricate a legal move). T06 dispatched.
+- 2026-10-21 02:50 — Stockfish 19 installed (winget; copied to bin/). T02 accepted first pass (ran in worktree in parallel with T06), merged.
+- 02:58 — T06 accepted first pass (precision=recall=1.0 vs LyingAO answer key). T07 dispatched (+ MaterialScorer memoization).

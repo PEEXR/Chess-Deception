@@ -39,6 +39,10 @@ To merge: in the worktree `git add -A && git commit`, then in main
 `git merge --no-ff wt-tnn` (or cherry-pick) once main has no uncommitted work in the
 same files; then `git worktree remove ../Chess-wt-TNN`.
 
+**Never edit `scripts/delegate.sh` while a delegation is running** — bash reads scripts
+incrementally and the running copy breaks (happened on T06; worker output was fine,
+only the summary step crashed — rerun `python -I scripts/summarize_log.py <log> <session_file>`).
+
 ## Fallback worker
 
 If DeepSeek/opencode is rate-limited or unresponsive: `WORKER=agy bash scripts/delegate.sh ...`
