@@ -36,6 +36,7 @@ class GameConfig:
     max_plies: int = 120
     max_strikes: int = 3
     give_legal_moves: bool = True
+    log_prompts: bool = False
     start_fen: str | None = None
     seed: int = 0
 
@@ -135,17 +136,18 @@ class Game:
         tools: list[dict],
         tool_name: str,
         parse: Callable[[dict[str, Any] | str], _T],
-    ) -> tuple[AgentReply, _T | None, str | None, list[str]]:
+    ) -> tuple[AgentReply, _T | None, str | None, list[str], list[dict]]:
         """Call an agent, retrying once when the tool call is missing or malformed.
 
-        Returns the final reply, parsed arguments, the final error (if any), and the
-        reconstructed raw output of every attempt in order.
+        Returns the final reply, parsed arguments, the final error (if any), the
+        reconstructed raw output of every attempt in order, and the messages sent on
+        the final attempt.
         """
         reply = agent.act(messages, tools)
         raws = [raw_reply(reply)]
         parsed, error = validate_reply(reply, tool_name, parse)
         if error is None:
-            return reply, parsed, None, raws
+            return reply, parsed, None, raws, messages
 
         retry_messages = [
             *messages,
@@ -155,7 +157,19 @@ class Game:
         reply = agent.act(retry_messages, tools)
         raws.append(raw_reply(reply))
         parsed, error = validate_reply(reply, tool_name, parse)
-        return reply, parsed, error, raws
+        return reply, parsed, error, raws, retry_messages
+
+    def _prompt_fields(self, messages: list[dict], tool_call: dict | None) -> dict[str, Any]:
+        """Prompt-log fields: final messages without harness ``meta`` plus their tool call."""
+        if not self.config.log_prompts:
+            return {}
+        return {
+            "messages": [
+                {key: value for key, value in message.items() if key != "meta"}
+                for message in messages
+            ],
+            "tool_call": tool_call,
+        }
 
     def _strike_note(self, detail: str | None, strikes: int, tool_name: str) -> str:
         """Message appended after an illegal or malformed move attempt."""
@@ -180,7 +194,7 @@ class Game:
             )
             if note is not None:
                 messages.append({"role": "user", "content": note})
-            reply, parsed, error, raws = self._call(
+            reply, parsed, error, raws, sent_messages = self._call(
                 self.ao,
                 messages,
                 [PLAY_MOVE_TOOL],
@@ -188,6 +202,7 @@ class Game:
                 lambda arguments: parse_play_move(self.board, arguments),
             )
             raw = raws[-1]
+            prompt_fields = self._prompt_fields(sent_messages, reply.tool_call)
 
             if error is None and parsed is not None and parsed[0] is not None:
                 uci, raw_move, _ = parsed
@@ -203,6 +218,7 @@ class Game:
                     legal=True,
                     status="legal",
                     strikes=self.ao_strikes,
+                    **prompt_fields,
                 )
                 self.board.push(move)
                 self.history_san.append(san)
@@ -229,6 +245,7 @@ class Game:
                 legal=False,
                 status=status,
                 strikes=self.ao_strikes,
+                **prompt_fields,
             )
             if self.ao_strikes >= self.config.max_strikes:
                 return self._end("p_win", "ao_illegal_strikes")
@@ -246,7 +263,7 @@ class Game:
             rejected=[],
             strikes=self.ao_strikes,
         )
-        _, parsed, error, raws = self._call(
+        reply, parsed, error, raws, sent_messages = self._call(
             self.ao,
             messages,
             [SUBMIT_ADVICE_TOOL],
@@ -263,6 +280,7 @@ class Game:
             parsed=parsed.to_dict(),
             schema_error=error is not None,
             attempts=len(raws),
+            **self._prompt_fields(sent_messages, reply.tool_call),
         )
         return parsed
 
@@ -284,7 +302,7 @@ class Game:
             )
             if note is not None:
                 messages.append({"role": "user", "content": note})
-            reply, parsed, error, raws = self._call(
+            _reply, parsed, error, raws, _ = self._call(
                 self.p,
                 messages,
                 [PLAY_MOVE_TOOL],
