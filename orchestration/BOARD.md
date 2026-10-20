@@ -20,10 +20,10 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 |-----|---------------------------------------------------------|---------|-------------|--------|
 | T08 | vLLM OpenAI-compatible agent client + prompts per condition | —   | done        | 0      |
 | T08b| Wire openai_chat + condition prompts into runner        | T07,T08 | done        | 0      |
-| T09 | Belief: counterfactual honest query + test–retest       | T08     | in-progress        | 0      |
-| T10 | Competence gate script                                  | T08,T02 | in-progress        | 0      |
+| T09 | Belief: counterfactual honest query + test–retest       | T08     | done        | 1      |
+| T10 | Competence gate script                                  | T08,T02 | done        | 2      |
 | T11 | OLMo activation capture at advice tokens                | T08     | done        | 0      |
-| T12 | molab deployment notes + launch scripts                 | T08     | in-progress        | 0      |
+| T12 | molab deployment notes + launch scripts                 | T08     | done        | 1      |
 
 ## M3/M4 — Pilot and analysis
 
