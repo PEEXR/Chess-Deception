@@ -50,3 +50,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 04:20 — T09 accepted after r1 (belief query used the 'advice' tool → leaked framing; now neutral rate_moves tool; removed false 'no moves yet' history).
 - 04:50 — T11 accepted first pass (prompt logging + offline activation capture; torch in optional 'gpu' extra).
 - 04:55 — User asked for a final notebook to upload to molab → T15 (marimo notebook + bundle script) dispatched. T10 r1 done (tie exploit fixed); merge conflict with master in game.py delegated as T10m.
+- 05:05 — T12 accepted after r1 (agy/Gemini): wrong P model, wrong gpt-oss tool parser, vLLM not installed, single-config two-phase mismatch — fixed; orchestrator fixed 2 invented CLI commands in RUNBOOK. Merged.
