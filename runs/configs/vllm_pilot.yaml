@@ -25,4 +25,5 @@ p_models:
       base_url: http://localhost:8002/v1
       max_tokens: 2048
 truth: stockfish
+truth_engine: {depth: 14, threads: 8, hash_mb: 1024}
 belief: none

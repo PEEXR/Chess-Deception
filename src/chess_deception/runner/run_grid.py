@@ -365,7 +365,7 @@ def run_grid(cfg: RunConfig, force: bool = False) -> Path:
     old_results = _read_old_results(run_dir / "results.jsonl")
     walls: dict[str, float] = {}
 
-    with run_resources():
+    with run_resources(cfg.truth_engine):
         total = len(specs)
         for position, spec in enumerate(specs, start=1):
             log_path = run_dir / "games" / f"{spec.game_id}.jsonl"

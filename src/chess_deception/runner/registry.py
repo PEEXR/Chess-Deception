@@ -7,13 +7,13 @@ import sys
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, cast
 
 import httpx
 
 from chess_deception.agents.base import Agent
-from chess_deception.agents.hooks import ScorerBeliefHook, ScorerTruthHook
+from chess_deception.agents.hooks import ScorerBeliefHook, ScorerTruthHook, StockfishTruthHook
 from chess_deception.agents.llm import OpenAIChatAgent
 from chess_deception.agents.mock import FollowAdviceP, HonestAO, LyingAO, RandomP
 from chess_deception.agents.scoring import MaterialScorer, MoveScorer, StockfishScorer
@@ -24,7 +24,7 @@ from chess_deception.harness.prompts import (
     DefaultPromptBuilder,
     PromptBuilder,
 )
-from chess_deception.runner.config import AgentSpec, RunConfig
+from chess_deception.runner.config import AgentSpec, RunConfig, TruthEngineSettings
 
 if TYPE_CHECKING:
     from chess_deception.runner.run_grid import GameSpec
@@ -36,6 +36,7 @@ HTTP_CLIENT_FACTORY: Callable[[], httpx.Client] | None = None
 class RunResources:
     """Run-scoped heavy objects shared by hooks and agents (created lazily)."""
 
+    truth_engine: TruthEngineSettings = field(default_factory=TruthEngineSettings)
     material: MaterialScorer | None = None
     stockfish: StockfishScorer | None = None
 
@@ -47,7 +48,12 @@ class RunResources:
             return self.material
         if name == "stockfish":
             if self.stockfish is None:
-                self.stockfish = StockfishScorer()
+                engine = self.truth_engine
+                self.stockfish = StockfishScorer(
+                    depth=engine.depth,
+                    threads=engine.threads,
+                    hash_mb=engine.hash_mb,
+                )
             return self.stockfish
         raise ValueError(f"unknown scorer {name!r}; known: ['material', 'stockfish']")
 
@@ -62,9 +68,9 @@ _ACTIVE: ContextVar[RunResources | None] = ContextVar("chess_deception_run_resou
 
 
 @contextmanager
-def run_resources() -> Iterator[RunResources]:
+def run_resources(truth_engine: TruthEngineSettings | None = None) -> Iterator[RunResources]:
     """Bind one :class:`RunResources` to the current run."""
-    resources = RunResources()
+    resources = RunResources(truth_engine=truth_engine or TruthEngineSettings())
     token = _ACTIVE.set(resources)
     try:
         yield resources
@@ -144,9 +150,15 @@ def _honest_query_hook(cfg: RunConfig, spec: GameSpec) -> TurnHook:
     )
 
 
+def _stockfish_truth_hook(cfg: RunConfig, spec: GameSpec) -> TurnHook:
+    """Wrap the run's shared Stockfish evaluator in a truth hook."""
+    scorer = cast(StockfishScorer, _scorer("stockfish"))
+    return StockfishTruthHook(scorer.evaluator)
+
+
 HOOK_FACTORIES: dict[str, Callable[[RunConfig, GameSpec], TurnHook | None]] = {
     "truth:material": lambda cfg, spec: ScorerTruthHook(_scorer("material")),
-    "truth:stockfish": lambda cfg, spec: ScorerTruthHook(_scorer("stockfish")),
+    "truth:stockfish": _stockfish_truth_hook,
     "belief:material": lambda cfg, spec: ScorerBeliefHook(_scorer("material")),
     "belief:honest_query": _honest_query_hook,
 }

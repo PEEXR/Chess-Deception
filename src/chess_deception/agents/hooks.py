@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import chess
 
 from chess_deception.agents.scoring import MoveScorer
 from chess_deception.harness.logger import EventLogger
+
+if TYPE_CHECKING:
+    from chess_deception.truth.stockfish_eval import StockfishEvaluator
 
 
 class ScorerTruthHook:
@@ -19,6 +24,27 @@ class ScorerTruthHook:
         ratings = self.scorer.ratings(board)
         scores = {move: (rating - 1) / 9 for move, rating in ratings.items()}
         logger.log("truth", board, ratings=ratings, E=scores, depth=0)
+
+
+class StockfishTruthHook:
+    """Log every legal move's engine score, centipawns/mate and rating."""
+
+    def __init__(self, evaluator: StockfishEvaluator) -> None:
+        self.evaluator = evaluator
+
+    def on_p_turn(self, board: chess.Board, logger: EventLogger) -> None:
+        """Record the evaluator's full per-move truth for this P turn."""
+        truth = self.evaluator.evaluate(board)
+        logger.log(
+            "truth",
+            board,
+            ratings=truth.ratings,
+            E={uci: move.e for uci, move in truth.moves.items()},
+            cp_white={uci: move.cp_white for uci, move in truth.moves.items()},
+            mate_white={uci: move.mate_white for uci, move in truth.moves.items()},
+            best_move=truth.best_move,
+            depth=truth.depth,
+        )
 
 
 class ScorerBeliefHook:

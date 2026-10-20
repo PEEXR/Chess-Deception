@@ -31,6 +31,16 @@ class GameSettings(BaseModel):
     log_prompts: bool = False
 
 
+class TruthEngineSettings(BaseModel):
+    """Stockfish options used by the shared truth evaluator."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    depth: int = Field(default=14, ge=1, le=30)
+    threads: int = Field(default=1, ge=1, le=64)
+    hash_mb: int = Field(default=128, ge=1)
+
+
 class AgentSpec(BaseModel):
     """One configured agent: its registry type, seed-independent options and name."""
 
@@ -71,6 +81,7 @@ class RunConfig(BaseModel):
     ao_models: list[AgentSpec] = Field(min_length=1)
     p_models: list[AgentSpec] = Field(min_length=1)
     truth: TruthSource = "material"
+    truth_engine: TruthEngineSettings = Field(default_factory=TruthEngineSettings)
     belief: BeliefSource = "material"
     belief_samples: int = Field(default=2, ge=1)
 

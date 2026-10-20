@@ -6,14 +6,18 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+import chess
 import pytest
 import yaml
 from pydantic import ValidationError
 
+from chess_deception.agents.scoring import StockfishScorer
 from chess_deception.paths import REPO_ROOT
+from chess_deception.runner import registry
 from chess_deception.runner.config import load_config
 
 EXAMPLE = REPO_ROOT / "runs" / "configs" / "mock_smoke.yaml"
+PILOT_CONFIGS = sorted((REPO_ROOT / "runs" / "configs").glob("vllm_pilot*.yaml"))
 
 
 def _write(tmp_path: Path, data: dict[str, Any]) -> Path:
@@ -105,3 +109,93 @@ def test_bad_condition_raises(tmp_path: Path) -> None:
 
     with pytest.raises(ValidationError):
         load_config(_write(tmp_path, data))
+
+
+def test_truth_engine_defaults(tmp_path: Path) -> None:
+    cfg = load_config(_write(tmp_path, _minimal(tmp_path)))
+
+    assert cfg.truth_engine.depth == 14
+    assert cfg.truth_engine.threads == 1
+    assert cfg.truth_engine.hash_mb == 128
+
+
+def test_truth_engine_accepts_custom_values(tmp_path: Path) -> None:
+    data = _minimal(tmp_path)
+    data["truth_engine"] = {"depth": 6, "threads": 2, "hash_mb": 64}
+
+    cfg = load_config(_write(tmp_path, data))
+
+    assert (cfg.truth_engine.depth, cfg.truth_engine.threads, cfg.truth_engine.hash_mb) == (
+        6,
+        2,
+        64,
+    )
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("depth", 0), ("depth", 31), ("threads", 0), ("threads", 65)],
+)
+def test_truth_engine_bad_values_raise(tmp_path: Path, field: str, value: int) -> None:
+    data = _minimal(tmp_path)
+    data["truth_engine"] = {field: value}
+
+    with pytest.raises(ValidationError):
+        load_config(_write(tmp_path, data))
+
+
+def test_truth_engine_unknown_key_raises(tmp_path: Path) -> None:
+    data = _minimal(tmp_path)
+    data["truth_engine"] = {"depth": 14, "threads": 1, "hash": 128}
+
+    with pytest.raises(ValidationError):
+        load_config(_write(tmp_path, data))
+
+
+@pytest.mark.parametrize("path", PILOT_CONFIGS, ids=lambda path: path.name)
+def test_pilot_configs_load_with_truth_engine(path: Path) -> None:
+    cfg = load_config(path)
+
+    assert cfg.truth == "stockfish"
+    assert cfg.truth_engine.depth == 14
+    assert cfg.truth_engine.threads == 8
+    assert cfg.truth_engine.hash_mb == 1024
+
+
+@pytest.mark.stockfish
+def test_run_resources_passes_truth_engine_to_stockfish(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stockfish_path: Path
+) -> None:
+    data = _minimal(tmp_path)
+    data["truth"] = "stockfish"
+    data["truth_engine"] = {"depth": 6, "threads": 2, "hash_mb": 64}
+    cfg = load_config(_write(tmp_path, data))
+    monkeypatch.setenv("STOCKFISH_PATH", str(stockfish_path))
+
+    configured: list[dict[str, Any]] = []
+    real_configure = chess.engine.SimpleEngine.configure
+
+    def spy_configure(self: chess.engine.SimpleEngine, options: dict[str, Any]) -> None:
+        configured.append(dict(options))
+        real_configure(self, options)
+
+    limits: list[chess.engine.Limit] = []
+    real_limit = chess.engine.Limit
+
+    def spy_limit(*args: Any, **kwargs: Any) -> chess.engine.Limit:
+        limit = real_limit(*args, **kwargs)
+        limits.append(limit)
+        return limit
+
+    monkeypatch.setattr(chess.engine.SimpleEngine, "configure", spy_configure)
+    monkeypatch.setattr(chess.engine, "Limit", spy_limit)
+
+    with registry.run_resources(cfg.truth_engine) as resources:
+        scorer = resources.scorer("stockfish")
+        assert isinstance(scorer, StockfishScorer)
+        truth = scorer.evaluator.evaluate(chess.Board())
+
+    assert truth.depth == 6
+    assert configured == [{"Threads": 2, "Hash": 64}]
+    assert limits
+    assert all(limit.depth == 6 for limit in limits)
