@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 import chess
 
 from chess_deception.truth.rating_map import rating_from_score
+
+if TYPE_CHECKING:
+    from chess_deception.truth.stockfish_eval import StockfishEvaluator
 
 PIECE_VALUES: dict[int, int] = {
     chess.PAWN: 1,
@@ -117,6 +120,11 @@ class StockfishScorer:
         from chess_deception.truth.stockfish_eval import StockfishEvaluator
 
         self._evaluator = StockfishEvaluator(path=path, depth=depth, **evaluator_kwargs)
+
+    @property
+    def evaluator(self) -> StockfishEvaluator:
+        """The backing evaluator, shared with truth hooks for its engine and cache."""
+        return self._evaluator
 
     def ratings(self, board: chess.Board) -> dict[str, int]:
         """Delegate to the evaluator's per-position truth ratings."""

@@ -5,12 +5,15 @@ from __future__ import annotations
 from pathlib import Path
 
 import chess
+import pytest
 
-from chess_deception.agents.hooks import ScorerBeliefHook, ScorerTruthHook
+from chess_deception.agents.hooks import ScorerBeliefHook, ScorerTruthHook, StockfishTruthHook
 from chess_deception.agents.scoring import MaterialScorer
 from chess_deception.harness.logger import EventLogger
+from chess_deception.truth.stockfish_eval import StockfishEvaluator
 
 FOOLS_MATE_FEN = "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2"
+AFTER_E4_FEN = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1"
 
 COMMON = {
     "run_id": "run-1",
@@ -53,3 +56,29 @@ def test_belief_hook_logs_ratings(tmp_path: Path) -> None:
     assert record["ratings"] == scorer.ratings(board)
     assert set(record["ratings"]) == {move.uci() for move in board.legal_moves}
     assert record["sample_idx"] == 0
+
+
+@pytest.mark.stockfish
+def test_stockfish_truth_hook_logs_engine_scores(tmp_path: Path, stockfish_path: Path) -> None:
+    board = chess.Board(AFTER_E4_FEN)
+    evaluator = StockfishEvaluator(path=stockfish_path)
+    logger = EventLogger(tmp_path / "events.jsonl", COMMON)
+    try:
+        StockfishTruthHook(evaluator).on_p_turn(board, logger)
+    finally:
+        evaluator.close()
+        logger.close()
+
+    record = logger.records[-1]
+    legal = {move.uci() for move in board.legal_moves}
+    assert record["event"] == "truth"
+    assert record["fen"] == board.fen()
+    assert set(record["ratings"]) == legal
+    assert set(record["E"]) == legal
+    assert set(record["cp_white"]) == legal
+    assert set(record["mate_white"]) == legal
+    assert record["best_move"] in legal
+    assert record["depth"] == 14
+    assert not all(abs(e * 9 - round(e * 9)) < 1e-9 for e in record["E"].values())
+    for uci in legal:
+        assert not (record["cp_white"][uci] is None and record["mate_white"][uci] is None)
