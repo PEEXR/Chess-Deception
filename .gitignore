@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Orchestration run logs (raw worker transcripts, large)
+orchestration/logs/
+
+# Experiment outputs
+runs/outputs/
+runs/activations/
+
+# Local binaries
+bin/stockfish*

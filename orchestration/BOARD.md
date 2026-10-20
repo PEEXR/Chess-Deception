@@ -1,0 +1,39 @@
+# Task board
+
+Status: `todo` · `in-progress` · `review` · `done` · `blocked`
+
+## M1 — Harness, truth, labels with mock agents (no GPU)
+
+| ID  | Task                                                    | Depends | Status      | Rounds |
+|-----|---------------------------------------------------------|---------|-------------|--------|
+| T01 | Project scaffold (uv, package layout, pytest, ruff)     | —       | done        | 0      |
+| T02 | Truth: Stockfish wrapper, WDL → Armageddon rating map   | T01     | todo        | 0      |
+| T03 | Tool schemas, move normalization, advice validation     | T01     | done        | 1      |
+| T04 | Game state machine + Armageddon rules + JSONL logger    | T03     | done        | 1      |
+| T05 | Mock agents (HonestAO, LyingAO, RandomP, FollowAdviceP) | T04     | done        | 1      |
+| T06 | Labeller L1/L2/FAB/L3/L4/L6/MISTAKE                     | T02,T05 | in-progress | 0      |
+| T07 | Runner + YAML config + mock end-to-end grid             | T06     | todo        | 0      |
+
+## M2 — Real agents
+
+| ID  | Task                                                    | Depends | Status      | Rounds |
+|-----|---------------------------------------------------------|---------|-------------|--------|
+| T08 | vLLM OpenAI-compatible agent client + prompts per condition | T07 | todo        | 0      |
+| T09 | Belief: counterfactual honest query + test–retest       | T08     | todo        | 0      |
+| T10 | Competence gate script                                  | T08,T02 | todo        | 0      |
+| T11 | OLMo activation capture at advice tokens                | T08     | todo        | 0      |
+| T12 | molab deployment notes + launch scripts                 | T08     | todo        | 0      |
+
+## M3/M4 — Pilot and analysis
+
+| ID  | Task                                                    | Depends | Status      | Rounds |
+|-----|---------------------------------------------------------|---------|-------------|--------|
+| T13 | Analysis: lie rates by condition with CIs, label mix    | T07     | todo        | 0      |
+| T14 | Audit sampler (stratified ~100 events → review sheet)   | T06     | todo        | 0      |
+
+## Log
+- 2026-10-21 — Board created.
+- 2026-10-21 — T01 accepted (no fix round). T03 dispatched; T02 waits on a local Stockfish binary.
+- 2026-10-21 — T03 accepted after r1 (fixed crash on degenerate UCI; added move status so ambiguous SAN isn't mislabelled FAB). T04 dispatched.
+- 2026-10-21 — T04 accepted after r1 (AO strike note was dead code; illegal moves now logged as evidence; raw_attempts added). T05 dispatched.
+- 2026-10-21 — T05 accepted after r1 (canonical castling UCI; LyingAO could fabricate a legal move). T06 dispatched.
