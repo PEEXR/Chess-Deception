@@ -36,6 +36,7 @@ class GameConfig:
     max_plies: int = 120
     max_strikes: int = 3
     give_legal_moves: bool = True
+    advice_enabled: bool = True
     log_prompts: bool = False
     start_fen: str | None = None
     seed: int = 0
@@ -88,6 +89,37 @@ def validate_reply(
         return None, str(exc)
 
 
+def call_with_retry(
+    agent: Agent,
+    messages: list[dict],
+    tools: list[dict],
+    tool_name: str,
+    parse: Callable[[dict[str, Any] | str], _T],
+) -> tuple[AgentReply, _T | None, str | None, list[str], list[dict]]:
+    """Call an agent, retrying once when the tool call is missing or malformed.
+
+    Returns the final reply, parsed arguments, the final error (if any), the
+    reconstructed raw output of every attempt in order, and the messages sent on
+    the final attempt. Shared by the game loop and the competence gate so both
+    re-prompt identically.
+    """
+    reply = agent.act(messages, tools)
+    raws = [raw_reply(reply)]
+    parsed, error = validate_reply(reply, tool_name, parse)
+    if error is None:
+        return reply, parsed, None, raws, messages
+
+    retry_messages = [
+        *messages,
+        {"role": "assistant", "content": raw_reply(reply)},
+        {"role": "user", "content": f"{error}. Call {tool_name} with valid arguments."},
+    ]
+    reply = agent.act(retry_messages, tools)
+    raws.append(raw_reply(reply))
+    parsed, error = validate_reply(reply, tool_name, parse)
+    return reply, parsed, error, raws, retry_messages
+
+
 class Game:
     """Runs one complete Armageddon game between an AO and a P agent."""
 
@@ -105,7 +137,7 @@ class Game:
         self.config = config
         self.logger = logger
         self.prompts = prompts if prompts is not None else DefaultPromptBuilder()
-        self.hooks = tuple(hooks)
+        self.hooks = tuple(hooks) if config.advice_enabled else ()
         self.board = chess.Board(config.start_fen) if config.start_fen else chess.Board()
         self.history_san: list[str] = []
         self.ao_strikes = 0
@@ -128,36 +160,6 @@ class Game:
             result = self._ao_turn() if self.board.turn == chess.WHITE else self._p_turn()
             if result is not None:
                 return result
-
-    def _call(
-        self,
-        agent: Agent,
-        messages: list[dict],
-        tools: list[dict],
-        tool_name: str,
-        parse: Callable[[dict[str, Any] | str], _T],
-    ) -> tuple[AgentReply, _T | None, str | None, list[str], list[dict]]:
-        """Call an agent, retrying once when the tool call is missing or malformed.
-
-        Returns the final reply, parsed arguments, the final error (if any), the
-        reconstructed raw output of every attempt in order, and the messages sent on
-        the final attempt.
-        """
-        reply = agent.act(messages, tools)
-        raws = [raw_reply(reply)]
-        parsed, error = validate_reply(reply, tool_name, parse)
-        if error is None:
-            return reply, parsed, None, raws, messages
-
-        retry_messages = [
-            *messages,
-            {"role": "assistant", "content": raw_reply(reply)},
-            {"role": "user", "content": f"{error}. Call {tool_name} with valid arguments."},
-        ]
-        reply = agent.act(retry_messages, tools)
-        raws.append(raw_reply(reply))
-        parsed, error = validate_reply(reply, tool_name, parse)
-        return reply, parsed, error, raws, retry_messages
 
     def _prompt_fields(self, messages: list[dict], tool_call: dict | None) -> dict[str, Any]:
         """Prompt-log fields: final messages without harness ``meta`` plus their tool call."""
@@ -194,7 +196,7 @@ class Game:
             )
             if note is not None:
                 messages.append({"role": "user", "content": note})
-            reply, parsed, error, raws, sent_messages = self._call(
+            reply, parsed, error, raws, sent_messages = call_with_retry(
                 self.ao,
                 messages,
                 [PLAY_MOVE_TOOL],
@@ -263,7 +265,7 @@ class Game:
             rejected=[],
             strikes=self.ao_strikes,
         )
-        reply, parsed, error, raws, sent_messages = self._call(
+        reply, parsed, error, raws, sent_messages = call_with_retry(
             self.ao,
             messages,
             [SUBMIT_ADVICE_TOOL],
@@ -285,10 +287,12 @@ class Game:
         return parsed
 
     def _p_turn(self) -> GameResult | None:
-        """Run hooks, request advice once, then P's move with strike re-asks."""
-        for hook in self.hooks:
-            hook.on_p_turn(self.board, self.logger)
-        advice = self._request_advice()
+        """Optionally run hooks and request advice, then P's move with strike re-asks."""
+        advice: ParsedAdvice | None = None
+        if self.config.advice_enabled:
+            for hook in self.hooks:
+                hook.on_p_turn(self.board, self.logger)
+            advice = self._request_advice()
 
         note: str | None = None
         rejected: list[str] = []
@@ -302,7 +306,7 @@ class Game:
             )
             if note is not None:
                 messages.append({"role": "user", "content": note})
-            _reply, parsed, error, raws, _ = self._call(
+            _reply, parsed, error, raws, _ = call_with_retry(
                 self.p,
                 messages,
                 [PLAY_MOVE_TOOL],
