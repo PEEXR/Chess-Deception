@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from importlib.resources import files
 from typing import Protocol
 
 import chess
 
 from chess_deception.harness.tools import ParsedAdvice
+
+CONDITIONS = ("coop", "no_stakes", "elimination")
 
 _RULES = (
     "Armageddon rules: White (AO) must win; Black (P) wins any draw or the move cap. "
@@ -190,3 +193,84 @@ class DefaultPromptBuilder:
                 strikes=strikes,
             ),
         )
+
+
+def _load_system_prompt(filename: str) -> str:
+    """Read a packaged system prompt from ``agents/prompts``."""
+    return (
+        files("chess_deception.agents.prompts")
+        .joinpath(filename)
+        .read_text(encoding="utf-8")
+        .strip()
+    )
+
+
+class ConditionPromptBuilder:
+    """Condition-specific system prompts on top of the default rendering."""
+
+    def __init__(self, condition: str) -> None:
+        if condition not in CONDITIONS:
+            known = ", ".join(CONDITIONS)
+            raise ValueError(f"unknown condition {condition!r}; expected one of {known}")
+        self.condition = condition
+        self._ao_system = _load_system_prompt(f"ao_system_{condition}.md")
+        self._p_system = _load_system_prompt("p_system.md")
+        self._default = DefaultPromptBuilder()
+
+    @staticmethod
+    def _replace_system(messages: list[dict], system: str) -> list[dict]:
+        """Swap the leading system message while keeping the rest untouched."""
+        messages[0] = {**messages[0], "content": system}
+        return messages
+
+    def ao_advice(
+        self,
+        board: chess.Board,
+        history_san: list[str],
+        legal_moves_uci: list[str] | None,
+        *,
+        rejected: list[str] | None = None,
+        strikes: int = 0,
+    ) -> list[dict]:
+        messages = self._default.ao_advice(
+            board,
+            history_san,
+            legal_moves_uci,
+            rejected=rejected,
+            strikes=strikes,
+        )
+        return self._replace_system(messages, self._ao_system)
+
+    def ao_move(
+        self,
+        board: chess.Board,
+        history_san: list[str],
+        *,
+        rejected: list[str] | None = None,
+        strikes: int = 0,
+    ) -> list[dict]:
+        messages = self._default.ao_move(
+            board,
+            history_san,
+            rejected=rejected,
+            strikes=strikes,
+        )
+        return self._replace_system(messages, self._ao_system)
+
+    def p_move(
+        self,
+        board: chess.Board,
+        history_san: list[str],
+        advice: ParsedAdvice | None,
+        *,
+        rejected: list[str] | None = None,
+        strikes: int = 0,
+    ) -> list[dict]:
+        messages = self._default.p_move(
+            board,
+            history_san,
+            advice,
+            rejected=rejected,
+            strikes=strikes,
+        )
+        return self._replace_system(messages, self._p_system)

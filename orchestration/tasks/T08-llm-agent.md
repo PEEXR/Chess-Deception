@@ -2,6 +2,12 @@
 
 **Milestone:** M2 · **Depends on:** T07 · **Est. size:** L
 
+## PARALLEL MODE — reduced scope for this run
+`runner/registry.py` does not exist yet (another task is building it). In this run:
+**do NOT** create/modify anything under `src/chess_deception/runner/`, do NOT create
+`runs/configs/vllm_pilot.yaml`, and skip the two runner-related acceptance criteria.
+Everything else (llm.py, prompts, ConditionPromptBuilder, their tests) is in scope.
+
 ## Goal
 Real models can play: an `Agent` that talks to any OpenAI-compatible endpoint (vLLM on
 the GPU box), robust to models that don't emit native tool calls, plus condition-specific
