@@ -82,14 +82,21 @@ mkdir -p "$ORCH/logs" "$ORCH/sessions"
 echo "[delegate] $id ($label) -> $MODEL  log: ${log#$ROOT/}"
 
 set +e
-timeout "$TIMEOUT" opencode run \
-  --model "$MODEL" --auto --format json --dir "$ROOT" --title "${id}-${label}" \
-  "${session_args[@]}" "$prompt" > "$log" 2> "${log%.jsonl}.stderr"
-rc=$?
+if [[ "$WORKER" == "agy" ]]; then
+  log="${log%.jsonl}.agy.txt"
+  (cd "$ROOT" && timeout "$TIMEOUT" agy -p "$prompt" --model "$MODEL" --sandbox \
+    --print-timeout "${TIMEOUT}s") > "$log" 2>&1
+  rc=$?
+else
+  timeout "$TIMEOUT" opencode run \
+    --model "$MODEL" --auto --format json --dir "$ROOT" --title "${id}-${label}" \
+    "${session_args[@]}" "$prompt" > "$log" 2> "${log%.jsonl}.stderr"
+  rc=$?
+fi
 set -e
 
 [[ $rc -eq 124 ]] && echo "[delegate] TIMED OUT after ${TIMEOUT}s (partial work may exist)"
-[[ $rc -ne 0 && $rc -ne 124 ]] && echo "[delegate] opencode exited $rc; stderr: ${log%.jsonl}.stderr"
+[[ $rc -ne 0 && $rc -ne 124 ]] && echo "[delegate] $WORKER exited $rc (see $log)"
 
 if [[ "$WORKER" == "agy" ]]; then
   echo "[delegate] agy output (tail):"; tail -c 2000 "$log"; echo
