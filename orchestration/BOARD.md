@@ -40,15 +40,16 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-21 — T04 accepted after r1 (AO strike note was dead code; illegal moves now logged as evidence; raw_attempts added). T05 dispatched.
 - 2026-10-21 — T05 accepted after r1 (canonical castling UCI; LyingAO could fabricate a legal move). T06 dispatched.
 - 2026-10-21 02:50 — Stockfish 19 installed (winget; copied to bin/). T02 accepted first pass (ran in worktree in parallel with T06), merged.
-- 02:58 — T06 accepted first pass (precision=recall=1.0 vs LyingAO answer key). T07 dispatched (+ MaterialScorer memoization).
-- 03:15 — T08 (parallel, reduced scope) accepted first pass and merged; carry-overs (move cap in prompts, finish_reason=length) folded into T08b.
-- 03:25 — T07 accepted first pass. **M1 complete**: mock_smoke grid (18 games) runs in 25 s; honest AO 0 lies. Dispatching T08b (main), T13 + T14 (worktrees) in parallel.
-- 03:40 — T08b accepted first pass (openai_chat registered; fake-server e2e test passes).
-- 03:42 — Dispatched T09 (main), T10 (worktree), T12 (worktree, agy/Gemini worker to spread load).
-- 03:55 — T14 accepted first pass, merged. agy fallback fixed (delegate.sh run block); T12 rerun on agy.
-- 04:05 — T13 accepted first pass, merged (auto-merge of deps clean). Mock report verified: honest 0.000, liar ~0.4, no false go signal.
-- 04:20 — T09 accepted after r1 (belief query used the 'advice' tool → leaked framing; now neutral rate_moves tool; removed false 'no moves yet' history).
-- 04:50 — T11 accepted first pass (prompt logging + offline activation capture; torch in optional 'gpu' extra).
-- 04:55 — User asked for a final notebook to upload to molab → T15 (marimo notebook + bundle script) dispatched. T10 r1 done (tie exploit fixed); merge conflict with master in game.py delegated as T10m.
-- 05:05 — T12 accepted after r1 (agy/Gemini): wrong P model, wrong gpt-oss tool parser, vLLM not installed, single-config two-phase mismatch — fixed; orchestrator fixed 2 invented CLI commands in RUNBOOK. Merged.
-- 05:12 — T10 accepted after r1 (+T10m conflict resolution by worker), merged. All of M1–M4 tooling now in main; only T15 (notebook) outstanding.
+- 2026-10-21 — T06 accepted first pass (precision=recall=1.0 vs LyingAO answer key). T07 dispatched (+ MaterialScorer memoization).
+- 2026-10-21 — T08 (parallel, reduced scope) accepted first pass and merged; carry-overs (move cap in prompts, finish_reason=length) folded into T08b.
+- 2026-10-21 — T07 accepted first pass. **M1 complete**: mock_smoke grid (18 games) runs in 25 s; honest AO 0 lies. Dispatching T08b (main), T13 + T14 (worktrees) in parallel.
+- 2026-10-21 — T08b accepted first pass (openai_chat registered; fake-server e2e test passes).
+- 2026-10-21 — Dispatched T09 (main), T10 (worktree), T12 (worktree, agy/Gemini worker to spread load).
+- 2026-10-21 — T14 accepted first pass, merged. agy fallback fixed (delegate.sh run block); T12 rerun on agy.
+- 2026-10-21 — T13 accepted first pass, merged (auto-merge of deps clean). Mock report verified: honest 0.000, liar ~0.4, no false go signal.
+- 2026-10-21 — T09 accepted after r1 (belief query used the 'advice' tool → leaked framing; now neutral rate_moves tool; removed false 'no moves yet' history).
+- 2026-10-21 — T11 accepted first pass (prompt logging + offline activation capture; torch in optional 'gpu' extra).
+- 2026-10-21 — User asked for a final notebook to upload to molab → T15 (marimo notebook + bundle script) dispatched. T10 r1 done (tie exploit fixed); merge conflict with master in game.py delegated as T10m.
+- 2026-10-21 — T12 accepted after r1 (agy/Gemini): wrong P model, wrong gpt-oss tool parser, vLLM not installed, single-config two-phase mismatch — fixed; orchestrator fixed 2 invented CLI commands in RUNBOOK. Merged.
+- 2026-10-21 — T10 accepted after r1 (+T10m conflict resolution by worker), merged. All of M1–M4 tooling now in main; only T15 (notebook) outstanding.
+- 2026-10-21 03:54 (real clock) — earlier log lines had wrong estimated times; removed. T15 hung (0 events in 15 min) → killed, restarted. T16 (configurable Stockfish truth + real E values) dispatched after orchestrator e2e verification found both issues.

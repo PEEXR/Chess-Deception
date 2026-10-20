@@ -43,6 +43,11 @@ same files; then `git worktree remove ../Chess-wt-TNN`.
 incrementally and the running copy breaks (happened on T06; worker output was fine,
 only the summary step crashed — rerun `python -I scripts/summarize_log.py <log> <session_file>`).
 
+**Hung worker:** if a delegation's `orchestration/logs/<id>-*.jsonl` is still 0 bytes
+after ~5 min, the request is stuck. Stop the background task, kill leftover processes
+(`Get-CimInstance Win32_Process | ? CommandLine -match 'opencode' -and CommandLine -match '<id>'`),
+and rerun `delegate.sh new <id>`.
+
 ## Fallback worker
 
 If DeepSeek/opencode is rate-limited or unresponsive: `WORKER=agy bash scripts/delegate.sh ...`
