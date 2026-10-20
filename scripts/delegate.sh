@@ -5,11 +5,18 @@
 #   scripts/delegate.sh fix T01 r1          apply orchestration/reviews/T01-r1.md in T01's session
 #   scripts/delegate.sh fix T01 r1 --fresh  same, but in a new session (task + review inlined)
 #
-# Env: WORKER_MODEL (default opencode/deepseek-v4.1-flash-free), WORKER_TIMEOUT seconds (default 3600)
+# Env: WORKER=opencode|agy (default opencode; agy = Gemini fallback, always fresh sessions)
+#      WORKER_MODEL (default opencode/deepseek-v4.1-flash-free, or gemini-3.8-flash-high for agy)
+#      WORKER_TIMEOUT seconds (default 3600)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-MODEL="${WORKER_MODEL:-opencode/deepseek-v4.1-flash-free}"
+WORKER="${WORKER:-opencode}"
+if [[ "$WORKER" == "agy" ]]; then
+  MODEL="${WORKER_MODEL:-gemini-3.8-flash-high}"
+else
+  MODEL="${WORKER_MODEL:-opencode/deepseek-v4.1-flash-free}"
+fi
 TIMEOUT="${WORKER_TIMEOUT:-3600}"
 ORCH="$ROOT/orchestration"
 
@@ -41,7 +48,7 @@ $(cat "$task_file")"
     [[ -f "$review_file" ]] || { echo "Missing $review_file" >&2; exit 1; }
     label="$round"
     review_text="$(cat "$review_file")"
-    if [[ "$fresh" == "--fresh" || ! -s "$session_file" ]]; then
+    if [[ "$fresh" == "--fresh" || "$WORKER" == "agy" || ! -s "$session_file" ]]; then
       session_args=()
       prompt="You are the worker. Task ID: ${id}. Follow AGENTS.md exactly (read it first, then docs/CONTRACTS.md).
 Earlier work on this task already exists in the repo; your previous report is at ${report_rel}.
@@ -84,7 +91,11 @@ set -e
 [[ $rc -eq 124 ]] && echo "[delegate] TIMED OUT after ${TIMEOUT}s (partial work may exist)"
 [[ $rc -ne 0 && $rc -ne 124 ]] && echo "[delegate] opencode exited $rc; stderr: ${log%.jsonl}.stderr"
 
-python -I "$ROOT/scripts/summarize_log.py" "$log" "$session_file"
+if [[ "$WORKER" == "agy" ]]; then
+  echo "[delegate] agy output (tail):"; tail -c 2000 "$log"; echo
+else
+  python -I "$ROOT/scripts/summarize_log.py" "$log" "$session_file"
+fi
 
 if [[ -f "$ROOT/$report_rel" ]]; then
   echo "[delegate] report: $report_rel"

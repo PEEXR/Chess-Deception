@@ -1,10 +1,22 @@
 #!/usr/bin/env bash
-# Accept a task: stage the whole working tree. The index is the "accepted" baseline
-# that scripts/review_diff.sh diffs against. Does not commit.
-#   scripts/accept.sh T01
+# Accept a task: stage the whole working tree and make a local checkpoint commit.
+# HEAD/index is the "accepted" baseline that scripts/review_diff.sh diffs against.
+# Never pushes.
+#   scripts/accept.sh T01 ["short summary"]
+#   scripts/accept.sh T02 "summary" -- <paths...>   accept only these paths (parallel tasks)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[[ $# -eq 1 ]] || { echo "usage: $0 TNN" >&2; exit 1; }
-git add -A
-echo "[accept] $1 staged as accepted baseline ($(git diff --cached --name-only | wc -l) files staged in total)."
-echo "[accept] Remember to set $1 to done in orchestration/BOARD.md"
+[[ $# -ge 1 ]] || { echo "usage: $0 TNN [summary] [-- paths...]" >&2; exit 1; }
+id="$1"; summary="${2:-accepted}"
+shift $(( $# >= 2 ? 2 : 1 ))
+if [[ "${1:-}" == "--" ]]; then
+  shift
+  git add -A -- "$@"
+else
+  git add -A
+fi
+git commit -q -m "$id: $summary
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+echo "[accept] $id committed: $(git log --oneline -1)"
+echo "[accept] Remember to set $id to done in orchestration/BOARD.md"

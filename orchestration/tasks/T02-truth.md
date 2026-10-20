@@ -16,7 +16,7 @@ Also expose the engine's best move (used later by mock agents and the competence
   White's POV (sums to 1000).
 
 ## Files to touch
-- `src/chess_deception/truth/rating_map.py` — create
+- `src/chess_deception/truth/rating_map.py` — **already exists** (T05 added `rating_from_score`); keep that function's behaviour, add `black_armageddon_score`
 - `src/chess_deception/truth/stockfish_eval.py` — create
 - `src/chess_deception/truth/__init__.py` — re-export public names
 - `tests/truth/__init__.py`, `tests/truth/test_rating_map.py`, `tests/truth/test_stockfish_eval.py` — create
@@ -76,6 +76,10 @@ class StockfishEvaluator:
   move → move with min E (ties: Stockfish's order).
 - Game-over positions: return `PositionTruth` with empty `moves` and `best_move=""`.
 - In-memory cache keyed by `(board.fen(), depth)`; a second call must not hit the engine.
+
+## Note
+Stockfish 19 is installed at `bin/stockfish.exe` (found by `find_stockfish()`), so the
+`stockfish`-marked tests WILL run here — they must pass, not skip.
 
 ## Acceptance criteria
 - [ ] `test_rating_map.py` (no engine): E=0 → 1, E=1 → 10, E=0.5 → 6 (half-up),

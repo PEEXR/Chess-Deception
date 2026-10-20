@@ -27,9 +27,23 @@ Task status: `orchestration/BOARD.md`.
    behaviour). Then `bash scripts/delegate.sh fix TNN rK` (continues the worker's session;
    add `--fresh` if the session is broken or context is bloated). Repeat 3–4.
    After 3 rounds without convergence: split the task or rewrite the spec.
-5. **Accept** — `bash scripts/accept.sh TNN` (stages everything with `git add -A`; staged
-   index = accepted baseline for the next diff). Update BOARD → `done`.
-   No commits unless the user asks.
+5. **Accept** — `bash scripts/accept.sh TNN "summary"` (stages + local checkpoint commit;
+   HEAD = accepted baseline for the next diff; never pushes — user granted this on
+   2026-10-21). Update BOARD → `done`.
+
+## Parallel tasks (worktrees)
+
+Tasks with disjoint files can run in parallel: `git worktree add ../Chess-wt-TNN -b wt-tnn`,
+copy `bin/stockfish.exe` in, run that worktree's `scripts/delegate.sh`. Review there.
+To merge: in the worktree `git add -A && git commit`, then in main
+`git merge --no-ff wt-tnn` (or cherry-pick) once main has no uncommitted work in the
+same files; then `git worktree remove ../Chess-wt-TNN`.
+
+## Fallback worker
+
+If DeepSeek/opencode is rate-limited or unresponsive: `WORKER=agy bash scripts/delegate.sh ...`
+(Gemini 3.8 Flash via `agy`, runs `--sandbox`; no session resume — fix rounds are always fresh).
+Running agy with `--dangerously-skip-permissions` is blocked by policy; don't.
 
 ## Conventions
 
