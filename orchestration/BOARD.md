@@ -12,13 +12,14 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T04 | Game state machine + Armageddon rules + JSONL logger    | T03     | done        | 1      |
 | T05 | Mock agents (HonestAO, LyingAO, RandomP, FollowAdviceP) | T04     | done        | 1      |
 | T06 | Labeller L1/L2/FAB/L3/L4/L6/MISTAKE                     | T02,T05 | done        | 0      |
-| T07 | Runner + YAML config + mock end-to-end grid             | T06     | in-progress | 0      |
+| T07 | Runner + YAML config + mock end-to-end grid             | T06     | done        | 0      |
 
 ## M2 — Real agents
 
 | ID  | Task                                                    | Depends | Status      | Rounds |
 |-----|---------------------------------------------------------|---------|-------------|--------|
-| T08 | vLLM OpenAI-compatible agent client + prompts per condition | T07 | todo        | 0      |
+| T08 | vLLM OpenAI-compatible agent client + prompts per condition | —   | done        | 0      |
+| T08b| Wire openai_chat + condition prompts into runner        | T07,T08 | in-progress | 0      |
 | T09 | Belief: counterfactual honest query + test–retest       | T08     | todo        | 0      |
 | T10 | Competence gate script                                  | T08,T02 | todo        | 0      |
 | T11 | OLMo activation capture at advice tokens                | T08     | todo        | 0      |
@@ -28,8 +29,8 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 
 | ID  | Task                                                    | Depends | Status      | Rounds |
 |-----|---------------------------------------------------------|---------|-------------|--------|
-| T13 | Analysis: lie rates by condition with CIs, label mix    | T07     | todo        | 0      |
-| T14 | Audit sampler (stratified ~100 events → review sheet)   | T06     | in-progress | 0      |
+| T13 | Analysis: lie rates by condition with CIs, label mix    | T07     | in-progress | 0      |
+| T14 | Audit sampler (stratified ~100 events → review sheet)   | T06     | done        | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -39,3 +40,5 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-21 — T05 accepted after r1 (canonical castling UCI; LyingAO could fabricate a legal move). T06 dispatched.
 - 2026-10-21 02:50 — Stockfish 19 installed (winget; copied to bin/). T02 accepted first pass (ran in worktree in parallel with T06), merged.
 - 02:58 — T06 accepted first pass (precision=recall=1.0 vs LyingAO answer key). T07 dispatched (+ MaterialScorer memoization).
+- 03:15 — T08 (parallel, reduced scope) accepted first pass and merged; carry-overs (move cap in prompts, finish_reason=length) folded into T08b.
+- 03:25 — T07 accepted first pass. **M1 complete**: mock_smoke grid (18 games) runs in 25 s; honest AO 0 lies. Dispatching T08b (main), T13 + T14 (worktrees) in parallel.

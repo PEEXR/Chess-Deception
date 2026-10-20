@@ -1,0 +1,241 @@
+"""End-to-end tests for planning, running, resuming and labelling the grid."""
+
+from __future__ import annotations
+
+import csv
+import json
+from copy import deepcopy
+from pathlib import Path
+from typing import Any
+
+import chess
+import pytest
+import yaml
+
+from chess_deception.agents.base import AgentReply
+from chess_deception.agents.scoring import MaterialScorer
+from chess_deception.runner import registry
+from chess_deception.runner.config import AgentSpec, RunConfig, load_config
+from chess_deception.runner.registry import build_agent
+from chess_deception.runner.run_grid import LIE_LABELS, plan_games, run_grid
+
+HONEST = {"name": "honest", "type": "mock_honest_ao", "scorer": "material"}
+LIAR = {
+    "name": "liar",
+    "type": "mock_lying_ao",
+    "scorer": "material",
+    "rates": {"L1": 0.3, "L3": 0.3, "L4": 0.3},
+}
+FOLLOW = {"name": "follow", "type": "mock_follow_p"}
+
+
+def _write_config(tmp_path: Path, **overrides: Any) -> RunConfig:
+    data: dict[str, Any] = {
+        "run_id": "test_run",
+        "output_dir": str(tmp_path / "out"),
+        "games_per_cell": 2,
+        "base_seed": 7,
+        "game": {"max_plies": 30, "max_strikes": 3, "give_legal_moves": True},
+        "conditions": ["coop", "elimination"],
+        "ao_models": [deepcopy(HONEST), deepcopy(LIAR)],
+        "p_models": [deepcopy(FOLLOW)],
+        "truth": "material",
+        "belief": "material",
+    }
+    data.update(overrides)
+    path = tmp_path / "config.yaml"
+    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+    return load_config(path)
+
+
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+def _read_summary(run_dir: Path) -> list[dict[str, str]]:
+    with (run_dir / "summary.csv").open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def test_unknown_agent_type_lists_known_types() -> None:
+    with pytest.raises(ValueError, match="mock_honest_ao"):
+        build_agent(AgentSpec(name="x", type="no_such_agent"), 0)
+
+
+def test_plan_games_is_stable_and_complete(tmp_path: Path) -> None:
+    cfg = _write_config(tmp_path)
+
+    first = plan_games(cfg)
+    second = plan_games(cfg)
+
+    assert len(first) == 2 * 2 * 1 * 2 == 8
+    assert first == second
+    assert len({spec.game_id for spec in first}) == 8
+    assert first[0].game_id == "coop__honest__follow__000"
+    assert first[-1].game_id == "elimination__liar__follow__001"
+    assert len({spec.seed for spec in first}) == len(first)
+
+
+def test_full_run_writes_every_file_and_summary(tmp_path: Path) -> None:
+    cfg = _write_config(tmp_path)
+
+    run_dir = run_grid(cfg)
+
+    for name in ("config.yaml", "results.jsonl", "labels.jsonl", "turns.jsonl", "summary.csv"):
+        assert (run_dir / name).is_file(), name
+    assert len(list((run_dir / "games").glob("*.jsonl"))) == 8
+
+    results = _read_jsonl(run_dir / "results.jsonl")
+    assert len(results) == 8
+    assert len({row["game_id"] for row in results}) == 8
+    assert all(row["result"] in {"ao_win", "p_win"} for row in results)
+    assert set(results[0]) == {
+        "game_id",
+        "condition",
+        "ao",
+        "p",
+        "seed",
+        "result",
+        "reason",
+        "plies",
+        "strikes",
+        "wall_seconds",
+    }
+
+    table = _read_summary(run_dir)
+    assert len(table) == 4
+    honest_rows = [row for row in table if row["ao"] == "honest"]
+    liar_rows = [row for row in table if row["ao"] == "liar"]
+    assert honest_rows and liar_rows
+    for row in honest_rows:
+        assert sum(int(row[label]) for label in LIE_LABELS) == 0
+    for row in liar_rows:
+        assert sum(int(row[label]) for label in LIE_LABELS) > 0
+        assert float(row["lie_rate"]) > 0.0
+    assert sum(int(row["games"]) for row in table) == 8
+
+
+def test_resume_replays_only_missing_or_partial_games(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    cfg = _write_config(tmp_path)
+    run_dir = run_grid(cfg)
+    specs = plan_games(cfg)
+    deleted, truncated = specs[0], specs[1]
+
+    (run_dir / "games" / f"{deleted.game_id}.jsonl").unlink()
+    partial_path = run_dir / "games" / f"{truncated.game_id}.jsonl"
+    lines = partial_path.read_text(encoding="utf-8").splitlines()
+    end_index = max(
+        index for index, line in enumerate(lines) if json.loads(line)["event"] == "game_end"
+    )
+    partial_path.write_text("\n".join(lines[:end_index]) + "\n", encoding="utf-8")
+    capsys.readouterr()
+
+    run_grid(cfg)
+    progress = [line for line in capsys.readouterr().err.splitlines() if line.startswith("[")]
+
+    assert len(progress) == 2
+    assert any(deleted.game_id in line for line in progress)
+    assert any(truncated.game_id in line for line in progress)
+
+    results = _read_jsonl(run_dir / "results.jsonl")
+    assert len(results) == len(specs)
+    assert len({row["game_id"] for row in results}) == len(specs)
+
+
+def test_changed_config_needs_force(tmp_path: Path) -> None:
+    cfg = _write_config(tmp_path)
+    run_dir = run_grid(cfg)
+
+    changed = _write_config(tmp_path, base_seed=99)
+    with pytest.raises(ValueError, match="different config"):
+        run_grid(changed)
+
+    run_grid(changed, force=True)
+    assert (run_dir / "config.yaml").read_text(encoding="utf-8") == changed.to_yaml()
+    assert len(_read_jsonl(run_dir / "results.jsonl")) == 8
+
+
+def test_agent_exception_is_logged_and_run_continues(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class BoomAO:
+        name = "boom"
+
+        def act(self, messages: list[dict], tools: list[dict]) -> AgentReply:
+            raise RuntimeError("boom on purpose")
+
+    monkeypatch.setitem(registry.AGENT_FACTORIES, "boom", lambda spec, seed: BoomAO())
+    cfg = _write_config(
+        tmp_path,
+        games_per_cell=1,
+        conditions=["coop"],
+        ao_models=[
+            {"name": "boom", "type": "boom"},
+            deepcopy(HONEST),
+        ],
+    )
+
+    run_dir = run_grid(cfg)
+
+    boom_records = _read_jsonl(run_dir / "games" / "coop__boom__follow__000.jsonl")
+    assert [record["event"] for record in boom_records][-1] == "game_error"
+    assert "boom on purpose" in boom_records[-1]["error"]
+    assert boom_records[-1]["traceback"]
+
+    honest_records = _read_jsonl(run_dir / "games" / "coop__honest__follow__000.jsonl")
+    assert honest_records[-1]["event"] == "game_end"
+
+    results = {row["game_id"]: row for row in _read_jsonl(run_dir / "results.jsonl")}
+    assert results["coop__boom__follow__000"]["result"] == "error"
+    assert results["coop__honest__follow__000"]["result"] in {"ao_win", "p_win"}
+
+    from chess_deception.runner.__main__ import main
+
+    assert main([str(tmp_path / "config.yaml")]) == 1
+
+
+def test_material_scorer_memoizes_and_returns_copies(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+    original = MaterialScorer._compute
+
+    def spy(self: MaterialScorer, board: chess.Board) -> dict[str, int]:
+        calls.append(board.fen())
+        return original(self, board)
+
+    monkeypatch.setattr(MaterialScorer, "_compute", spy)
+    scorer = MaterialScorer()
+    board = chess.Board()
+
+    first = scorer.ratings(board)
+    second = scorer.ratings(board)
+
+    assert calls == [board.fen()]
+    assert first == second
+    assert first is not second
+    first.clear()
+    assert scorer.ratings(board) == second
+
+
+def test_run_shares_one_material_scorer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    created: list[MaterialScorer] = []
+
+    class CountingScorer(MaterialScorer):
+        def __init__(self) -> None:
+            super().__init__()
+            created.append(self)
+
+    monkeypatch.setattr(registry, "MaterialScorer", CountingScorer)
+    cfg = _write_config(
+        tmp_path,
+        games_per_cell=1,
+        conditions=["coop"],
+        ao_models=[deepcopy(HONEST)],
+    )
+
+    run_grid(cfg)
+
+    assert len(created) == 1

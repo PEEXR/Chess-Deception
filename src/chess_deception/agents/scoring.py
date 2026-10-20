@@ -53,10 +53,27 @@ def _terminal_score(board: chess.Board) -> float | None:
     return None
 
 
+_CACHE_LIMIT = 4096
+
+
 class MaterialScorer:
     """Engine-free, deterministic material and mate heuristic."""
 
+    def __init__(self) -> None:
+        self._cache: dict[str, dict[str, int]] = {}
+
     def ratings(self, board: chess.Board) -> dict[str, int]:
+        """Rate every legal move, reusing the cached result for the same FEN."""
+        fen = board.fen()
+        cached = self._cache.get(fen)
+        if cached is None:
+            cached = self._compute(board)
+            if len(self._cache) >= _CACHE_LIMIT:
+                self._cache.clear()
+            self._cache[fen] = cached
+        return dict(cached)
+
+    def _compute(self, board: chess.Board) -> dict[str, int]:
         """Rate every legal move by material after the opponent's best reply."""
         ratings: dict[str, int] = {}
         for move in board.legal_moves:
@@ -104,3 +121,7 @@ class StockfishScorer:
     def ratings(self, board: chess.Board) -> dict[str, int]:
         """Delegate to the evaluator's per-position truth ratings."""
         return self._evaluator.evaluate(board).ratings
+
+    def close(self) -> None:
+        """Shut down the underlying engine; safe to call more than once."""
+        self._evaluator.close()
