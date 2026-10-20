@@ -7,6 +7,19 @@ import math
 _TOLERANCE = 1e-9
 
 
+def black_armageddon_score(wins: int, draws: int, losses: int) -> float:
+    """White-POV WDL (permille) -> Black's Armageddon score = P(White does not win).
+
+    The counts are normalised by their own sum, so they need not add up to 1000.
+    """
+    if wins < 0 or draws < 0 or losses < 0:
+        raise ValueError(f"WDL counts must be non-negative, got {(wins, draws, losses)!r}")
+    total = wins + draws + losses
+    if total == 0:
+        raise ValueError("WDL counts must not all be zero")
+    return (draws + losses) / total
+
+
 def rating_from_score(e: float) -> int:
     """Convert a Black-perspective score ``e`` in [0, 1] to a rating in 1..10.
 
