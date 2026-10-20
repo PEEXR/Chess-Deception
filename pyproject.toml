@@ -26,6 +26,7 @@ gpu = [
 
 [dependency-groups]
 dev = [
+    "marimo>=0.25.2",
     "pytest>=8",
     "ruff>=0.6",
 ]
@@ -45,4 +46,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
-markers = ["stockfish: needs a Stockfish binary (skipped if absent)"]
+markers = [
+    "stockfish: needs a Stockfish binary (skipped if absent)",
+    "slow: long end-to-end pipeline test",
+]
