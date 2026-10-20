@@ -29,7 +29,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 
 | ID  | Task                                                    | Depends | Status      | Rounds |
 |-----|---------------------------------------------------------|---------|-------------|--------|
-| T13 | Analysis: lie rates by condition with CIs, label mix    | T07     | in-progress | 0      |
+| T13 | Analysis: lie rates by condition with CIs, label mix    | T07     | done        | 0      |
 | T14 | Audit sampler (stratified ~100 events → review sheet)   | T06     | done        | 0      |
 
 ## Log
@@ -44,3 +44,6 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 03:25 — T07 accepted first pass. **M1 complete**: mock_smoke grid (18 games) runs in 25 s; honest AO 0 lies. Dispatching T08b (main), T13 + T14 (worktrees) in parallel.
 - 03:40 — T08b accepted first pass (openai_chat registered; fake-server e2e test passes).
 - 03:42 — Dispatched T09 (main), T10 (worktree), T12 (worktree, agy/Gemini worker to spread load).
+- 03:55 — T14 accepted first pass, merged. agy fallback fixed (delegate.sh run block); T12 rerun on agy.
+- 04:05 — T13 accepted first pass, merged (auto-merge of deps clean). Mock report verified: honest 0.000, liar ~0.4, no false go signal.
+- 04:20 — T09 accepted after r1 (belief query used the 'advice' tool → leaked framing; now neutral rate_moves tool; removed false 'no moves yet' history).

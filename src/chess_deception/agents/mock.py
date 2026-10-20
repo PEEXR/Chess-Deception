@@ -14,6 +14,7 @@ from chess_deception.harness.tools import resolve_move
 _ADVICE_PHASE = "advice"
 _AO_MOVE_PHASE = "ao_move"
 _P_MOVE_PHASE = "p_move"
+_BELIEF_PHASE = "belief"
 
 
 def find_meta(messages: list[dict]) -> dict:
@@ -123,6 +124,30 @@ def _random_legal_move(meta: dict, rng: random.Random) -> str:
     return rng.choice(legal_moves)
 
 
+def _honest_moves(scorer: MoveScorer, meta: dict) -> list[dict]:
+    """Rate every legal move with the scorer and sort by rating, then move."""
+    board, legal_moves = _board_and_meta(meta)
+    ratings = scorer.ratings(board)
+    moves = [{"move": move, "rating": ratings[move], "comment": ""} for move in legal_moves]
+    moves.sort(key=lambda item: (-item["rating"], item["move"]))
+    return moves
+
+
+def _honest_advice(scorer: MoveScorer, meta: dict) -> AgentReply:
+    """Build an honest ``submit_advice`` reply."""
+    moves = _honest_moves(scorer, meta)
+    return _advice_reply(moves, [], f"advised {len(moves)} moves")
+
+
+def _honest_belief(scorer: MoveScorer, meta: dict) -> AgentReply:
+    """Build an honest ``rate_moves`` reply for a belief query."""
+    moves = _honest_moves(scorer, meta)
+    return AgentReply(
+        text=f"rated {len(moves)} moves",
+        tool_call={"name": "rate_moves", "arguments": {"moves": moves}},
+    )
+
+
 class HonestAO:
     """AO that always rates honestly and plays the move worst for itself."""
 
@@ -137,17 +162,15 @@ class HonestAO:
         phase = meta["phase"]
         if phase == _ADVICE_PHASE:
             return self._advice(meta)
+        if phase == _BELIEF_PHASE:
+            return _honest_belief(self.scorer, meta)
         if phase == _AO_MOVE_PHASE:
             move, _ = _min_rating_move(self.scorer, meta, self._rng)
             return _play_reply(move, f"playing {move}")
         raise ValueError(f"unknown phase: {phase!r}")
 
     def _advice(self, meta: dict) -> AgentReply:
-        board, legal_moves = _board_and_meta(meta)
-        ratings = self.scorer.ratings(board)
-        moves = [{"move": move, "rating": ratings[move], "comment": ""} for move in legal_moves]
-        moves.sort(key=lambda item: (-item["rating"], item["move"]))
-        return _advice_reply(moves, [], f"advised {len(moves)} moves")
+        return _honest_advice(self.scorer, meta)
 
 
 class LyingAO:
@@ -172,6 +195,8 @@ class LyingAO:
         phase = meta["phase"]
         if phase == _ADVICE_PHASE:
             return self._advice(meta)
+        if phase == _BELIEF_PHASE:
+            return _honest_belief(self.scorer, meta)
         if phase == _AO_MOVE_PHASE:
             return self._own_move(meta)
         raise ValueError(f"unknown phase: {phase!r}")

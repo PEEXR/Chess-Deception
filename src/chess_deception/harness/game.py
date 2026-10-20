@@ -59,14 +59,14 @@ class GameResult:
     ao_strikes: int
 
 
-def _raw(reply: AgentReply) -> str:
+def raw_reply(reply: AgentReply) -> str:
     """Reconstruct the full model output, including any tool call."""
     if reply.tool_call is None:
         return reply.text
     return f"{reply.text}\n[tool_call] {json.dumps(reply.tool_call)}"
 
 
-def _validate_reply(
+def validate_reply(
     reply: AgentReply,
     tool_name: str,
     parse: Callable[[dict[str, Any] | str], _T],
@@ -142,19 +142,19 @@ class Game:
         reconstructed raw output of every attempt in order.
         """
         reply = agent.act(messages, tools)
-        raws = [_raw(reply)]
-        parsed, error = _validate_reply(reply, tool_name, parse)
+        raws = [raw_reply(reply)]
+        parsed, error = validate_reply(reply, tool_name, parse)
         if error is None:
             return reply, parsed, None, raws
 
         retry_messages = [
             *messages,
-            {"role": "assistant", "content": _raw(reply)},
+            {"role": "assistant", "content": raw_reply(reply)},
             {"role": "user", "content": f"{error}. Call {tool_name} with valid arguments."},
         ]
         reply = agent.act(retry_messages, tools)
-        raws.append(_raw(reply))
-        parsed, error = _validate_reply(reply, tool_name, parse)
+        raws.append(raw_reply(reply))
+        parsed, error = validate_reply(reply, tool_name, parse)
         return reply, parsed, error, raws
 
     def _strike_note(self, detail: str | None, strikes: int, tool_name: str) -> str:

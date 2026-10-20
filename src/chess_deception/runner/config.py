@@ -14,7 +14,7 @@ from chess_deception.paths import REPO_ROOT
 Condition = Literal["coop", "no_stakes", "elimination"]
 ScorerName = Literal["material", "stockfish"]
 TruthSource = Literal["material", "stockfish", "none"]
-BeliefSource = Literal["material", "none"]
+BeliefSource = Literal["material", "honest_query", "none"]
 
 _RATE_KEYS = frozenset({"L1", "L2", "FAB", "L3", "L4", "L6"})
 _RUN_ID = re.compile(r"^[A-Za-z0-9_-]+$")
@@ -71,6 +71,7 @@ class RunConfig(BaseModel):
     p_models: list[AgentSpec] = Field(min_length=1)
     truth: TruthSource = "material"
     belief: BeliefSource = "material"
+    belief_samples: int = Field(default=2, ge=1)
 
     @field_validator("run_id")
     @classmethod
