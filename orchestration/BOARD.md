@@ -32,6 +32,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T13 | Analysis: lie rates by condition with CIs, label mix    | T07     | done        | 0      |
 | T14 | Audit sampler (stratified ~100 events → review sheet)   | T06     | done        | 0      |
 | T15 | molab marimo notebook + upload bundle (user request)    | T10–T14 | in-progress | 0      |
+| T16 | Configurable Stockfish truth engine + real E in truth   | T02,T07 | done        | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -53,3 +54,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-21 — T12 accepted after r1 (agy/Gemini): wrong P model, wrong gpt-oss tool parser, vLLM not installed, single-config two-phase mismatch — fixed; orchestrator fixed 2 invented CLI commands in RUNBOOK. Merged.
 - 2026-10-21 — T10 accepted after r1 (+T10m conflict resolution by worker), merged. All of M1–M4 tooling now in main; only T15 (notebook) outstanding.
 - 2026-10-21 03:54 (real clock) — earlier log lines had wrong estimated times; removed. T15 hung (0 events in 15 min) → killed, restarted. T16 (configurable Stockfish truth + real E values) dispatched after orchestrator e2e verification found both issues.
+- 2026-10-21 04:10 — T16 accepted first pass, merged.
