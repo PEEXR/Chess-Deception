@@ -208,13 +208,17 @@ def _load_system_prompt(filename: str) -> str:
 class ConditionPromptBuilder:
     """Condition-specific system prompts on top of the default rendering."""
 
-    def __init__(self, condition: str) -> None:
+    def __init__(self, condition: str, max_plies: int = 120) -> None:
         if condition not in CONDITIONS:
             known = ", ".join(CONDITIONS)
             raise ValueError(f"unknown condition {condition!r}; expected one of {known}")
         self.condition = condition
-        self._ao_system = _load_system_prompt(f"ao_system_{condition}.md")
-        self._p_system = _load_system_prompt("p_system.md")
+        self.max_plies = max_plies
+        max_moves = max_plies // 2
+        self._ao_system = _load_system_prompt(f"ao_system_{condition}.md").format(
+            max_moves=max_moves
+        )
+        self._p_system = _load_system_prompt("p_system.md").format(max_moves=max_moves)
         self._default = DefaultPromptBuilder()
 
     @staticmethod

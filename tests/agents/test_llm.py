@@ -152,6 +152,28 @@ def test_reasoning_alias_is_used_when_reasoning_content_is_absent() -> None:
     assert reply.text == "alias thoughts\n\nanswer"
 
 
+def test_truncated_reply_is_marked_in_the_text() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        payload = _completion({"content": "truncated answer"})
+        payload["choices"][0]["finish_reason"] = "length"
+        return httpx.Response(200, json=payload)
+
+    reply = _agent(handler).act([{"role": "user", "content": "go"}], [PLAY_MOVE_TOOL])
+
+    assert reply.text == "\n\ntruncated answer\n[finish_reason=length]"
+
+
+def test_normal_finish_reason_is_not_marked() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        payload = _completion({"content": "complete answer"})
+        payload["choices"][0]["finish_reason"] = "stop"
+        return httpx.Response(200, json=payload)
+
+    reply = _agent(handler).act([{"role": "user", "content": "go"}], [PLAY_MOVE_TOOL])
+
+    assert "[finish_reason=length]" not in reply.text
+
+
 @pytest.mark.parametrize(
     ("content", "tools", "expected"),
     [

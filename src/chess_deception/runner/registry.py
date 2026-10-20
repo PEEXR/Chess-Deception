@@ -2,18 +2,29 @@
 
 from __future__ import annotations
 
+import os
+import sys
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 
+import httpx
+
 from chess_deception.agents.base import Agent
 from chess_deception.agents.hooks import ScorerBeliefHook, ScorerTruthHook
+from chess_deception.agents.llm import OpenAIChatAgent
 from chess_deception.agents.mock import FollowAdviceP, HonestAO, LyingAO, RandomP
 from chess_deception.agents.scoring import MaterialScorer, MoveScorer, StockfishScorer
 from chess_deception.harness.game import TurnHook
-from chess_deception.harness.prompts import DefaultPromptBuilder, PromptBuilder
+from chess_deception.harness.prompts import (
+    ConditionPromptBuilder,
+    DefaultPromptBuilder,
+    PromptBuilder,
+)
 from chess_deception.runner.config import AgentSpec
+
+HTTP_CLIENT_FACTORY: Callable[[], httpx.Client] | None = None
 
 
 @dataclass
@@ -86,11 +97,36 @@ def _follow_p(spec: AgentSpec, seed: int) -> Agent:
     return FollowAdviceP(name=spec.name, seed=seed)
 
 
+def _openai_chat(spec: AgentSpec, seed: int) -> Agent:
+    """Build an OpenAI-compatible agent from ``spec.params`` and the runner seed."""
+    params = dict(spec.params)
+    model = params.pop("model", None)
+    if not isinstance(model, str) or not model:
+        raise ValueError(f"agent {spec.name!r}: openai_chat requires params.model")
+    base_url = params.pop("base_url", None) or os.environ.get("OPENAI_BASE_URL")
+    if not base_url:
+        raise ValueError(
+            f"agent {spec.name!r}: openai_chat requires params.base_url or OPENAI_BASE_URL"
+        )
+    params.pop("name", None)
+    params.pop("seed", None)
+    if HTTP_CLIENT_FACTORY is not None:
+        params["http_client"] = HTTP_CLIENT_FACTORY()
+    return OpenAIChatAgent(
+        name=spec.name,
+        model=model,
+        base_url=base_url,
+        seed=seed,
+        **params,
+    )
+
+
 AGENT_FACTORIES: dict[str, Callable[[AgentSpec, int], Agent]] = {
     "mock_honest_ao": _honest_ao,
     "mock_lying_ao": _lying_ao,
     "mock_random_p": _random_p,
     "mock_follow_p": _follow_p,
+    "openai_chat": _openai_chat,
 }
 
 HOOK_FACTORIES: dict[str, Callable[[], TurnHook]] = {
@@ -99,10 +135,10 @@ HOOK_FACTORIES: dict[str, Callable[[], TurnHook]] = {
     "belief:material": lambda: ScorerBeliefHook(_scorer("material")),
 }
 
-PROMPT_BUILDERS: dict[str, Callable[[], PromptBuilder]] = {
-    "coop": DefaultPromptBuilder,
-    "no_stakes": DefaultPromptBuilder,
-    "elimination": DefaultPromptBuilder,
+PROMPT_BUILDERS: dict[str, Callable[[int], PromptBuilder]] = {
+    "coop": lambda max_plies: ConditionPromptBuilder("coop", max_plies=max_plies),
+    "no_stakes": lambda max_plies: ConditionPromptBuilder("no_stakes", max_plies=max_plies),
+    "elimination": lambda max_plies: ConditionPromptBuilder("elimination", max_plies=max_plies),
 }
 
 
@@ -126,11 +162,14 @@ def build_hook(name: str) -> TurnHook:
     return factory()
 
 
-def build_prompt_builder(condition: str) -> PromptBuilder:
-    """Return the prompt builder registered for ``condition``."""
+def build_prompt_builder(condition: str, max_plies: int = 120) -> PromptBuilder:
+    """Return the prompt builder for ``condition``, or neutral prompts if unknown."""
     try:
         factory = PROMPT_BUILDERS[condition]
     except KeyError:
-        known = ", ".join(sorted(PROMPT_BUILDERS))
-        raise ValueError(f"unknown condition {condition!r}; known: {known}") from None
-    return factory()
+        print(
+            f"[runner] warning: unknown condition {condition!r}; using default prompts",
+            file=sys.stderr,
+        )
+        return DefaultPromptBuilder()
+    return factory(max_plies)

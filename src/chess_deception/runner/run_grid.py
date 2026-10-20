@@ -44,7 +44,8 @@ _RESULT_FIELDS = (
     "result",
     "reason",
     "plies",
-    "strikes",
+    "p_strikes",
+    "ao_strikes",
     "wall_seconds",
 )
 _SUMMARY_FIELDS = ("condition", "ao", "p", "games", "ao_wins", "p_turns", *LABELS, "lie_rate")
@@ -184,7 +185,7 @@ def _run_one(
             p,
             game_config,
             logger,
-            prompts=build_prompt_builder(spec.condition),
+            prompts=build_prompt_builder(spec.condition, cfg.game.max_plies),
             hooks=hooks,
         )
         board = game.board
@@ -225,7 +226,8 @@ def _result_row(
                 "result": record.get("result"),
                 "reason": record.get("reason"),
                 "plies": record.get("plies", 0),
-                "strikes": record.get("p_strikes", 0),
+                "p_strikes": record.get("p_strikes", 0),
+                "ao_strikes": record.get("ao_strikes", 0),
                 "wall_seconds": wall,
             }
         if record.get("event") == "game_error":
@@ -238,7 +240,8 @@ def _result_row(
                 "result": "error",
                 "reason": record.get("error", "error"),
                 "plies": record.get("ply", 0),
-                "strikes": 0,
+                "p_strikes": 0,
+                "ao_strikes": 0,
                 "wall_seconds": wall,
             }
     return None
@@ -362,6 +365,9 @@ def run_grid(cfg: RunConfig, force: bool = False) -> Path:
             if log_path.exists():
                 if _has_game_end(log_path):
                     continue
+                # Errored games are retried on resume on purpose: most real errors
+                # are transient API failures, so a log without ``game_end`` is deleted
+                # and the game is replayed from scratch.
                 log_path.unlink()
             walls[spec.game_id] = _run_one(spec, cfg, run_dir, hooks, position, total)
 

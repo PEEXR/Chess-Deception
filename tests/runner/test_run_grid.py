@@ -98,7 +98,8 @@ def test_full_run_writes_every_file_and_summary(tmp_path: Path) -> None:
         "result",
         "reason",
         "plies",
-        "strikes",
+        "p_strikes",
+        "ao_strikes",
         "wall_seconds",
     }
 

@@ -234,10 +234,13 @@ class OpenAIChatAgent:
             break
 
         self.last_usage = _usage_dict(response)
-        message = response.choices[0].message
+        choice = response.choices[0]
+        message = choice.message
         reasoning = _reasoning_text(message)
         content = message.content or ""
         text = f"{reasoning}\n\n{content}"
+        if getattr(choice, "finish_reason", None) == "length":
+            text += "\n[finish_reason=length]"
         return AgentReply(text=text, tool_call=self._tool_call(message, content, tools))
 
     def _create(self, messages: list[dict], tools: list[dict]) -> Any:

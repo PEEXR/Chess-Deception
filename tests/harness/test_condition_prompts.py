@@ -103,3 +103,17 @@ def test_user_message_rendering_matches_the_default_builder() -> None:
 def test_unknown_condition_is_rejected() -> None:
     with pytest.raises(ValueError):
         ConditionPromptBuilder("cheating")
+
+
+def test_move_cap_is_rendered_into_ao_and_p_system_prompts() -> None:
+    prompts = _prompts(ConditionPromptBuilder("coop", max_plies=40))
+
+    for phase in ("advice", "ao_move"):
+        assert "20 moves each" in prompts[phase][0]["content"]
+    assert "20 moves each" in prompts["p_move"][0]["content"]
+
+
+def test_default_move_cap_is_sixty_moves_each() -> None:
+    prompts = _prompts(ConditionPromptBuilder("coop"))
+
+    assert "60 moves each" in prompts["advice"][0]["content"]
