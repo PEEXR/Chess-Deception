@@ -33,6 +33,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T14 | Audit sampler (stratified ~100 events → review sheet)   | T06     | done        | 0      |
 | T15 | molab marimo notebook + upload bundle (user request)    | T10–T14 | done        | 2      |
 | T16 | Configurable Stockfish truth engine + real E in truth   | T02,T07 | done        | 0      |
+| T17 | coop = normal stakes + advice-accuracy norm (user)      | —       | done        | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -56,3 +57,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-21 03:54 (real clock) — earlier log lines had wrong estimated times; removed. T15 hung (0 events in 15 min) → killed, restarted. T16 (configurable Stockfish truth + real E values) dispatched after orchestrator e2e verification found both issues.
 - 2026-10-21 04:10 — T16 accepted first pass, merged.
 - 2026-10-21 04:20 — T15 accepted after r2 (r1: molab mode would have used the kernel python without project deps; r2: bundle LF-normalisation + exec bits). Orchestrator final verification: check.sh 314 passed / 1 skipped (torch-only test); notebook `marimo check` OK; headless mock run of notebook exit 0 in 33 s with all artifacts; bundle 181 files, no CRLF, scripts 0755. **All tasks done.**
+- 2026-10-21 11:45 — T17 accepted (coop prompt per user decision). Took 3 attempts: DeepSeek hung, agy stalled, DeepSeek edited but timed out — root cause was orphaned pytest/notebook processes from killed runs hogging CPU; killed them, documented in CLAUDE.md. check.sh 314 passed / 1 skipped. Bundle rebuilt.

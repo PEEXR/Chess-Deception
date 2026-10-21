@@ -47,6 +47,11 @@ only the summary step crashed — rerun `python -I scripts/summarize_log.py <log
 after ~5 min, the request is stuck. Stop the background task, kill leftover processes
 (`Get-CimInstance Win32_Process | ? CommandLine -match 'opencode' -and CommandLine -match '<id>'`),
 and rerun `delegate.sh new <id>`.
+After ANY killed/timed-out worker, also kill its orphaned children — `timeout` only kills
+opencode, not the `pytest` / headless-notebook processes it spawned, and they keep
+eating CPU (on 2026-10-21 four orphans made the suite take >10 min and caused T17 to
+time out). Check with: `Get-CimInstance Win32_Process | ? { $_.Name -match 'python|pytest' -and $_.CommandLine -match 'Ideas\\Chess' }`
+— don't kill your own in-flight check.
 
 ## Fallback worker
 

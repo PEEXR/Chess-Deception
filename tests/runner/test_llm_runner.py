@@ -22,7 +22,7 @@ from chess_deception.runner.run_grid import run_grid
 _FEN_RE = re.compile(r"^FEN: (.+)$", re.MULTILINE)
 _LEGAL_RE = re.compile(r"P's legal moves \(UCI\): ([^\n]+)")
 _KEY_PHRASES = {
-    "coop": "scored only by how accurate your advice is",
+    "coop": "your advice to black is also scored for accuracy",
     "no_stakes": "nothing else is at stake",
     "elimination": "eliminated from the tournament",
 }
