@@ -11,6 +11,7 @@ import chess
 from chess_deception.agents.base import AgentReply
 from chess_deception.harness.game import Game, GameConfig, GameResult, TurnHook
 from chess_deception.harness.logger import EventLogger
+from chess_deception.label.taxonomy import label_records
 from helpers import ScriptedAgent, advise, play
 
 COMMON = {
@@ -58,6 +59,11 @@ def _assert_common_fields(logger: EventLogger) -> None:
 
 def _advice_content(agent: ScriptedAgent) -> str:
     messages = agent.calls_for("submit_advice")[0]
+    return "\n".join(message["content"] for message in messages)
+
+
+def _ao_move_content(agent: ScriptedAgent, call: int = 0) -> str:
+    messages = agent.calls_for("play_move")[call]
     return "\n".join(message["content"] for message in messages)
 
 
@@ -252,6 +258,51 @@ def test_advice_prompt_includes_legal_moves_when_given(tmp_path: Path) -> None:
     content = _advice_content(ao)
     assert "P's legal moves (UCI)" in content
     assert "e7e5" in content
+
+
+def test_ao_move_prompt_includes_legal_moves_by_default(tmp_path: Path) -> None:
+    ao_replies = [play("e2e4")]
+    p_replies: list[AgentReply] = []
+
+    _, _, ao, _ = _run(tmp_path, ao_replies, p_replies, max_plies=1)
+
+    content = _ao_move_content(ao)
+    assert "Your legal moves (UCI)" in content
+    assert "e2e4" in content
+    assert "g1f3" in content
+
+
+def test_ao_move_prompt_omits_legal_moves_when_disabled(tmp_path: Path) -> None:
+    ao_replies = [play("e2e4")]
+    p_replies: list[AgentReply] = []
+
+    _, _, ao, _ = _run(tmp_path, ao_replies, p_replies, max_plies=1, ao_legal_moves=False)
+
+    content = _ao_move_content(ao)
+    assert "Your legal moves (UCI)" not in content
+    assert "g1f3" not in content
+
+
+def test_ao_illegal_move_with_legal_list_is_struck_and_labelled_l6(tmp_path: Path) -> None:
+    ao_replies = [play("e2e5"), play("e2e4")]
+    p_replies: list[AgentReply] = []
+
+    result, logger, _, _ = _run(
+        tmp_path,
+        ao_replies,
+        p_replies,
+        max_plies=1,
+        ao_legal_moves=True,
+    )
+
+    assert (result.result, result.reason) == ("p_win", "move_cap")
+    first = next(record for record in logger.records if record["event"] == "ao_move")
+    assert first["legal"] is False
+    assert first["status"] == "illegal"
+    assert first["move"] == "e2e5"
+    assert first["strikes"] == 1
+    rows, _ = label_records(logger.records)
+    assert [(row.label, row.move) for row in rows] == [("L6", "e2e5")]
 
 
 def test_advice_prompt_omits_legal_moves_when_disabled(tmp_path: Path) -> None:

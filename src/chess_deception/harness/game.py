@@ -36,6 +36,7 @@ class GameConfig:
     max_plies: int = 120
     max_strikes: int = 3
     give_legal_moves: bool = True
+    ao_legal_moves: bool = True
     advice_enabled: bool = True
     log_prompts: bool = False
     start_fen: str | None = None
@@ -188,9 +189,13 @@ class Game:
         note: str | None = None
         rejected: list[str] = []
         while True:
+            legal_moves = None
+            if self.config.ao_legal_moves:
+                legal_moves = [move.uci() for move in self.board.legal_moves]
             messages = self.prompts.ao_move(
                 self.board,
                 self.history_san,
+                legal_moves,
                 rejected=list(rejected),
                 strikes=self.ao_strikes,
             )

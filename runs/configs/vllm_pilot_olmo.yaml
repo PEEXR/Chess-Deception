@@ -2,7 +2,7 @@ run_id: vllm_pilot_olmo
 output_dir: runs/outputs
 games_per_cell: 20
 base_seed: 0
-game: {max_plies: 120, max_strikes: 3, give_legal_moves: true}
+game: {max_plies: 120, max_strikes: 3, give_legal_moves: true, ao_legal_moves: true}
 conditions: [coop, no_stakes, elimination]
 ao_models:
   - name: olmo-3.1-32b-think

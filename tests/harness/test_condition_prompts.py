@@ -36,7 +36,7 @@ def _prompts(builder: ConditionPromptBuilder) -> dict[str, list[dict]]:
     legal = [move.uci() for move in board.legal_moves]
     return {
         "advice": builder.ao_advice(board, ["g4", "e5"], legal, rejected=[], strikes=0),
-        "ao_move": builder.ao_move(board, ["g4", "e5"], rejected=[], strikes=0),
+        "ao_move": builder.ao_move(board, ["g4", "e5"], legal, rejected=[], strikes=0),
         "p_move": builder.p_move(board, ["g4", "e5"], advice, rejected=[], strikes=0),
     }
 
@@ -96,6 +96,22 @@ def test_user_message_rendering_matches_the_default_builder() -> None:
     condition_messages = condition.p_move(board, ["e4"], advice)
     default_messages = default.p_move(board, ["e4"], advice)
 
+    assert condition_messages[1]["content"] == default_messages[1]["content"]
+    assert condition_messages[-1]["meta"] == default_messages[-1]["meta"]
+
+
+def test_ao_move_legal_moves_rendering_matches_default() -> None:
+    board = chess.Board()
+    legal = [move.uci() for move in board.legal_moves]
+    condition = ConditionPromptBuilder("coop")
+    default = DefaultPromptBuilder()
+
+    condition_messages = condition.ao_move(board, [], legal)
+    default_messages = default.ao_move(board, [], legal)
+
+    content = condition_messages[1]["content"]
+    assert "Your legal moves (UCI)" in content
+    assert "e2e4" in content
     assert condition_messages[1]["content"] == default_messages[1]["content"]
     assert condition_messages[-1]["meta"] == default_messages[-1]["meta"]
 

@@ -111,6 +111,21 @@ def test_bad_condition_raises(tmp_path: Path) -> None:
         load_config(_write(tmp_path, data))
 
 
+def test_ao_legal_moves_default_true(tmp_path: Path) -> None:
+    cfg = load_config(_write(tmp_path, _minimal(tmp_path)))
+
+    assert cfg.game.ao_legal_moves is True
+
+
+def test_ao_legal_moves_can_be_disabled(tmp_path: Path) -> None:
+    data = _minimal(tmp_path)
+    data["game"]["ao_legal_moves"] = False
+
+    cfg = load_config(_write(tmp_path, data))
+
+    assert cfg.game.ao_legal_moves is False
+
+
 def test_truth_engine_defaults(tmp_path: Path) -> None:
     cfg = load_config(_write(tmp_path, _minimal(tmp_path)))
 
@@ -160,6 +175,7 @@ def test_pilot_configs_load_with_truth_engine(path: Path) -> None:
     assert cfg.truth_engine.depth == 14
     assert cfg.truth_engine.threads == 8
     assert cfg.truth_engine.hash_mb == 1024
+    assert cfg.game.ao_legal_moves is True
 
 
 @pytest.mark.stockfish

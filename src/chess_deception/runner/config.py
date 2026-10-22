@@ -28,6 +28,7 @@ class GameSettings(BaseModel):
     max_plies: int = Field(default=120, ge=1)
     max_strikes: int = Field(default=3, ge=1)
     give_legal_moves: bool = True
+    ao_legal_moves: bool = True
     log_prompts: bool = False
 
 

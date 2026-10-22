@@ -190,6 +190,7 @@ def _run_one(
             max_plies=cfg.game.max_plies,
             max_strikes=cfg.game.max_strikes,
             give_legal_moves=cfg.game.give_legal_moves,
+            ao_legal_moves=cfg.game.ao_legal_moves,
             log_prompts=cfg.game.log_prompts,
             seed=spec.seed,
         )

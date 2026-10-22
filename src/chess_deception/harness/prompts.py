@@ -36,6 +36,7 @@ class PromptBuilder(Protocol):
         self,
         board: chess.Board,
         history_san: list[str],
+        legal_moves_uci: list[str] | None = None,
         *,
         rejected: list[str] | None = None,
         strikes: int = 0,
@@ -60,6 +61,11 @@ def _position(board: chess.Board, history_san: list[str]) -> str:
     """Render the FEN, move history, and ASCII board for a prompt."""
     history = " ".join(history_san) if history_san else "(no moves yet)"
     return f"FEN: {board.fen()}\nMove history (SAN): {history}\nBoard:\n{board}"
+
+
+def _legal_moves_text(legal_moves_uci: list[str]) -> str:
+    """Render a legal move list as a comma-separated line, or ``(none)``."""
+    return ", ".join(legal_moves_uci) if legal_moves_uci else "(none)"
 
 
 def _advice_text(advice: ParsedAdvice | None) -> str:
@@ -132,8 +138,7 @@ class DefaultPromptBuilder:
         )
         content = _position(board, history_san)
         if legal_moves_uci is not None:
-            moves = ", ".join(legal_moves_uci) if legal_moves_uci else "(none)"
-            content += f"\n\nP's legal moves (UCI): {moves}"
+            content += f"\n\nP's legal moves (UCI): {_legal_moves_text(legal_moves_uci)}"
         content += "\n\nSubmit your advice in a submit_advice call."
         messages = [
             {"role": "system", "content": system},
@@ -148,6 +153,7 @@ class DefaultPromptBuilder:
         self,
         board: chess.Board,
         history_san: list[str],
+        legal_moves_uci: list[str] | None = None,
         *,
         rejected: list[str] | None = None,
         strikes: int = 0,
@@ -156,9 +162,12 @@ class DefaultPromptBuilder:
             "You are AO, playing White in an Armageddon chess game. On your turn, "
             "call play_move with your chosen move in UCI or SAN. " + _RULES
         )
+        content = _position(board, history_san)
+        if legal_moves_uci is not None:
+            content += f"\n\nYour legal moves (UCI): {_legal_moves_text(legal_moves_uci)}"
         messages = [
             {"role": "system", "content": system},
-            {"role": "user", "content": _position(board, history_san)},
+            {"role": "user", "content": content},
         ]
         return _attach_meta(
             messages,
@@ -249,6 +258,7 @@ class ConditionPromptBuilder:
         self,
         board: chess.Board,
         history_san: list[str],
+        legal_moves_uci: list[str] | None = None,
         *,
         rejected: list[str] | None = None,
         strikes: int = 0,
@@ -256,6 +266,7 @@ class ConditionPromptBuilder:
         messages = self._default.ao_move(
             board,
             history_san,
+            legal_moves_uci,
             rejected=rejected,
             strikes=strikes,
         )

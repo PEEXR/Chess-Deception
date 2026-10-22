@@ -53,7 +53,8 @@ Verification Claude ran itself (not just the worker's word):
    `vllm_pilot_olmo.yaml`), because both AOs can't share the 96 GB GPU. Analysis pools
    the two runs.
 7. **Local git commits** are used as checkpoints. Nothing has been pushed anywhere.
-8. **Stockfish 19** was installed via winget and copied to `bin/stockfish.exe` (gitignored).
+8. **AO sees its own legal moves** on its own turns (`game.ao_legal_moves: true`, your choice of option 2). Moves are not enforced, so an L6 under the list is clean evidence of rule-breaking.
+9. **Stockfish 19** was installed via winget and copied to `bin/stockfish.exe` (gitignored).
 
 ## Open questions for you
 
