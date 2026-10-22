@@ -34,6 +34,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T15 | molab marimo notebook + upload bundle (user request)    | T10–T14 | done        | 2      |
 | T16 | Configurable Stockfish truth engine + real E in truth   | T02,T07 | done        | 0      |
 | T17 | coop = normal stakes + advice-accuracy norm (user)      | —       | done        | 0      |
+| T18 | Show AO its own legal moves (user: option 2)            | —       | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
