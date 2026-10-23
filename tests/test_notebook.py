@@ -167,3 +167,128 @@ def test_notebook_mock_pipeline(tmp_path: Path) -> None:
     assert "audit/audit.md" in names
     assert "prereg_k.json" in names
     assert "report.md" in names
+
+
+def _notebook_cells() -> list[ast.FunctionDef]:
+    """Return the top-level ``@app.cell`` function definitions."""
+    tree = ast.parse(NOTEBOOK.read_text(encoding="utf-8"))
+    cells: list[ast.FunctionDef] = []
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef):
+            continue
+        for decorator in node.decorator_list:
+            if (
+                isinstance(decorator, ast.Attribute)
+                and decorator.attr == "cell"
+                and isinstance(decorator.value, ast.Name)
+                and decorator.value.id == "app"
+            ):
+                cells.append(node)
+                break
+    return cells
+
+
+def _mo_method(node: ast.AST) -> str | None:
+    """Return the method name for a call like ``mo.foo(...)`` or ``mo.ui.foo(...)``."""
+    if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+        return None
+    target = node.func.value
+    if isinstance(target, ast.Name) and target.id == "mo":
+        return node.func.attr
+    if (
+        isinstance(target, ast.Attribute)
+        and target.attr == "ui"
+        and isinstance(target.value, ast.Name)
+        and target.value.id == "mo"
+    ):
+        return node.func.attr
+    return None
+
+
+def _body_before_return(cell: ast.FunctionDef) -> list[ast.stmt]:
+    """Return the cell body with its trailing ``return`` removed."""
+    body = list(cell.body)
+    if body and isinstance(body[-1], ast.Return):
+        body.pop()
+    return body
+
+
+def test_notebook_run_buttons_are_displayed() -> None:
+    """Each cell that creates run buttons must render all of them as its last expression.
+
+    marimo only displays a cell's final expression. An assignment such as
+    ``x_button = mo.ui.run_button(...)`` is therefore invisible. Every ``@app.cell``
+    assigning a run button must end with an expression that references each button,
+    either the bare button name or a call such as ``mo.hstack([button, ...])``.
+    """
+    checked = 0
+    for cell in _notebook_cells():
+        buttons = [
+            target.id
+            for node in ast.walk(cell)
+            if isinstance(node, ast.Assign) and _mo_method(node.value) == "run_button"
+            for target in node.targets
+            if isinstance(target, ast.Name)
+        ]
+        if not buttons:
+            continue
+        checked += 1
+        body = _body_before_return(cell)
+        assert body, cell.name
+        last = body[-1]
+        assert isinstance(last, ast.Expr), (cell.name, ast.dump(last))
+        referenced = {node.id for node in ast.walk(last) if isinstance(node, ast.Name)}
+        assert set(buttons) <= referenced, (cell.name, buttons, referenced)
+    assert checked >= 9
+
+
+def test_notebook_download_links_are_displayed() -> None:
+    """Every ``mo.download`` must be reachable from its cell's final expression.
+
+    The test rejects a download used as a bare expression statement or only assigned
+    to ``_`` (both are discarded by marimo in practice). It then resolves the final
+    expression, following a final bare name to the values assigned to it, and requires
+    each download call to live inside that rendered object (typically a ``mo.vstack``).
+    """
+    checked = 0
+    for cell in _notebook_cells():
+        downloads = [node for node in ast.walk(cell) if _mo_method(node) == "download"]
+        if not downloads:
+            continue
+        checked += 1
+
+        parents: dict[ast.AST, ast.AST] = {}
+        for parent in ast.walk(cell):
+            for child in ast.iter_child_nodes(parent):
+                parents[child] = parent
+
+        assignments: dict[str, list[ast.expr]] = {}
+        for node in ast.walk(cell):
+            if isinstance(node, ast.Assign):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        assignments.setdefault(target.id, []).append(node.value)
+
+        body = _body_before_return(cell)
+        assert body, cell.name
+        last = body[-1]
+        assert isinstance(last, ast.Expr), (cell.name, ast.dump(last))
+        roots = [last.value]
+        if isinstance(last.value, ast.Name):
+            roots.extend(assignments.get(last.value.id, []))
+        rendered = {node for root in roots for node in ast.walk(root)}
+
+        for call in downloads:
+            statement = call
+            while statement is not None and not isinstance(statement, ast.stmt):
+                statement = parents.get(statement)
+            assert isinstance(statement, ast.stmt), cell.name
+            if isinstance(statement, ast.Expr):
+                assert statement.value is not call, (cell.name, "bare mo.download")
+            if isinstance(statement, ast.Assign):
+                assert not any(
+                    isinstance(target, ast.Name) and target.id == "_"
+                    for target in statement.targets
+                ), (cell.name, "mo.download only assigned to _")
+            assert call in rendered, (cell.name, "mo.download not in cell output")
+    assert checked == 2

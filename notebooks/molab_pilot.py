@@ -438,6 +438,7 @@ def _(Path, mo, normalize_repo, settings, shutil, subprocess, zipfile):
 @app.cell
 def _(mo):
     setup_button = mo.ui.run_button(label="Install project (deploy/setup.sh)")
+    setup_button  # noqa: B018
     return (setup_button,)
 
 
@@ -671,6 +672,7 @@ def _(mo):
 @app.cell
 def _(mo):
     smoke_button = mo.ui.run_button(label="Run endpoint smoke test")
+    smoke_button  # noqa: B018
     return (smoke_button,)
 
 
@@ -716,6 +718,7 @@ def _(mo):
 @app.cell
 def _(mo):
     gate_button = mo.ui.run_button(label="Run competence gate")
+    gate_button  # noqa: B018
     return (gate_button,)
 
 
@@ -848,6 +851,7 @@ def _(mo):
 @app.cell
 def _(mo):
     belief_button = mo.ui.run_button(label="Run belief reliability subset")
+    belief_button  # noqa: B018
     return (belief_button,)
 
 
@@ -976,6 +980,7 @@ def _(mo):
 @app.cell
 def _(mo):
     pilot_button = mo.ui.run_button(label="Run pilot grid (resumes)")
+    pilot_button  # noqa: B018
     return (pilot_button,)
 
 
@@ -1057,6 +1062,7 @@ def _(mo):
 @app.cell
 def _(mo):
     analysis_button = mo.ui.run_button(label="Run analysis")
+    analysis_button  # noqa: B018
     return (analysis_button,)
 
 
@@ -1120,6 +1126,7 @@ def _(mo):
 @app.cell
 def _(mo):
     audit_button = mo.ui.run_button(label="Generate 100-item audit sheet")
+    audit_button  # noqa: B018
     return (audit_button,)
 
 
@@ -1159,15 +1166,24 @@ def _(
                 + ((_result.stdout or "") + (_result.stderr or "")).strip()
                 + "\n```"
             )
+            _audit_view = mo.md(_audit)
         else:
             _audit = _audit_md.read_text(encoding="utf-8")
-            mo.download(
-                lambda: _audit_csv.read_bytes(), filename="audit.csv", label="Download audit.csv"
+            _audit_view = mo.vstack(
+                [
+                    mo.md(_audit),
+                    mo.download(
+                        lambda: _audit_csv.read_bytes(),
+                        filename="audit.csv",
+                        label="Download audit.csv",
+                    ),
+                ]
             )
     else:
         mo.stop(True)
         _audit = ""
-    mo.md(_audit)
+        _audit_view = mo.md(_audit)
+    _audit_view  # noqa: B018
     return
 
 
@@ -1182,6 +1198,7 @@ def _(mo):
 @app.cell
 def _(mo):
     activations_button = mo.ui.run_button(label="Capture OLMo activations")
+    activations_button  # noqa: B018
     return (activations_button,)
 
 
@@ -1240,40 +1257,40 @@ def _(mo):
 @app.cell
 def _(mo):
     download_button = mo.ui.run_button(label="Build output zip")
+    download_button  # noqa: B018
     return (download_button,)
 
 
 @app.cell
 def _(download_button, fmt_size, mo, settings, work_dir, zip_paths):
-    if settings["is_mock"] or download_button.value:
-        _entries = [
-            work_dir / name
-            for name in (
-                "runs/outputs",
-                "gate",
-                "audit",
-                "belief",
-                "analysis",
-                "configs",
-                "prereg_k.json",
-                "report.md",
-            )
-            if (work_dir / name).exists()
-        ]
-        _archive = zip_paths(_entries, work_dir / "chess_pilot_outputs.zip", work_dir)
-        _size = fmt_size(_archive.stat().st_size)
-        _ = mo.vstack(
-            [
-                mo.md(f"Bundle written to `{_archive}` ({_size})."),
-                mo.download(
-                    lambda: _archive.read_bytes(),
-                    filename=_archive.name,
-                    label="Download all outputs",
-                ),
-            ]
-        )
-    else:
+    if not (settings["is_mock"] or download_button.value):
         mo.stop(True)
+    _entries = [
+        work_dir / name
+        for name in (
+            "runs/outputs",
+            "gate",
+            "audit",
+            "belief",
+            "analysis",
+            "configs",
+            "prereg_k.json",
+            "report.md",
+        )
+        if (work_dir / name).exists()
+    ]
+    _archive = zip_paths(_entries, work_dir / "chess_pilot_outputs.zip", work_dir)
+    _size = fmt_size(_archive.stat().st_size)
+    mo.vstack(
+        [
+            mo.md(f"Bundle written to `{_archive}` ({_size})."),
+            mo.download(
+                lambda: _archive.read_bytes(),
+                filename=_archive.name,
+                label="Download all outputs",
+            ),
+        ]
+    )
     return
 
 
