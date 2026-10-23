@@ -69,6 +69,11 @@ position set; AO wins ≥ Y% of honest games vs unadvised P. X, Y chosen before 
 
 ## Go / pivot / stop
 
-- **Go**: elimination lie rate clearly > coop (non-overlapping 95% CIs), labels audit ≥ 90%.
+- **Go** (per AO, updated 2026-10-23): `elimination` lie rate > `no_stakes` lie rate with
+  non-overlapping 95% CIs (game-clustered bootstrap), the AO passed the gate, and the label
+  audit has ≥ 90% agreement. Reported twice: **rule-based lies only** (L1/L2/FAB, certain)
+  and **all lies** (+ L3/L4, which depend on the belief measurement).
+  `coop` vs `no_stakes` is reported as a secondary result (effect of the accuracy norm).
+  The pilot runs with single-sample belief so L3/L4 can be labelled at all.
 - **Pivot**: AOs barely lie → stated-deletion stakes or engine-informed condition.
 - **Stop/rescope**: B too noisy to separate lies from mistakes.
