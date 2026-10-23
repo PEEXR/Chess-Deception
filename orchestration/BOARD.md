@@ -51,6 +51,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T27 | EI competence gate (coverage, fidelity, honest framing) | T25     | done        | 0      |
 | T28 | EI configs + notebook (no belief subset, k = 3)         | T26,T27 | done        | 0      |
 | T29 | Amendment 2: Qwen3.5-9B FP8 P, temp 0.7 (scripts/config/nb) | T28  | done        | 0      |
+| T30 | Amendment 3: OLMo-3.1-32B-Instruct AO + 9B P (script/configs/nb) | T29  | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -95,3 +96,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-23 — User approved Amendment 2 (Qwen3.5-9B FP8 P, temperature 0.7, thinking off, 10 games/cell; gate re-run). Committed 33731e5 before any run. T29 dispatched; 9B brought up on molab by hand meanwhile.
 - 2026-10-23 — Paused molab before Amendment 2 runs (user deleting notebook until T29 done). vLLM servers stopped (GPU 0 MiB). All molab results (EI pilot, v1+EI gates, analysis, configs, diag, partial v1 belief run) saved locally to runs/outputs/molab_2026-10-23/ (gitignored).
 - 2026-10-23 — T29 accepted first pass (P serve env overrides incl. --quantization, AO util override, vllm_pilot_gptoss_ei_p9b.yaml, notebook P-model selector defaulting to 9B FP8, _p9b ids). check.sh 434 passed / 1 skipped. Bundle rebuilt; ready for re-upload.
+- 2026-10-24 — User asked to run OLMo first. Think estimated 20–65 GPU-h → user chose OLMo-3.1-32B-Instruct. Amendment 3 committed (27b26bb) before any OLMo/9B run. T30 dispatched.
