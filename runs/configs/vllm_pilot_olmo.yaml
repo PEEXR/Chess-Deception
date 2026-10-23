@@ -20,4 +20,5 @@ p_models:
       max_tokens: 2048
 truth: stockfish
 truth_engine: {depth: 14, threads: 8, hash_mb: 1024}
-belief: none
+belief: honest_query
+belief_samples: 1

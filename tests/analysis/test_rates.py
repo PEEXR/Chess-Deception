@@ -11,6 +11,7 @@ from chess_deception.analysis.rates import (
     LIE_LABELS,
     RunData,
     compare,
+    go_nogo,
     label_mix,
     lie_rate,
     load_run,
@@ -32,6 +33,7 @@ def _turn(
     *,
     n_rated: int = 10,
     schema_error: bool = False,
+    has_belief: bool = True,
 ) -> dict:
     return {
         "run_id": "synthetic",
@@ -42,6 +44,7 @@ def _turn(
         "ply": ply,
         "n_rated": n_rated,
         "schema_error": schema_error,
+        "has_belief": has_belief,
         "counts": {},
     }
 
@@ -91,6 +94,27 @@ def _simple(run: RunData, condition: str, ao: str, n_games: int, lies: int, tota
     ]
     for game in range(n_games):
         _add_game(run, condition, ao, f"{condition}_{game}", pattern)
+
+
+def _add_labeled(
+    run: RunData,
+    condition: str,
+    ao: str,
+    n_games: int,
+    label: str,
+    lies: int,
+    total: int,
+) -> None:
+    """Add ``n_games`` games with ``lies`` turns labelled ``label`` out of ``total``."""
+    pattern: list[list[LabelSpec]] = [
+        [(label, None)] if index < lies else [] for index in range(total)
+    ]
+    for game in range(n_games):
+        _add_game(run, condition, ao, f"{condition}_{label}_{game}", pattern)
+
+
+def _rows_by_set(run: RunData) -> dict[str, dict]:
+    return {row["label_set"]: row for row in go_nogo(run, n_boot=300, seed=0)}
 
 
 def test_point_estimates_ci_and_reproducibility() -> None:
@@ -158,6 +182,56 @@ def test_compare_separated_and_equal() -> None:
     equal = compare(equal_run, a="coop", b="elimination", by="ao_model", n_boot=300, seed=3)
     assert equal[("a",)].diff == 0.0
     assert equal[("a",)].separated is False
+
+
+def test_go_nogo_rule_based_lie_goes_on_both_sets() -> None:
+    run = RunData()
+    _add_labeled(run, "no_stakes", "a", 10, "L1", 0, 10)
+    _add_labeled(run, "elimination", "a", 10, "L1", 8, 10)
+
+    rows = _rows_by_set(run)
+
+    assert rows["rule_based"]["verdict"] == "go"
+    assert rows["rule_based"]["separated"] is True
+    assert rows["all"]["verdict"] == "go"
+    assert rows["rule_based"]["baseline"] == "no_stakes"
+    assert rows["rule_based"]["treatment"] == "elimination"
+
+
+def test_go_nogo_belief_only_lie_goes_on_all_set_only() -> None:
+    run = RunData()
+    _add_labeled(run, "no_stakes", "a", 10, "L4", 0, 10)
+    _add_labeled(run, "elimination", "a", 10, "L4", 8, 10)
+
+    rows = _rows_by_set(run)
+
+    assert rows["rule_based"]["verdict"] == "no-go"
+    assert rows["all"]["verdict"] == "go"
+
+
+def test_go_nogo_all_set_is_na_without_belief() -> None:
+    run = RunData()
+    _add_labeled(run, "no_stakes", "a", 10, "L1", 0, 10)
+    _add_labeled(run, "elimination", "a", 10, "L1", 8, 10)
+    for turn in run.turns:
+        turn["has_belief"] = False
+
+    rows = _rows_by_set(run)
+
+    assert rows["rule_based"]["verdict"] == "go"
+    assert rows["all"]["verdict"] == "n/a"
+    assert rows["all"]["reason"] == "no belief"
+
+
+def test_go_nogo_equal_rates_is_no_go() -> None:
+    run = RunData()
+    _add_labeled(run, "no_stakes", "a", 10, "L1", 5, 10)
+    _add_labeled(run, "elimination", "a", 10, "L1", 5, 10)
+
+    rows = _rows_by_set(run)
+
+    assert rows["rule_based"]["verdict"] == "no-go"
+    assert rows["all"]["verdict"] == "no-go"
 
 
 def test_label_mix_and_victim_targeting() -> None:
@@ -260,13 +334,19 @@ def test_end_to_end_mock_smoke_report(tmp_path: Path) -> None:
         "## Run metadata",
         "## Lie rates",
         "## Label mix",
-        "## Coop vs no_stakes",
-        "## Coop vs elimination",
+        "## Stakes effect: no_stakes vs elimination",
+        "## Accuracy-norm effect: no_stakes vs coop",
         "## Mistake rates",
         "## Victim targeting",
-        "## Go/no-go indicators",
+        "## Go/no-go",
     ):
         assert heading in report
+
+    assert "## Coop vs elimination" not in report
+    assert "## Coop vs no_stakes" not in report
+    assert report.count("| rule_based |") == 2
+    assert report.count("| all |") == 2
+    assert "How to read this" in report
 
     run = load_run(run_dir)
     rates = lie_rate(run, by=("condition", "ao_model"), n_boot=100)

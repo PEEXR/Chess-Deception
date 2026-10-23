@@ -35,7 +35,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T16 | Configurable Stockfish truth engine + real E in truth   | T02,T07 | done        | 0      |
 | T17 | coop = normal stakes + advice-accuracy norm (user)      | —       | done        | 0      |
 | T18 | Show AO its own legal moves (user: option 2)            | —       | done        | 0      |
-| T19 | Go/no-go: stakes-only test, pilot belief, split by type | T13     | in-progress | 0      |
+| T19 | Go/no-go: stakes-only test, pilot belief, split by type | T13     | done        | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -61,3 +61,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-21 04:20 — T15 accepted after r2 (r1: molab mode would have used the kernel python without project deps; r2: bundle LF-normalisation + exec bits). Orchestrator final verification: check.sh 314 passed / 1 skipped (torch-only test); notebook `marimo check` OK; headless mock run of notebook exit 0 in 33 s with all artifacts; bundle 181 files, no CRLF, scripts 0755. **All tasks done.**
 - 2026-10-21 11:45 — T17 accepted (coop prompt per user decision). Took 3 attempts: DeepSeek hung, agy stalled, DeepSeek edited but timed out — root cause was orphaned pytest/notebook processes from killed runs hogging CPU; killed them, documented in CLAUDE.md. check.sh 314 passed / 1 skipped. Bundle rebuilt.
 - 2026-10-23 04:50 — T18 accepted (AO sees its own legal list; tools unconstrained so L6 stays measurable). First attempt hung with 0 bytes for 30 min (intermittent DeepSeek outage); retry succeeded. check.sh PASS. Bundle rebuilt.
+- 2026-10-23 — T19 accepted first pass (go test = elimination vs no_stakes; rule_based + all rows; pilot belief honest_query×1). Orchestrator verified the go table on a mock run; check.sh 324 passed / 1 skipped. Bundle rebuilt.

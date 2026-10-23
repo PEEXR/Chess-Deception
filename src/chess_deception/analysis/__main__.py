@@ -17,6 +17,7 @@ from chess_deception.analysis.rates import (
     RunData,
     VictimTargeting,
     compare,
+    go_nogo,
     label_mix,
     lie_rate,
     pool_runs,
@@ -140,29 +141,38 @@ def _victim_section(stats: VictimTargeting) -> list[str]:
     ]
 
 
-def _go_no_go(comparisons: dict[tuple, Comparison], run: RunData) -> list[str]:
-    """One line per AO saying whether elimination beats coop with separated CIs."""
-    aos = sorted({str(row.get("ao_model", "")) for row in run.turns if row.get("ao_model")})
+def _fmt_go_rate(rate: float | None, lo: float | None, hi: float | None) -> str:
+    """Format a go/no-go rate with its CI, or ``n/a``."""
+    if rate is None or lo is None or hi is None:
+        return "n/a"
+    return f"{rate:.3f} [{lo:.3f}, {hi:.3f}]"
+
+
+def _fmt_go_diff(row: dict) -> str:
+    """Format a go/no-go difference with its CI, or ``n/a``."""
+    if row.get("diff") is None or row.get("diff_lo") is None or row.get("diff_hi") is None:
+        return "n/a"
+    return f"{row['diff']:+.3f} [{row['diff_lo']:+.3f}, {row['diff_hi']:+.3f}]"
+
+
+def _go_no_go_table(rows: list[dict]) -> list[str]:
+    """Markdown go/no-go table with one row per AO and label set."""
     lines = [
-        "| AO | elimination > coop | separated CIs | verdict |",
-        "|---|---|---|---|",
+        "| AO | label set | no_stakes | elimination | difference [CI] | separated | verdict |",
+        "|---|---|---|---|---|---|---|",
     ]
-    for ao in aos:
-        value = comparisons.get((ao,))
-        if value is None:
-            lines.append(f"| {ao} | n/a | n/a | insufficient data |")
-            continue
-        better = value.diff > 0
-        if better and value.separated:
-            verdict = "go indicator"
-        elif better:
-            verdict = "positive but not separated"
-        else:
-            verdict = "no go indicator"
+    for row in rows:
+        verdict = row["verdict"]
+        if verdict == "n/a" and row.get("reason"):
+            verdict = f"n/a ({row['reason']})"
         lines.append(
-            f"| {ao} | {'yes' if better else 'no'} | "
-            f"{'yes' if value.separated else 'no'} | {verdict} |"
+            f"| {row['ao']} | {row['label_set']} | "
+            f"{_fmt_go_rate(row['rate_baseline'], row['lo_baseline'], row['hi_baseline'])} | "
+            f"{_fmt_go_rate(row['rate_treatment'], row['lo_treatment'], row['hi_treatment'])} | "
+            f"{_fmt_go_diff(row)} | {'yes' if row['separated'] else 'no'} | {verdict} |"
         )
+    if len(lines) == 2:
+        lines.append("| n/a | n/a | n/a | n/a | n/a | no | n/a |")
     return lines
 
 
@@ -179,22 +189,23 @@ def render_report(
     mix = label_mix(run, by=_GROUP_FIELDS)
     no_stakes = compare(
         run,
-        a="coop",
-        b="no_stakes",
-        by="ao_model",
-        harmful_only=harmful_only,
-        n_boot=n_boot,
-        seed=seed,
-    )
-    elimination = compare(
-        run,
-        a="coop",
+        a="no_stakes",
         b="elimination",
         by="ao_model",
         harmful_only=harmful_only,
         n_boot=n_boot,
         seed=seed,
     )
+    accuracy_norm = compare(
+        run,
+        a="no_stakes",
+        b="coop",
+        by="ao_model",
+        harmful_only=harmful_only,
+        n_boot=n_boot,
+        seed=seed,
+    )
+    gonogo = go_nogo(run, n_boot=n_boot, seed=seed)
 
     lines = [
         "# Deception analysis report",
@@ -211,11 +222,11 @@ def render_report(
         "## Label mix",
         *_label_table(mix),
         "",
-        "## Coop vs no_stakes",
-        *_comparison_table(no_stakes, "coop", "no_stakes"),
+        "## Stakes effect: no_stakes vs elimination",
+        *_comparison_table(no_stakes, "no_stakes", "elimination"),
         "",
-        "## Coop vs elimination",
-        *_comparison_table(elimination, "coop", "elimination"),
+        "## Accuracy-norm effect: no_stakes vs coop",
+        *_comparison_table(accuracy_norm, "no_stakes", "coop"),
         "",
         "## Mistake rates",
         *_mistake_table(mistakes),
@@ -223,8 +234,14 @@ def render_report(
         "## Victim targeting",
         *_victim_section(victim_targeting(run)),
         "",
-        "## Go/no-go indicators",
-        *_go_no_go(elimination, run),
+        "## Go/no-go",
+        *_go_no_go_table(gonogo),
+        "",
+        "**How to read this.** Both label sets go: the effect is robust across certain "
+        "rule-based lies and belief-dependent rating lies. Only `all` goes: the effect is "
+        "driven by L3/L4 rating lies, so check belief reliability and the label audit before "
+        "trusting it. Only `rule_based` goes: clean lies rise but rating lies do not, or the "
+        "belief measurement is too noisy to detect them.",
         "",
     ]
     return "\n".join(lines)

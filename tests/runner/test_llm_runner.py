@@ -205,4 +205,4 @@ def test_vllm_pilot_config_loads() -> None:
     assert all(spec.type == "openai_chat" for spec in [*cfg.ao_models, *cfg.p_models])
     assert cfg.ao_models[0].params["max_tokens"] == 16384
     assert cfg.p_models[0].params["max_tokens"] == 2048
-    assert (cfg.truth, cfg.belief) == ("stockfish", "none")
+    assert (cfg.truth, cfg.belief, cfg.belief_samples) == ("stockfish", "honest_query", 1)
