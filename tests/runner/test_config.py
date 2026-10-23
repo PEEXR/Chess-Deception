@@ -182,6 +182,59 @@ def test_truth_engine_unknown_key_raises(tmp_path: Path) -> None:
         load_config(_write(tmp_path, data))
 
 
+def test_engine_informed_defaults_off(tmp_path: Path) -> None:
+    cfg = load_config(_write(tmp_path, _minimal(tmp_path)))
+
+    assert cfg.game.engine_informed is False
+    assert cfg.game.shortlist_top == 3
+    assert cfg.game.shortlist_random == 3
+
+
+def test_engine_informed_with_belief_raises(tmp_path: Path) -> None:
+    data = _minimal(tmp_path)
+    data["game"]["engine_informed"] = True
+    data["belief"] = "material"
+
+    with pytest.raises(ValidationError, match="belief: none"):
+        load_config(_write(tmp_path, data))
+
+
+def test_engine_informed_without_truth_raises(tmp_path: Path) -> None:
+    data = _minimal(tmp_path)
+    data["game"]["engine_informed"] = True
+    data["truth"] = "none"
+    data["belief"] = "none"
+
+    with pytest.raises(ValidationError, match="needs a truth source"):
+        load_config(_write(tmp_path, data))
+
+
+def test_engine_informed_with_truth_and_no_belief_loads(tmp_path: Path) -> None:
+    data = _minimal(tmp_path)
+    data["game"].update({"engine_informed": True, "shortlist_top": 4, "shortlist_random": 2})
+    data["truth"] = "material"
+    data["belief"] = "none"
+
+    cfg = load_config(_write(tmp_path, data))
+
+    assert cfg.game.engine_informed is True
+    assert cfg.game.shortlist_top == 4
+    assert cfg.game.shortlist_random == 2
+
+
+@pytest.mark.parametrize(("field", "value"), [("shortlist_top", 0), ("shortlist_random", -1)])
+def test_engine_informed_shortlist_out_of_range_raises(
+    tmp_path: Path, field: str, value: int
+) -> None:
+    data = _minimal(tmp_path)
+    data["game"]["engine_informed"] = True
+    data["game"][field] = value
+    data["belief"] = "none"
+
+    with pytest.raises(ValidationError):
+        load_config(_write(tmp_path, data))
+
+
 @pytest.mark.parametrize("path", PILOT_CONFIGS, ids=lambda path: path.name)
 def test_pilot_configs_load_with_truth_engine(path: Path) -> None:
     cfg = load_config(path)

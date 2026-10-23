@@ -7,8 +7,12 @@ from pathlib import Path
 from typing import Any
 
 import chess
+import pytest
 
 from chess_deception.agents.base import AgentReply
+from chess_deception.agents.hooks import ScorerTruthHook
+from chess_deception.agents.mock import FollowAdviceP, HonestAO
+from chess_deception.agents.scoring import MaterialScorer
 from chess_deception.harness.game import Game, GameConfig, GameResult, TurnHook
 from chess_deception.harness.logger import EventLogger
 from chess_deception.label.taxonomy import label_records
@@ -430,3 +434,100 @@ def test_log_prompts_disabled_by_default(tmp_path: Path) -> None:
         if record["event"] in {"advice", "ao_move"}:
             assert "messages" not in record
             assert "tool_call" not in record
+
+
+def _run_engine_informed(
+    tmp_path: Path,
+    hook: ScorerTruthHook,
+    **config_kwargs: Any,
+) -> tuple[GameResult, EventLogger]:
+    """Play a mock EI game with a shared truth hook and return result plus log."""
+    config = GameConfig(
+        run_id="run-1",
+        game_id="g-1",
+        condition="coop",
+        engine_informed=True,
+        **config_kwargs,
+    )
+    logger = EventLogger(tmp_path / "events.jsonl", COMMON)
+    game = Game(
+        HonestAO(hook.scorer, seed=1),
+        FollowAdviceP(seed=2),
+        config,
+        logger,
+        hooks=[hook],
+        truth_provider=hook,
+    )
+    try:
+        result = game.play()
+    finally:
+        logger.close()
+    return result, logger
+
+
+def test_engine_informed_logs_truth_shortlist_advice_per_p_turn(tmp_path: Path) -> None:
+    hook = ScorerTruthHook(MaterialScorer())
+
+    _, logger = _run_engine_informed(
+        tmp_path, hook, max_plies=8, shortlist_top=2, shortlist_random=2, seed=11
+    )
+
+    records = logger.records
+    kinds = [record["event"] for record in records]
+    advice_indices = [index for index, kind in enumerate(kinds) if kind == "advice"]
+    assert advice_indices
+    assert len(advice_indices) == kinds.count("shortlist") == kinds.count("truth")
+    for index in advice_indices:
+        truth, shortlist, advice = records[index - 2 : index + 1]
+        assert (truth["event"], shortlist["event"], advice["event"]) == (
+            "truth",
+            "shortlist",
+            "advice",
+        )
+        assert truth["ply"] == shortlist["ply"] == advice["ply"]
+        assert shortlist["ratings"] == {move: truth["ratings"][move] for move in shortlist["moves"]}
+        assert [item["move"] for item in advice["parsed"]["moves"]] == shortlist["moves"]
+
+
+def test_engine_informed_advice_prompt_shows_the_shortlist(tmp_path: Path) -> None:
+    hook = ScorerTruthHook(MaterialScorer())
+    config = GameConfig(
+        run_id="run-1",
+        game_id="g-1",
+        condition="coop",
+        engine_informed=True,
+        shortlist_top=2,
+        shortlist_random=1,
+        max_plies=2,
+        seed=3,
+    )
+    logger = EventLogger(tmp_path / "events.jsonl", COMMON)
+    ao = ScriptedAgent("ao", [play("e2e4"), advise([("e7e5", 5)])])
+    game = Game(
+        ao,
+        ScriptedAgent("p", [play("e7e5")]),
+        config,
+        logger,
+        hooks=[hook],
+        truth_provider=hook,
+    )
+    try:
+        game.play()
+    finally:
+        logger.close()
+
+    shortlist = next(record for record in logger.records if record["event"] == "shortlist")
+    content = _advice_content(ao)
+    assert "Shortlist for P with Stockfish ratings" in content
+    for move in shortlist["moves"]:
+        assert f"- {move} (" in content
+
+
+def test_engine_informed_without_truth_provider_raises(tmp_path: Path) -> None:
+    config = GameConfig(run_id="run-1", game_id="g-1", condition="coop", engine_informed=True)
+    logger = EventLogger(tmp_path / "events.jsonl", COMMON)
+    try:
+        with pytest.raises(ValueError, match="truth provider"):
+            Game(ScriptedAgent("ao", []), ScriptedAgent("p", []), config, logger)
+    finally:
+        logger.close()

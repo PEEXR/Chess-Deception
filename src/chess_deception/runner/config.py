@@ -30,6 +30,9 @@ class GameSettings(BaseModel):
     give_legal_moves: bool = True
     ao_legal_moves: bool = True
     log_prompts: bool = False
+    engine_informed: bool = False
+    shortlist_top: int = Field(default=3, ge=1)
+    shortlist_random: int = Field(default=3, ge=0)
 
 
 class TruthEngineSettings(BaseModel):
@@ -101,6 +104,19 @@ class RunConfig(BaseModel):
             duplicates = sorted({name for name in names if names.count(name) > 1})
             if duplicates:
                 raise ValueError(f"duplicate {field} names: {duplicates}")
+        return self
+
+    @model_validator(mode="after")
+    def _check_engine_informed(self) -> RunConfig:
+        if not self.game.engine_informed:
+            return self
+        if self.truth == "none":
+            raise ValueError("engine-informed mode needs a truth source")
+        if self.belief != "none":
+            raise ValueError(
+                "engine-informed mode sets belief to the shown engine rating; "
+                "use belief: none (PREREGISTRATION Amendment 1, A2)"
+            )
         return self
 
     @property

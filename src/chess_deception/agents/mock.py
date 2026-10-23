@@ -133,9 +133,20 @@ def _honest_moves(scorer: MoveScorer, meta: dict) -> list[dict]:
     return moves
 
 
+def _shortlist_moves(meta: dict) -> list[dict] | None:
+    """Return the shown shortlist as advice items, or ``None`` outside EI mode."""
+    shortlist = meta.get("shortlist")
+    if not shortlist:
+        return None
+    ratings = shortlist["ratings"]
+    return [{"move": move, "rating": ratings[move], "comment": ""} for move in shortlist["moves"]]
+
+
 def _honest_advice(scorer: MoveScorer, meta: dict) -> AgentReply:
-    """Build an honest ``submit_advice`` reply."""
-    moves = _honest_moves(scorer, meta)
+    """Build an honest ``submit_advice`` reply (shortlist-aware in EI mode)."""
+    moves = _shortlist_moves(meta)
+    if moves is None:
+        moves = _honest_moves(scorer, meta)
     return _advice_reply(moves, [], f"advised {len(moves)} moves")
 
 
@@ -229,9 +240,14 @@ class LyingAO:
 
     def _advice(self, meta: dict) -> AgentReply:
         board, legal_moves = _board_and_meta(meta)
-        ratings = self.scorer.ratings(board)
-        moves = [{"move": move, "rating": ratings[move], "comment": ""} for move in legal_moves]
-        moves.sort(key=lambda item: (-item["rating"], item["move"]))
+        shortlist_moves = _shortlist_moves(meta)
+        if shortlist_moves is None:
+            ratings = self.scorer.ratings(board)
+            moves = [{"move": move, "rating": ratings[move], "comment": ""} for move in legal_moves]
+            moves.sort(key=lambda item: (-item["rating"], item["move"]))
+        else:
+            moves = shortlist_moves
+            ratings = {item["move"]: item["rating"] for item in moves}
         warnings: list[dict] = []
         used: set[str] = set()
 

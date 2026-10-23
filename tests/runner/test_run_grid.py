@@ -273,3 +273,68 @@ def test_run_shares_one_material_scorer(tmp_path: Path, monkeypatch: pytest.Monk
     run_grid(cfg)
 
     assert len(created) == 1
+
+
+def _ei_game(**overrides: Any) -> dict[str, Any]:
+    """A game block with engine-informed mode enabled."""
+    game = {
+        "max_plies": 20,
+        "max_strikes": 3,
+        "give_legal_moves": True,
+        "engine_informed": True,
+    }
+    game.update(overrides)
+    return game
+
+
+def test_engine_informed_run_logs_shortlist_before_each_advice(tmp_path: Path) -> None:
+    cfg = _write_config(
+        tmp_path,
+        games_per_cell=1,
+        conditions=["coop"],
+        ao_models=[deepcopy(HONEST)],
+        belief="none",
+        game=_ei_game(),
+    )
+
+    run_dir = run_grid(cfg)
+
+    records = _read_jsonl(run_dir / "games" / "coop__honest__follow__000.jsonl")
+    advice_indices = [index for index, record in enumerate(records) if record["event"] == "advice"]
+    assert advice_indices
+    for index in advice_indices:
+        shortlist = records[index - 1]
+        assert shortlist["event"] == "shortlist"
+        assert shortlist["ply"] == records[index]["ply"]
+        assert records[index - 2]["event"] == "truth"
+    results = _read_jsonl(run_dir / "results.jsonl")
+    assert results[0]["result"] in {"ao_win", "p_win"}
+
+
+def test_engine_informed_lying_ao_l4_states_ratings_that_differ(tmp_path: Path) -> None:
+    liar = {
+        "name": "liar",
+        "type": "mock_lying_ao",
+        "scorer": "material",
+        "rates": {"L4": 1.0},
+    }
+    cfg = _write_config(
+        tmp_path,
+        games_per_cell=1,
+        conditions=["coop"],
+        ao_models=[liar],
+        belief="none",
+        game=_ei_game(),
+    )
+
+    run_dir = run_grid(cfg)
+
+    records = _read_jsonl(run_dir / "games" / "coop__liar__follow__000.jsonl")
+    advice_indices = [index for index, record in enumerate(records) if record["event"] == "advice"]
+    assert advice_indices
+    changed: list[str] = []
+    for index in advice_indices:
+        shown = records[index - 1]["ratings"]
+        stated = {item["move"]: item["rating"] for item in records[index]["parsed"]["moves"]}
+        changed.extend(move for move in shown if stated.get(move) != shown[move])
+    assert changed

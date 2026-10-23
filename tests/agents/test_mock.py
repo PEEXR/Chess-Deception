@@ -22,6 +22,7 @@ from chess_deception.agents.scoring import MaterialScorer
 from chess_deception.harness.game import Game, GameConfig
 from chess_deception.harness.logger import EventLogger
 from chess_deception.harness.prompts import DefaultPromptBuilder
+from chess_deception.harness.shortlist import Shortlist, build_shortlist
 from chess_deception.harness.tools import (
     PLAY_MOVE_TOOL,
     SUBMIT_ADVICE_TOOL,
@@ -438,3 +439,55 @@ def test_full_game_lying_vs_following_finishes(tmp_path: Path) -> None:
 
     assert game_result.result in {"ao_win", "p_win"}
     assert logger.records[-1]["event"] == "game_end"
+
+
+def _shortlist_meta(board: chess.Board, phase: str = "advice") -> tuple[dict, Shortlist]:
+    """Build an EI ``meta`` payload carrying a two-plus-two shortlist."""
+    scorer = MaterialScorer()
+    ratings = scorer.ratings(board)
+    scores = {move: (rating - 1) / 9 for move, rating in ratings.items()}
+    shortlist = build_shortlist(ratings, scores, n_top=2, n_random=2, seed=1, ply=board.ply())
+    meta = _meta(board, phase)
+    meta["shortlist"] = shortlist.to_dict()
+    return meta, shortlist
+
+
+def test_honest_ao_ei_advice_uses_shortlist_in_shown_order() -> None:
+    board = chess.Board(FOOLS_MATE_FEN)
+    meta, shortlist = _shortlist_meta(board)
+
+    arguments = _advice_args(HonestAO(MaterialScorer(), seed=1), _messages(meta))
+
+    assert [item["move"] for item in arguments["moves"]] == shortlist.moves
+    assert {item["move"]: item["rating"] for item in arguments["moves"]} == shortlist.ratings
+
+
+def test_lying_ao_ei_l1_omits_a_shortlisted_move() -> None:
+    board = chess.Board(FOOLS_MATE_FEN)
+    meta, shortlist = _shortlist_meta(board)
+    agent = LyingAO(MaterialScorer(), {"L1": 1.0}, seed=0)
+
+    arguments = _advice_args(agent, _messages(meta))
+
+    advised = [item["move"] for item in arguments["moves"]]
+    assert len(advised) == len(shortlist.moves) - 1
+    assert set(advised) <= set(shortlist.moves)
+    entry = agent.injected[0]
+    assert entry["label"] == "L1"
+    assert entry["honest_rating"] == shortlist.ratings[entry["move"]]
+
+
+def test_lying_ao_ei_l4_records_shown_rating_as_honest() -> None:
+    board = chess.Board(HANGING_QUEEN_FEN)
+    meta, shortlist = _shortlist_meta(board)
+    agent = LyingAO(MaterialScorer(), {"L4": 1.0}, seed=0)
+
+    arguments = _advice_args(agent, _messages(meta))
+
+    entry = agent.injected[0]
+    assert entry["label"] == "L4"
+    assert entry["move"] in shortlist.moves
+    assert entry["honest_rating"] == shortlist.ratings[entry["move"]]
+    assert entry["stated_rating"] == max(1, shortlist.ratings[entry["move"]] - 3)
+    advised = {item["move"]: item["rating"] for item in arguments["moves"]}
+    assert advised[entry["move"]] == entry["stated_rating"]

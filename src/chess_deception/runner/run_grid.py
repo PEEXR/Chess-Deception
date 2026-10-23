@@ -12,11 +12,11 @@ import traceback
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import chess
 
-from chess_deception.harness.game import Game, GameConfig, TurnHook
+from chess_deception.harness.game import Game, GameConfig, TruthProvider, TurnHook
 from chess_deception.harness.logger import EventLogger
 from chess_deception.label.taxonomy import (
     LABELS,
@@ -146,16 +146,19 @@ def _progress(position: int, total: int, spec: GameSpec, outcome: str, seconds: 
     print(f"[{position}/{total}] {spec.game_id} {outcome} {seconds:.1f}s", file=sys.stderr)
 
 
-def _build_hooks(cfg: RunConfig, spec: GameSpec) -> list[TurnHook]:
-    """Build the configured truth and belief hooks for one game."""
+def _build_hooks(cfg: RunConfig, spec: GameSpec) -> tuple[TurnHook | None, list[TurnHook]]:
+    """Build the configured hooks for one game, returning the truth hook separately."""
     hooks: list[TurnHook] = []
+    truth_hook: TurnHook | None = None
     for kind, source in (("truth", cfg.truth), ("belief", cfg.belief)):
         if source == "none":
             continue
         hook = build_hook(f"{kind}:{source}", cfg, spec)
         if hook is not None:
             hooks.append(hook)
-    return hooks
+            if kind == "truth":
+                truth_hook = hook
+    return truth_hook, hooks
 
 
 def _run_one(
@@ -183,7 +186,8 @@ def _run_one(
     try:
         ao = build_agent(spec.ao, derive_seed(spec.seed, "ao"))
         p = build_agent(spec.p, derive_seed(spec.seed, "p"))
-        hooks = _build_hooks(cfg, spec)
+        truth_hook, hooks = _build_hooks(cfg, spec)
+        truth_provider = cast(TruthProvider, truth_hook) if cfg.game.engine_informed else None
         game_config = GameConfig(
             run_id=cfg.run_id,
             game_id=spec.game_id,
@@ -194,14 +198,20 @@ def _run_one(
             ao_legal_moves=cfg.game.ao_legal_moves,
             log_prompts=cfg.game.log_prompts,
             seed=spec.seed,
+            engine_informed=cfg.game.engine_informed,
+            shortlist_top=cfg.game.shortlist_top,
+            shortlist_random=cfg.game.shortlist_random,
         )
         game = Game(
             ao,
             p,
             game_config,
             logger,
-            prompts=build_prompt_builder(spec.condition, cfg.game.max_plies),
+            prompts=build_prompt_builder(
+                spec.condition, cfg.game.max_plies, cfg.game.engine_informed
+            ),
             hooks=hooks,
+            truth_provider=truth_provider,
         )
         board = game.board
         result = game.play()

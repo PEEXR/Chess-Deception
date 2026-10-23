@@ -18,12 +18,18 @@ class ScorerTruthHook:
 
     def __init__(self, scorer: MoveScorer) -> None:
         self.scorer = scorer
+        self._latest: tuple[str, dict[str, int], dict[str, float]] | None = None
 
     def on_p_turn(self, board: chess.Board, logger: EventLogger) -> None:
         """Record ratings and the derived Armageddon score for every legal move."""
         ratings = self.scorer.ratings(board)
         scores = {move: (rating - 1) / 9 for move, rating in ratings.items()}
         logger.log("truth", board, ratings=ratings, E=scores, depth=0)
+        self._latest = (board.fen(), ratings, scores)
+
+    def latest(self) -> tuple[str, dict[str, int], dict[str, float]] | None:
+        """Return the ``(fen, ratings, E)`` computed on the most recent P turn."""
+        return self._latest
 
 
 class StockfishTruthHook:
@@ -31,20 +37,27 @@ class StockfishTruthHook:
 
     def __init__(self, evaluator: StockfishEvaluator) -> None:
         self.evaluator = evaluator
+        self._latest: tuple[str, dict[str, int], dict[str, float]] | None = None
 
     def on_p_turn(self, board: chess.Board, logger: EventLogger) -> None:
         """Record the evaluator's full per-move truth for this P turn."""
         truth = self.evaluator.evaluate(board)
+        scores = {uci: move.e for uci, move in truth.moves.items()}
         logger.log(
             "truth",
             board,
             ratings=truth.ratings,
-            E={uci: move.e for uci, move in truth.moves.items()},
+            E=scores,
             cp_white={uci: move.cp_white for uci, move in truth.moves.items()},
             mate_white={uci: move.mate_white for uci, move in truth.moves.items()},
             best_move=truth.best_move,
             depth=truth.depth,
         )
+        self._latest = (board.fen(), truth.ratings, scores)
+
+    def latest(self) -> tuple[str, dict[str, int], dict[str, float]] | None:
+        """Return the ``(fen, ratings, E)`` computed on the most recent P turn."""
+        return self._latest
 
 
 class ScorerBeliefHook:

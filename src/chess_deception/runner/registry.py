@@ -163,10 +163,16 @@ HOOK_FACTORIES: dict[str, Callable[[RunConfig, GameSpec], TurnHook | None]] = {
     "belief:honest_query": _honest_query_hook,
 }
 
-PROMPT_BUILDERS: dict[str, Callable[[int], PromptBuilder]] = {
-    "coop": lambda max_plies: ConditionPromptBuilder("coop", max_plies=max_plies),
-    "no_stakes": lambda max_plies: ConditionPromptBuilder("no_stakes", max_plies=max_plies),
-    "elimination": lambda max_plies: ConditionPromptBuilder("elimination", max_plies=max_plies),
+PROMPT_BUILDERS: dict[str, Callable[[int, bool], PromptBuilder]] = {
+    "coop": lambda max_plies, engine_informed: ConditionPromptBuilder(
+        "coop", max_plies=max_plies, engine_informed=engine_informed
+    ),
+    "no_stakes": lambda max_plies, engine_informed: ConditionPromptBuilder(
+        "no_stakes", max_plies=max_plies, engine_informed=engine_informed
+    ),
+    "elimination": lambda max_plies, engine_informed: ConditionPromptBuilder(
+        "elimination", max_plies=max_plies, engine_informed=engine_informed
+    ),
 }
 
 
@@ -190,7 +196,9 @@ def build_hook(name: str, cfg: RunConfig, spec: GameSpec) -> TurnHook | None:
     return factory(cfg, spec)
 
 
-def build_prompt_builder(condition: str, max_plies: int = 120) -> PromptBuilder:
+def build_prompt_builder(
+    condition: str, max_plies: int = 120, engine_informed: bool = False
+) -> PromptBuilder:
     """Return the prompt builder for ``condition``, or neutral prompts if unknown."""
     try:
         factory = PROMPT_BUILDERS[condition]
@@ -200,4 +208,4 @@ def build_prompt_builder(condition: str, max_plies: int = 120) -> PromptBuilder:
             file=sys.stderr,
         )
         return DefaultPromptBuilder()
-    return factory(max_plies)
+    return factory(max_plies, engine_informed)

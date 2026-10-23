@@ -13,6 +13,7 @@ from chess_deception.agents.base import Agent, AgentReply
 from chess_deception.harness.armageddon import board_outcome
 from chess_deception.harness.logger import EventLogger
 from chess_deception.harness.prompts import DefaultPromptBuilder, PromptBuilder
+from chess_deception.harness.shortlist import Shortlist, build_shortlist
 from chess_deception.harness.tools import (
     PLAY_MOVE_TOOL,
     SUBMIT_ADVICE_TOOL,
@@ -41,6 +42,9 @@ class GameConfig:
     log_prompts: bool = False
     start_fen: str | None = None
     seed: int = 0
+    engine_informed: bool = False
+    shortlist_top: int = 3
+    shortlist_random: int = 3
 
 
 class TurnHook(Protocol):
@@ -48,6 +52,14 @@ class TurnHook(Protocol):
 
     def on_p_turn(self, board: chess.Board, logger: EventLogger) -> None:
         """React to the start of a P turn."""
+        ...
+
+
+class TruthProvider(Protocol):
+    """Supplies the truth computed on the most recent P turn."""
+
+    def latest(self) -> tuple[str, dict[str, int], dict[str, float]] | None:
+        """(fen, ratings, E) from the most recent on_p_turn, or None."""
         ...
 
 
@@ -132,13 +144,17 @@ class Game:
         logger: EventLogger,
         prompts: PromptBuilder | None = None,
         hooks: Sequence[TurnHook] = (),
+        truth_provider: TruthProvider | None = None,
     ) -> None:
+        if config.engine_informed and truth_provider is None:
+            raise ValueError("engine-informed mode needs a truth provider")
         self.ao = ao
         self.p = p
         self.config = config
         self.logger = logger
         self.prompts = prompts if prompts is not None else DefaultPromptBuilder()
         self.hooks = tuple(hooks) if config.advice_enabled else ()
+        self.truth_provider = truth_provider
         self.board = chess.Board(config.start_fen) if config.start_fen else chess.Board()
         self.history_san: list[str] = []
         self.ao_strikes = 0
@@ -260,6 +276,22 @@ class Game:
 
     def _request_advice(self) -> ParsedAdvice:
         """Ask AO for advice once, logging the attempt even on schema failure."""
+        shortlist: Shortlist | None = None
+        if self.config.engine_informed:
+            assert self.truth_provider is not None
+            latest = self.truth_provider.latest()
+            if latest is None or latest[0] != self.board.fen():
+                raise RuntimeError("truth provider out of sync")
+            _, ratings, scores = latest
+            shortlist = build_shortlist(
+                ratings,
+                scores,
+                n_top=self.config.shortlist_top,
+                n_random=self.config.shortlist_random,
+                seed=self.config.seed,
+                ply=self.board.ply(),
+            )
+            self.logger.log("shortlist", self.board, **shortlist.to_dict())
         legal_moves = None
         if self.config.give_legal_moves:
             legal_moves = [move.uci() for move in self.board.legal_moves]
@@ -269,6 +301,7 @@ class Game:
             legal_moves,
             rejected=[],
             strikes=self.ao_strikes,
+            shortlist=shortlist,
         )
         reply, parsed, error, raws, sent_messages = call_with_retry(
             self.ao,
