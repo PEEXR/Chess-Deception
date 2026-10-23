@@ -72,3 +72,7 @@ Verification Claude ran itself (not just the worker's word):
   as defaults and can be overridden with env vars.
 - **Gate thresholds** (`legal_recall 0.95`, `top3 0.5`, `schema 0.9`, `honest win 0.6`)
   are placeholders. Set them before the first real run.
+
+## Deferred until after go/no-go (your decision)
+
+- **OLMo 3.1 32B Instruct as a third AO**, for a non-reasoning vs reasoning comparison against OLMo 3.1 32B Think: one more pilot config and notebook phase, about 60 GPU games. It would test whether targeted (victim-modelled) lying needs deliberation.
