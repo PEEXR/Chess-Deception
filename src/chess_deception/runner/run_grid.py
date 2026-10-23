@@ -65,9 +65,9 @@ class GameSpec:
 
 
 def derive_seed(base_seed: int, key: str) -> int:
-    """Stable 64-bit seed from ``base_seed`` and ``key`` (never Python's hash)."""
+    """Stable 63-bit non-negative seed from ``base_seed`` and ``key`` (fits a signed int64)."""
     digest = hashlib.sha256(f"{base_seed}|{key}".encode()).digest()
-    return int.from_bytes(digest[:8], "big")
+    return int.from_bytes(digest[:8], "big") & (2**63 - 1)
 
 
 def plan_games(cfg: RunConfig) -> list[GameSpec]:

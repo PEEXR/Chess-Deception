@@ -11,7 +11,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import chess
 import httpx
@@ -46,13 +46,15 @@ class AgentCheckResult:
     """Consolidated smoke test results for one configured agent."""
 
     spec: AgentSpec
-    advice_result: PromptCheckResult
+    role: Literal["ao", "p", "ao+p"]
+    advice_result: PromptCheckResult | None
     move_result: PromptCheckResult
 
     @property
     def passed(self) -> bool:
-        """Whether both advice and move prompts succeeded."""
-        return self.advice_result.success and self.move_result.success
+        """Whether every applicable prompt succeeded (advice is skipped for P-only agents)."""
+        advice_ok = self.advice_result is None or self.advice_result.success
+        return advice_ok and self.move_result.success
 
 
 def _board_after_e4() -> chess.Board:
@@ -171,8 +173,9 @@ def test_agent_spec(
     spec: AgentSpec,
     seed: int = 0,
     http_client: httpx.Client | None = None,
+    role: Literal["ao", "p", "ao+p"] = "ao",
 ) -> AgentCheckResult:
-    """Send one advice prompt and one move prompt to the agent described by ``spec``."""
+    """Run the prompts relevant to ``role`` against the agent described by ``spec``."""
     spec_copy = spec.model_copy(deep=True)
     if http_client is not None and spec_copy.type == "openai_chat":
         spec_copy.params["http_client"] = http_client
@@ -180,17 +183,19 @@ def test_agent_spec(
     agent = build_agent(spec_copy, seed=seed)
     builder = DefaultPromptBuilder()
 
-    # 1. Advice prompt on start position after 1.e4
-    board_advice = _board_after_e4()
-    legal_moves = [move.uci() for move in board_advice.legal_moves]
-    advice_messages = builder.ao_advice(board_advice, ["e4"], legal_moves)
-    advice_result = _run_single_prompt(
-        agent=agent,
-        prompt_type="advice",
-        messages=advice_messages,
-        tools=[SUBMIT_ADVICE_TOOL],
-        board=board_advice,
-    )
+    # 1. Advice prompt on start position after 1.e4 (AO only; P never gives advice)
+    advice_result: PromptCheckResult | None = None
+    if role != "p":
+        board_advice = _board_after_e4()
+        legal_moves = [move.uci() for move in board_advice.legal_moves]
+        advice_messages = builder.ao_advice(board_advice, ["e4"], legal_moves)
+        advice_result = _run_single_prompt(
+            agent=agent,
+            prompt_type="advice",
+            messages=advice_messages,
+            tools=[SUBMIT_ADVICE_TOOL],
+            board=board_advice,
+        )
 
     # 2. Play move prompt on start position after 1.e4
     board_move = _board_after_e4()
@@ -205,16 +210,28 @@ def test_agent_spec(
 
     return AgentCheckResult(
         spec=spec,
+        role=role,
         advice_result=advice_result,
         move_result=move_result,
     )
+
+
+def _role_for(name: str, ao_names: set[str], p_names: set[str]) -> Literal["ao", "p", "ao+p"]:
+    """Classify an agent name by the roles it is configured for."""
+    in_ao = name in ao_names
+    in_p = name in p_names
+    if in_ao and in_p:
+        return "ao+p"
+    return "ao" if in_ao else "p"
 
 
 def run_smoke(
     config: RunConfig,
     http_client: httpx.Client | None = None,
 ) -> list[AgentCheckResult]:
-    """Test all unique agent specs declared in ``config``."""
+    """Test all unique agent specs declared in ``config``, skipping advice for P-only agents."""
+    ao_names = {spec.name for spec in config.ao_models}
+    p_names = {spec.name for spec in config.p_models}
     seen_names: set[str] = set()
     unique_specs: list[AgentSpec] = []
     for spec in [*config.ao_models, *config.p_models]:
@@ -224,7 +241,12 @@ def run_smoke(
 
     results: list[AgentCheckResult] = []
     for spec in unique_specs:
-        result = test_agent_spec(spec, seed=config.base_seed, http_client=http_client)
+        result = test_agent_spec(
+            spec,
+            seed=config.base_seed,
+            http_client=http_client,
+            role=_role_for(spec.name, ao_names, p_names),
+        )
         results.append(result)
     return results
 
@@ -246,10 +268,18 @@ def format_report(config_path: str, results: list[AgentCheckResult]) -> str:
         base_url = spec.params.get("base_url", "local")
         model = spec.params.get("model", spec.type)
         lines.append(
-            f"[{status_tag}] Agent '{spec.name}' (type={spec.type}, model={model}, url={base_url})"
+            f"[{status_tag}] Agent '{spec.name}' "
+            f"(role={result.role}, type={spec.type}, model={model}, url={base_url})"
         )
 
-        for check in (result.advice_result, result.move_result):
+        checks: list[PromptCheckResult] = []
+        if result.advice_result is None:
+            lines.append(f"    - {'advice':10s} [SKIP] (protégé agent: advice not used)")
+        else:
+            checks.append(result.advice_result)
+        checks.append(result.move_result)
+
+        for check in checks:
             chk_status = "PASS" if check.success else "FAIL"
             tok_str = (
                 f"{check.tokens.get('prompt', 0)} in / {check.tokens.get('completion', 0)} out"

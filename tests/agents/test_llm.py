@@ -87,6 +87,32 @@ def test_native_tool_call_and_usage_are_returned() -> None:
     assert bodies[0]["messages"] == [{"role": "user", "content": "your turn"}]
 
 
+def test_large_seed_is_masked_to_signed_int64() -> None:
+    bodies: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=_completion({"content": "ok"}))
+
+    agent = _agent(handler, seed=2**64 - 1)
+    agent.act([{"role": "user", "content": "go"}], [PLAY_MOVE_TOOL])
+
+    assert bodies[0]["seed"] == 2**63 - 1
+    assert bodies[0]["seed"] < 2**63
+
+
+def test_absent_seed_stays_none() -> None:
+    bodies: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=_completion({"content": "ok"}))
+
+    _agent(handler).act([{"role": "user", "content": "go"}], [PLAY_MOVE_TOOL])
+
+    assert bodies[0]["seed"] is None
+
+
 def test_meta_and_unknown_keys_are_stripped_without_mutating_caller() -> None:
     bodies: list[dict[str, Any]] = []
 
