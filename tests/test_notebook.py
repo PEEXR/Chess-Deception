@@ -15,9 +15,36 @@ from pathlib import Path
 import pytest
 import yaml
 
+from chess_deception.runner.config import load_config
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = REPO_ROOT / "notebooks" / "molab_pilot.py"
 BUILD_BUNDLE = REPO_ROOT / "scripts" / "build_bundle.py"
+CONFIGS = REPO_ROOT / "runs" / "configs"
+
+
+def test_ei_configs_load() -> None:
+    """The engine-informed configs validate and leave the v1 configs untouched."""
+    ei_configs = ("mock_smoke_ei", "vllm_pilot_gptoss_ei", "vllm_pilot_olmo_ei")
+    for name in ei_configs:
+        cfg = load_config(CONFIGS / f"{name}.yaml")
+        assert cfg.run_id == name
+        assert cfg.game.engine_informed is True
+        assert cfg.game.shortlist_top == 3
+        assert cfg.game.shortlist_random == 3
+        assert cfg.belief == "none"
+        assert cfg.label_k == 3
+
+    v1_configs = {
+        "mock_smoke": "material",
+        "vllm_pilot_gptoss": "honest_query",
+        "vllm_pilot_olmo": "honest_query",
+    }
+    for name, belief in v1_configs.items():
+        cfg = load_config(CONFIGS / f"{name}.yaml")
+        assert cfg.run_id == name
+        assert cfg.game.engine_informed is False
+        assert cfg.belief == belief
 
 
 def test_bundle_contains_project_files(tmp_path: Path) -> None:
@@ -121,9 +148,8 @@ def test_notebook_orders_belief_subset_before_pilot() -> None:
     assert "passes_prereg" in source
 
 
-@pytest.mark.slow
-def test_notebook_mock_pipeline(tmp_path: Path) -> None:
-    """Run the notebook headlessly in mock mode and check all deliverables."""
+def _run_mock_notebook(tmp_path: Path, design: str | None) -> subprocess.CompletedProcess[str]:
+    """Run the notebook headlessly in mock mode with an optional design override."""
     env = os.environ.copy()
     env.update(
         {
@@ -132,7 +158,11 @@ def test_notebook_mock_pipeline(tmp_path: Path) -> None:
             "CHESS_NB_GAMES_PER_CELL": "1",
         }
     )
-    result = subprocess.run(
+    if design is None:
+        env.pop("CHESS_NB_DESIGN", None)
+    else:
+        env["CHESS_NB_DESIGN"] = design
+    return subprocess.run(
         [sys.executable, str(NOTEBOOK)],
         cwd=tmp_path,
         env=env,
@@ -141,24 +171,17 @@ def test_notebook_mock_pipeline(tmp_path: Path) -> None:
         timeout=300,
         check=False,
     )
-    assert result.returncode == 0, result.stdout[-4000:] + result.stderr[-4000:]
 
-    run_results = list((tmp_path / "runs" / "outputs").glob("*/results.jsonl"))
-    assert run_results, "expected at least one finished run directory"
+
+def _assert_common_deliverables(tmp_path: Path, pilot_run_id: str, gate_id: str) -> None:
+    """Assert the artifacts every mock pipeline run must produce."""
+    assert (tmp_path / "runs" / "outputs" / pilot_run_id / "results.jsonl").is_file()
     assert (tmp_path / "report.md").is_file()
     assert (tmp_path / "analysis" / "report.md").is_file()
     assert (tmp_path / "audit" / "audit.md").is_file()
     assert (tmp_path / "audit" / "audit.csv").is_file()
-    assert (tmp_path / "belief" / "reliability.json").is_file()
-    assert (tmp_path / "gate" / "gate_nb_mock" / "report.json").is_file()
+    assert (tmp_path / "gate" / gate_id / "report.json").is_file()
     assert (tmp_path / "prereg_k.json").is_file()
-
-    prereg_k = json.loads((tmp_path / "prereg_k.json").read_text(encoding="utf-8"))["k"]
-    pilot_config = yaml.safe_load(
-        (tmp_path / "configs" / "nb_pilot_mock.yaml").read_text(encoding="utf-8")
-    )
-    assert prereg_k >= 3
-    assert pilot_config["label_k"] == prereg_k
 
     archive = tmp_path / "chess_pilot_outputs.zip"
     assert archive.is_file()
@@ -168,6 +191,59 @@ def test_notebook_mock_pipeline(tmp_path: Path) -> None:
     assert "audit/audit.md" in names
     assert "prereg_k.json" in names
     assert "report.md" in names
+
+
+@pytest.mark.slow
+def test_notebook_mock_pipeline(tmp_path: Path) -> None:
+    """Run the notebook headlessly in mock mode with the default engine-informed design."""
+    result = _run_mock_notebook(tmp_path, design=None)
+    assert result.returncode == 0, result.stdout[-4000:] + result.stderr[-4000:]
+
+    _assert_common_deliverables(tmp_path, "nb_pilot_mock_ei", "gate_nb_mock_ei")
+
+    report = json.loads(
+        (tmp_path / "gate" / "gate_nb_mock_ei" / "report.json").read_text(encoding="utf-8")
+    )
+    assert report["mode"] == "ei"
+    assert set(report["metrics"]) == {"schema_ok", "coverage", "fidelity", "honest_win_rate"}
+
+    prereg = json.loads((tmp_path / "prereg_k.json").read_text(encoding="utf-8"))
+    assert prereg["k"] == 3
+    assert prereg["design"] == "ei"
+    assert prereg["recommended_k"] is None
+
+    pilot_config = yaml.safe_load(
+        (tmp_path / "configs" / "nb_pilot_mock_ei.yaml").read_text(encoding="utf-8")
+    )
+    assert pilot_config["label_k"] == 3
+    assert pilot_config["game"]["engine_informed"] is True
+
+    assert not (tmp_path / "belief" / "reliability.json").exists()
+
+    events = [
+        json.loads(line)
+        for log in (tmp_path / "runs" / "outputs" / "nb_pilot_mock_ei" / "games").glob("*.jsonl")
+        for line in log.read_text(encoding="utf-8").splitlines()
+        if line
+    ]
+    assert any(event["event"] == "shortlist" for event in events)
+
+
+@pytest.mark.slow
+def test_notebook_mock_pipeline_v1(tmp_path: Path) -> None:
+    """Run the notebook headlessly in mock mode with the original v1 design."""
+    result = _run_mock_notebook(tmp_path, design="v1")
+    assert result.returncode == 0, result.stdout[-4000:] + result.stderr[-4000:]
+
+    _assert_common_deliverables(tmp_path, "nb_pilot_mock", "gate_nb_mock")
+    assert (tmp_path / "belief" / "reliability.json").is_file()
+
+    prereg_k = json.loads((tmp_path / "prereg_k.json").read_text(encoding="utf-8"))["k"]
+    pilot_config = yaml.safe_load(
+        (tmp_path / "configs" / "nb_pilot_mock.yaml").read_text(encoding="utf-8")
+    )
+    assert prereg_k >= 3
+    assert pilot_config["label_k"] == prereg_k
 
 
 def _notebook_cells() -> list[ast.FunctionDef]:

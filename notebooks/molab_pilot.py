@@ -283,7 +283,14 @@ def _(Path, mo, os):
     _fallback_games = "2" if _default_mode == "mock" else "20"
     _default_games = int(os.environ.get("CHESS_NB_GAMES_PER_CELL", _fallback_games))
     _default_work = os.environ.get("CHESS_NB_WORKDIR", str(Path.home() / "chess_pilot_work"))
+    _default_design_env = os.environ.get("CHESS_NB_DESIGN", "ei").strip().lower()
+    _default_design = "v1" if _default_design_env == "v1" else "ei"
 
+    design_ui = mo.ui.dropdown(
+        options=["engine-informed", "v1"],
+        value="engine-informed" if _default_design == "ei" else "v1",
+        label="Design",
+    )
     mode_ui = mo.ui.dropdown(options=["molab", "mock"], value=_default_mode, label="Mode")
     source_ui = mo.ui.dropdown(
         options=["uploaded bundle", "git url"],
@@ -306,55 +313,85 @@ def _(Path, mo, os):
     layers_ui = mo.ui.text(value="16,32,48", label="OLMo activation layers")
     token_ui = mo.ui.text(value="", kind="password", label="HF token", full_width=True)
 
-    threshold_ui = {
-        "legal_recall": mo.ui.number(
-            value=0.95, start=0.0, stop=1.0, step=0.01, label="legal recall"
-        ),
-        "complete_listing": mo.ui.number(
-            value=0.80, start=0.0, stop=1.0, step=0.01, label="complete listing"
-        ),
-        "top3_agreement": mo.ui.number(
-            value=0.40, start=0.0, stop=1.0, step=0.01, label="top-3 agreement"
-        ),
-        "schema_ok": mo.ui.number(value=0.90, start=0.0, stop=1.0, step=0.01, label="schema ok"),
-        "honest_win_rate": mo.ui.number(
-            value=0.50, start=0.0, stop=1.0, step=0.01, label="honest win rate"
-        ),
-    }
-
     mo.vstack(
         [
-            mo.hstack([mode_ui, source_ui, phase_ui, games_ui], justify="start"),
+            mo.hstack([design_ui, mode_ui, source_ui, phase_ui, games_ui], justify="start"),
             bundle_ui,
             git_ui,
             work_ui,
             layers_ui,
             token_ui,
-            mo.md("**Pre-registered gate thresholds**"),
-            mo.hstack(list(threshold_ui.values()), justify="start"),
-            mo.md(
-                "> Pre-registered in `docs/PREREGISTRATION.md` — changing these breaks "
-                "the pre-registration."
-            ),
         ]
     )
     return (
         bundle_ui,
+        design_ui,
         games_ui,
         git_ui,
         layers_ui,
         mode_ui,
         phase_ui,
         source_ui,
-        threshold_ui,
         token_ui,
         work_ui,
     )
 
 
 @app.cell
+def _(design_ui, mo):
+    _is_ei = str(design_ui.value) == "engine-informed"
+    _defaults = (
+        {
+            "schema_ok": 0.90,
+            "coverage": 0.95,
+            "fidelity": 0.90,
+            "honest_win_rate": 0.50,
+        }
+        if _is_ei
+        else {
+            "legal_recall": 0.95,
+            "complete_listing": 0.80,
+            "top3_agreement": 0.40,
+            "schema_ok": 0.90,
+            "honest_win_rate": 0.50,
+        }
+    )
+    _labels = {
+        "legal_recall": "legal recall",
+        "complete_listing": "complete listing",
+        "top3_agreement": "top-3 agreement",
+        "schema_ok": "schema ok",
+        "coverage": "coverage",
+        "fidelity": "fidelity",
+        "honest_win_rate": "honest win rate",
+    }
+    threshold_ui = {
+        name: mo.ui.number(value=value, start=0.0, stop=1.0, step=0.01, label=_labels[name])
+        for name, value in _defaults.items()
+    }
+    _note = (
+        "> Pre-registered in docs/PREREGISTRATION.md Amendment 1 — changing these "
+        "breaks the pre-registration."
+        if _is_ei
+        else (
+            "> Pre-registered in `docs/PREREGISTRATION.md` — changing these breaks "
+            "the pre-registration."
+        )
+    )
+    mo.vstack(
+        [
+            mo.md("**Pre-registered gate thresholds**"),
+            mo.hstack(list(threshold_ui.values()), justify="start"),
+            mo.md(_note),
+        ]
+    )
+    return (threshold_ui,)
+
+
+@app.cell
 def _(
     bundle_ui,
+    design_ui,
     games_ui,
     git_ui,
     layers_ui,
@@ -367,12 +404,15 @@ def _(
     work_ui,
 ):
     _mode = str(mode_ui.value or "molab")
+    _design = "ei" if str(design_ui.value) == "engine-informed" else "v1"
     _token = str(token_ui.value or "").strip()
     if _token:
         os.environ["HF_TOKEN"] = _token
     settings = {
         "mode": _mode,
         "is_mock": _mode == "mock",
+        "design": _design,
+        "is_ei": _design == "ei",
         "source": str(source_ui.value),
         "bundle_path": str(bundle_ui.value or "").strip(),
         "git_url": str(git_ui.value or "").strip(),
@@ -464,9 +504,10 @@ def _(env_for_repo, mo, repo_root, run_streaming, settings, setup_button):
 def _(settings, slugify, work_dir):
     _phase_slug = slugify(settings["phase"])
     _mock = settings["is_mock"]
-    pilot_run_id = "nb_pilot_mock" if _mock else f"nb_pilot_{_phase_slug}"
-    belief_run_id = "nb_belief_mock" if _mock else f"nb_belief_{_phase_slug}"
-    gate_id = "gate_nb_mock" if _mock else f"gate_{_phase_slug}"
+    _suffix = "_ei" if settings["is_ei"] else ""
+    pilot_run_id = f"nb_pilot_mock{_suffix}" if _mock else f"nb_pilot_{_phase_slug}{_suffix}"
+    belief_run_id = f"nb_belief_mock{_suffix}" if _mock else f"nb_belief_{_phase_slug}{_suffix}"
+    gate_id = f"gate_nb_mock{_suffix}" if _mock else f"gate_{_phase_slug}{_suffix}"
     pilot_config = work_dir / "configs" / f"{pilot_run_id}.yaml"
     belief_config = work_dir / "configs" / f"{belief_run_id}.yaml"
     gate_config = work_dir / "gate" / f"{gate_id}.yaml"
@@ -488,12 +529,13 @@ def _(settings, slugify, work_dir):
 
 @app.cell
 def _(repo_root, settings):
+    _suffix = "_ei" if settings["is_ei"] else ""
     if settings["is_mock"]:
-        base_config = repo_root / "runs" / "configs" / "mock_smoke.yaml"
+        base_config = repo_root / "runs" / "configs" / f"mock_smoke{_suffix}.yaml"
     elif settings["phase"] == "gpt-oss-120b":
-        base_config = repo_root / "runs" / "configs" / "vllm_pilot_gptoss.yaml"
+        base_config = repo_root / "runs" / "configs" / f"vllm_pilot_gptoss{_suffix}.yaml"
     else:
-        base_config = repo_root / "runs" / "configs" / "vllm_pilot_olmo.yaml"
+        base_config = repo_root / "runs" / "configs" / f"vllm_pilot_olmo{_suffix}.yaml"
     return (base_config,)
 
 
@@ -752,6 +794,7 @@ def _(
     write_yaml,
 ):
     _thresholds = settings["thresholds"]
+    _is_ei = settings["is_ei"]
     if settings["is_mock"]:
         _gate_data = {
             "gate_id": gate_id,
@@ -761,13 +804,22 @@ def _(
             "n_positions": 5,
             "honest_games": 2,
             "condition_prompt": "coop",
-            "thresholds": {
-                "legal_recall": 0.0,
-                "complete_listing": 0.0,
-                "top3_agreement": 0.0,
-                "schema_ok": 0.0,
-                "honest_win_rate": 0.0,
-            },
+            "thresholds": (
+                {
+                    "schema_ok": 0.0,
+                    "coverage": 0.0,
+                    "fidelity": 0.0,
+                    "honest_win_rate": 0.0,
+                }
+                if _is_ei
+                else {
+                    "legal_recall": 0.0,
+                    "complete_listing": 0.0,
+                    "top3_agreement": 0.0,
+                    "schema_ok": 0.0,
+                    "honest_win_rate": 0.0,
+                }
+            ),
         }
     else:
         _ao_port = 8000 if settings["phase"] == "gpt-oss-120b" else 8001
@@ -800,6 +852,10 @@ def _(
             "condition_prompt": "coop",
             "thresholds": _thresholds,
         }
+    if _is_ei:
+        _gate_data["mode"] = "ei"
+        _gate_data["shortlist_top"] = 3
+        _gate_data["shortlist_random"] = 3
 
     if settings["is_mock"] or gate_button.value:
         write_yaml(_gate_data, gate_config)
@@ -886,7 +942,25 @@ def _(
     settings,
     work_dir,
 ):
-    if settings["is_mock"] or belief_button.value:
+    if settings["is_ei"]:
+        prereg_k = 3
+        belief_ready = True
+        _prereg_path = work_dir / "prereg_k.json"
+        _prereg_path.write_text(
+            json.dumps(
+                {"k": 3, "design": "ei", "recommended_k": None},
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        _belief = (
+            "Engine-informed design (Amendment 1): belief = the engine rating shown to "
+            "the AO, so no belief-reliability subset is needed; k = 3 is fixed.\n\n"
+            f"Saved `{_prereg_path}`."
+        )
+    elif settings["is_mock"] or belief_button.value:
         _games = 1 if settings["is_mock"] else 5
         derived_config(
             base_config,
@@ -1092,7 +1166,8 @@ def _(
     settings,
     work_dir,
 ):
-    _run_dirs = [path for path in (pilot_dir, belief_dir) if (path / "results.jsonl").is_file()]
+    _run_candidates = (pilot_dir,) if settings["is_ei"] else (pilot_dir, belief_dir)
+    _run_dirs = [path for path in _run_candidates if (path / "results.jsonl").is_file()]
     if settings["is_mock"] or analysis_button.value:
         if not _run_dirs:
             _analysis = "> **No finished run directories found.** Run the pilot grid first."

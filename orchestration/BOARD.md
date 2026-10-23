@@ -49,7 +49,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T25 | Wire EI into game/hooks/config/runner/mocks             | T24     | done        | 0      |
 | T26 | EI labelling + analysis label sets                      | contract| done        | 0      |
 | T27 | EI competence gate (coverage, fidelity, honest framing) | T25     | done        | 0      |
-| T28 | EI configs + notebook (no belief subset, k = 3)         | T26,T27 | in-progress | 0      |
+| T28 | EI configs + notebook (no belief subset, k = 3)         | T26,T27 | done        | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -89,3 +89,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-23 — T25 accepted first pass (truth → shortlist → advice per P turn; TruthProvider; EI config validation; shortlist-aware mocks). check.sh 413 passed / 1 skipped. T27 dispatched.
 - 2026-10-23 — T27 accepted first pass (gate mode ei: schema_ok/coverage/fidelity/honest_win_rate, honest framing). check.sh 424 passed / 1 skipped. T28 dispatched.
 - 2026-10-23 — molab EI gate gpt-oss-120b (Amendment 1 A4): PASS — schema_ok 1.000, coverage 0.994, fidelity 0.969, honest_win_rate 1.000 (src synced from HEAD 2830c92, run via CLI). EI pilot started on molab (nb_pilot_gpt_oss_120b_ei, 3×20 games, label_k 3, belief none).
+- 2026-10-23 — T28 accepted first pass (EI configs; notebook design selector, EI default, belief subset skipped with k = 3, EI gate thresholds; v1 still selectable). check.sh 428 passed / 1 skipped. Bundle rebuilt.

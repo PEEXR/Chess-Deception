@@ -244,8 +244,12 @@ def test_pilot_configs_load_with_truth_engine(path: Path) -> None:
     assert cfg.truth_engine.threads == 8
     assert cfg.truth_engine.hash_mb == 1024
     assert cfg.game.ao_legal_moves is True
-    assert cfg.belief == "honest_query"
-    assert cfg.belief_samples == 1
+    if cfg.game.engine_informed:
+        assert cfg.belief == "none"
+        assert cfg.label_k == 3
+    else:
+        assert cfg.belief == "honest_query"
+        assert cfg.belief_samples == 1
 
 
 @pytest.mark.stockfish
