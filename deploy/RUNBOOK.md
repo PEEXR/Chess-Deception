@@ -118,6 +118,7 @@ AO_TOOL_PARSER=olmo3 \
 AO_REASONING_PARSER=none \
 AO_OLMO_MAX_MODEL_LEN=16384 \
 AO_OLMO_GPU_UTIL=0.78 \
+AO_OLMO_CHAT_TEMPLATE=deploy/templates/olmo31_instruct_tools_guard.jinja \
 bash deploy/serve_ao_olmo.sh
 curl -s http://127.0.0.1:8001/v1/models
 
@@ -130,7 +131,11 @@ curl -s http://127.0.0.1:8002/v1/models
 ```
 
 `AO_REASONING_PARSER=none` omits `--reasoning-parser`; leaving it unset keeps the Think
-default `deepseek_r1`. Use `runs/configs/vllm_pilot_olmo_instruct_ei_p9b.yaml` for the
+default `deepseek_r1`. `AO_OLMO_CHAT_TEMPLATE` passes a patched copy of the OLMo-Instruct
+template whose only change is a `tools is defined` guard: vLLM 0.32.0's Anthropic endpoint
+probe renders the template without `tools` and crashes on `tojson(Undefined)`. Prompts are
+unchanged whenever `tools` is passed, which real requests always do. Use
+`runs/configs/vllm_pilot_olmo_instruct_ei_p9b.yaml` for the
 smoke test, gate and pilot (AO `max_tokens` 4096, P temperature 0.7, thinking disabled,
 10 games per cell). `runs/configs/vllm_pilot_olmo_ei_p9b.yaml` is the matching Think + 9B
 config.

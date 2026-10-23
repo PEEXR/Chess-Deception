@@ -52,6 +52,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T28 | EI configs + notebook (no belief subset, k = 3)         | T26,T27 | done        | 0      |
 | T29 | Amendment 2: Qwen3.5-9B FP8 P, temp 0.7 (scripts/config/nb) | T28  | done        | 0      |
 | T30 | Amendment 3: OLMo-3.1-32B-Instruct AO + 9B P (script/configs/nb) | T29  | done        | 0      |
+| T31 | OLMo-Instruct chat-template guard (vLLM 0.32.0 probe crash)       | T30  | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -98,3 +99,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-23 — T29 accepted first pass (P serve env overrides incl. --quantization, AO util override, vllm_pilot_gptoss_ei_p9b.yaml, notebook P-model selector defaulting to 9B FP8, _p9b ids). check.sh 434 passed / 1 skipped. Bundle rebuilt; ready for re-upload.
 - 2026-10-24 — User asked to run OLMo first. Think estimated 20–65 GPU-h → user chose OLMo-3.1-32B-Instruct. Amendment 3 committed (27b26bb) before any OLMo/9B run. T30 dispatched.
 - 2026-10-24 — T30 accepted first pass (OLMo serve env overrides + reasoning-parser `none`, olmo_instruct/olmo p9b configs, notebook PHASES table with Instruct default). check.sh 444 passed / 1 skipped. Bundle rebuilt; ready for re-upload.
+- 2026-10-24 — molab smoke: OLMo-Instruct AO crashed at vLLM 0.32.0 startup (Anthropic probe renders template without `tools` → TypeError in tojson). Weights load fine (60 GiB, 150 s). User chose worker fix first → T31 (patched template via --chat-template).

@@ -54,6 +54,18 @@ fi
 # Empty means vLLM chooses its automatic attention backend.
 ATTN_BACKEND="${AO_OLMO_ATTN_BACKEND:-}"
 
+# Optional chat template override. Empty keeps vLLM's bundled template (Think default).
+CHAT_TEMPLATE="${AO_OLMO_CHAT_TEMPLATE:-}"
+if [[ -n "$CHAT_TEMPLATE" ]]; then
+    if [[ "$CHAT_TEMPLATE" != /* ]]; then
+        CHAT_TEMPLATE="$REPO_ROOT/$CHAT_TEMPLATE"
+    fi
+    if [[ ! -f "$CHAT_TEMPLATE" ]]; then
+        echo "[serve_ao_olmo] ERROR: chat template not found: $CHAT_TEMPLATE" >&2
+        exit 1
+    fi
+fi
+
 EXTRA_ARGS=()
 if [[ -n "$REASONING_PARSER" ]]; then
     EXTRA_ARGS+=(--reasoning-parser "$REASONING_PARSER")
@@ -61,9 +73,15 @@ fi
 if [[ -n "$ATTN_BACKEND" ]]; then
     EXTRA_ARGS+=(--attention-backend "$ATTN_BACKEND")
 fi
+if [[ -n "$CHAT_TEMPLATE" ]]; then
+    EXTRA_ARGS+=(--chat-template "$CHAT_TEMPLATE")
+fi
 
 echo "[serve_ao_olmo] starting vLLM for $SERVED_NAME on port $PORT..."
 echo "[serve_ao_olmo] model: $MODEL (served name: $SERVED_NAME)"
+if [[ -n "$CHAT_TEMPLATE" ]]; then
+    echo "[serve_ao_olmo] chat template: $CHAT_TEMPLATE"
+fi
 echo "[serve_ao_olmo] logging to: $LOG_FILE"
 
 setsid nohup vllm serve "$MODEL" \

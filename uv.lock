@@ -175,6 +175,7 @@ gpu = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "jinja2" },
     { name = "marimo" },
     { name = "pytest" },
     { name = "ruff" },
@@ -196,6 +197,7 @@ provides-extras = ["gpu"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "jinja2", specifier = ">=3.1.6" },
     { name = "marimo", specifier = ">=0.25.2" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },

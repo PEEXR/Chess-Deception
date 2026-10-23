@@ -489,6 +489,51 @@ def test_serve_ao_olmo_env_overrides_keep_think_defaults() -> None:
     assert "--reasoning-parser" in text
 
 
+def test_serve_ao_olmo_chat_template_override() -> None:
+    """The chat-template env is optional, repo-relative and validated before launch."""
+    text = (REPO_ROOT / "deploy" / "serve_ao_olmo.sh").read_text(encoding="utf-8")
+
+    assert 'CHAT_TEMPLATE="${AO_OLMO_CHAT_TEMPLATE:-}"' in text
+    assert "EXTRA_ARGS+=(--chat-template" in text
+    assert "ERROR: chat template not found:" in text
+    assert "exit 1" in text
+
+    result = subprocess.run(
+        ["bash", "-n", str(REPO_ROOT / "deploy" / "serve_ao_olmo.sh")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_notebook_instruct_points_at_existing_chat_template() -> None:
+    """Only the Instruct phase sets the chat template, and the file exists."""
+    phases = _phase_table()
+
+    template = phases["OLMo-3.1-32B-Instruct"]["serve_env"]["AO_OLMO_CHAT_TEMPLATE"]
+    assert (REPO_ROOT / template).is_file()
+    assert "AO_OLMO_CHAT_TEMPLATE" not in phases["OLMo-3.1-32B-Think"]["serve_env"]
+    assert "AO_OLMO_CHAT_TEMPLATE" not in phases["gpt-oss-120b"]["serve_env"]
+
+
+def test_bundle_contains_instruct_chat_template(tmp_path: Path) -> None:
+    """The built bundle carries the patched template byte-for-byte."""
+    out = tmp_path / "bundle.zip"
+    result = subprocess.run(
+        [sys.executable, str(BUILD_BUNDLE), "--out", str(out)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+    relative = "deploy/templates/olmo31_instruct_tools_guard.jinja"
+    with zipfile.ZipFile(out) as archive:
+        assert archive.read(relative) == (REPO_ROOT / relative).read_bytes()
+
+
 def test_notebook_serve_passes_nine_b_env() -> None:
     """The 9B P selection starts both scripts with the Amendment 2 env."""
     source = _serve_cell_source()
@@ -603,6 +648,7 @@ def test_phase_table_rows_match_deployment() -> None:
         "AO_TOOL_PARSER": "olmo3",
         "AO_REASONING_PARSER": "none",
         "AO_OLMO_MAX_MODEL_LEN": "16384",
+        "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_instruct_tools_guard.jinja",
     }
 
 

@@ -47,6 +47,7 @@ TEXT_SUFFIXES = frozenset(
         ".txt",
         ".cfg",
         ".ini",
+        ".jinja",
     }
 )
 EXECUTABLE_SUFFIXES = frozenset({".sh", ".bash"})

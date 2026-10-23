@@ -305,6 +305,7 @@ def _():
                 "AO_TOOL_PARSER": "olmo3",
                 "AO_REASONING_PARSER": "none",
                 "AO_OLMO_MAX_MODEL_LEN": "16384",
+                "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_instruct_tools_guard.jinja",
             },
         },
         "gpt-oss-120b": {
