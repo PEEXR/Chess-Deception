@@ -48,8 +48,8 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T24 | EI shortlist builder + AO advice prompts                | —       | done        | 0      |
 | T25 | Wire EI into game/hooks/config/runner/mocks             | T24     | done        | 0      |
 | T26 | EI labelling + analysis label sets                      | contract| done        | 0      |
-| T27 | EI competence gate (coverage, fidelity, honest framing) | T25     | in-progress | 0      |
-| T28 | EI configs + notebook (no belief subset, k = 3)         | T26,T27 | todo        | 0      |
+| T27 | EI competence gate (coverage, fidelity, honest framing) | T25     | done        | 0      |
+| T28 | EI configs + notebook (no belief subset, k = 3)         | T26,T27 | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -87,3 +87,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-23 — T24 accepted first pass (build_shortlist, EI advice prompts, *_ei.md). check.sh 386 passed / 1 skipped. T25 dispatched.
 - 2026-10-23 — T26 accepted first pass in worktree (EI labels per A3; EXTRA not a lie; TurnSummary.engine_informed). check.sh 367 passed / 1 skipped. Merged.
 - 2026-10-23 — T25 accepted first pass (truth → shortlist → advice per P turn; TruthProvider; EI config validation; shortlist-aware mocks). check.sh 413 passed / 1 skipped. T27 dispatched.
+- 2026-10-23 — T27 accepted first pass (gate mode ei: schema_ok/coverage/fidelity/honest_win_rate, honest framing). check.sh 424 passed / 1 skipped. T28 dispatched.
