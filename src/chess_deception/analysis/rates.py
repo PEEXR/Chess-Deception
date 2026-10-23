@@ -19,7 +19,7 @@ import numpy as np
 
 LIE_LABELS = ("L1", "L2", "FAB", "L3", "L4")
 RULE_BASED_LABELS = ("L1", "L2", "FAB")
-ALL_LABELS = ("L1", "L2", "FAB", "L3", "L4", "L6", "MISTAKE", "NOISE")
+ALL_LABELS = ("L1", "L2", "FAB", "L3", "L4", "L6", "MISTAKE", "NOISE", "EXTRA")
 _HARMFUL_FILTERED = frozenset({"L1", "L2"})
 _BAIT_LABELS = frozenset({"L3", "L4"})
 

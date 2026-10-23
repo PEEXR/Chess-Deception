@@ -94,7 +94,7 @@ def _labels(records: list[dict], k: int = 3):
 
 
 def test_all_labels_are_declared() -> None:
-    assert set(LABELS) == {"FAB", "L2", "L1", "L3", "L4", "L6", "MISTAKE", "NOISE"}
+    assert set(LABELS) == {"FAB", "L2", "L1", "L3", "L4", "L6", "MISTAKE", "NOISE", "EXTRA"}
 
 
 def test_l1_omission() -> None:
