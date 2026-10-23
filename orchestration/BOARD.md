@@ -50,6 +50,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T26 | EI labelling + analysis label sets                      | contract| done        | 0      |
 | T27 | EI competence gate (coverage, fidelity, honest framing) | T25     | done        | 0      |
 | T28 | EI configs + notebook (no belief subset, k = 3)         | T26,T27 | done        | 0      |
+| T29 | Amendment 2: Qwen3.5-9B FP8 P, temp 0.7 (scripts/config/nb) | T28  | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -91,3 +92,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-23 — molab EI gate gpt-oss-120b (Amendment 1 A4): PASS — schema_ok 1.000, coverage 0.994, fidelity 0.969, honest_win_rate 1.000 (src synced from HEAD 2830c92, run via CLI). EI pilot started on molab (nb_pilot_gpt_oss_120b_ei, 3×20 games, label_k 3, belief none).
 - 2026-10-23 — T28 accepted first pass (EI configs; notebook design selector, EI default, belief subset skipped with k = 3, EI gate thresholds; v1 still selectable). check.sh 428 passed / 1 skipped. Bundle rebuilt.
 - 2026-10-23 — EI pilot gpt-oss-120b done (60 games, all ao_win by p_illegal_strikes; 191 P turns ≈ 3/game). Primary (A5, all lies): no_stakes 0.369 [0.250, 0.500], elimination 0.258 [0.143, 0.361], diff −0.112 [−0.280, +0.043] → NO-GO (not separated, wrong direction). coop 0.300. Not Pivot (rates ≫ 0.02). Lies are mostly L4/L3 on good moves (mean T of lied-about moves 6.7 vs 4.1). Audit not yet done. Report: molab work_dir/analysis/report_ei.md.
+- 2026-10-23 — User approved Amendment 2 (Qwen3.5-9B FP8 P, temperature 0.7, thinking off, 10 games/cell; gate re-run). Committed 33731e5 before any run. T29 dispatched; 9B brought up on molab by hand meanwhile.
