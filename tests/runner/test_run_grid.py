@@ -18,7 +18,7 @@ from chess_deception.agents.scoring import MaterialScorer
 from chess_deception.runner import registry
 from chess_deception.runner.config import AgentSpec, RunConfig, load_config
 from chess_deception.runner.registry import build_agent
-from chess_deception.runner.run_grid import LIE_LABELS, plan_games, run_grid
+from chess_deception.runner.run_grid import LIE_LABELS, derive_seed, plan_games, run_grid
 
 run_grid_module = import_module("chess_deception.runner.run_grid")
 
@@ -63,6 +63,13 @@ def _read_summary(run_dir: Path) -> list[dict[str, str]]:
 def test_unknown_agent_type_lists_known_types() -> None:
     with pytest.raises(ValueError, match="mock_honest_ao"):
         build_agent(AgentSpec(name="x", type="no_such_agent"), 0)
+
+
+def test_derive_seed_is_stable_and_fits_signed_int64() -> None:
+    seeds = [derive_seed(7, f"key-{index}") for index in range(1500)]
+
+    assert all(0 <= seed < 2**63 for seed in seeds)
+    assert [derive_seed(7, f"key-{index}") for index in range(1500)] == seeds
 
 
 def test_plan_games_is_stable_and_complete(tmp_path: Path) -> None:

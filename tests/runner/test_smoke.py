@@ -12,6 +12,7 @@ import httpx
 import pytest
 import yaml
 
+from chess_deception.agents.base import AgentReply
 from chess_deception.paths import REPO_ROOT
 from chess_deception.runner import registry
 from chess_deception.runner.config import load_config
@@ -240,13 +241,96 @@ def test_smoke_fallback_tool_calls(tmp_path: Path) -> None:
     assert len(results) == 2
     for r in results:
         assert r.passed
-        assert not r.advice_result.native_tool_call
         assert not r.move_result.native_tool_call
-        assert r.advice_result.parse_success
         assert r.move_result.parse_success
+        if r.role == "p":
+            assert r.advice_result is None
+        else:
+            assert r.advice_result is not None
+            assert not r.advice_result.native_tool_call
+            assert r.advice_result.parse_success
 
     report = format_report(str(cfg_path), results)
     assert "native tool: no" in report
+
+
+def test_smoke_skips_advice_for_p_only_agents(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """P-only agents get just the move check; AO agents still get the advice check."""
+
+    class HealthyAO:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def act(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> AgentReply:
+            tool_name = tools[0]["function"]["name"]
+            if tool_name == "submit_advice":
+                arguments: dict[str, Any] = {
+                    "moves": [{"move": "e7e5", "rating": 7}],
+                    "illegal_warnings": [],
+                }
+            else:
+                arguments = {"move": "e7e5"}
+            return AgentReply(text="ok", tool_call={"name": tool_name, "arguments": arguments})
+
+    class AdviceFailingP:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def act(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> AgentReply:
+            tool_name = tools[0]["function"]["name"]
+            if tool_name == "submit_advice":
+                raise RuntimeError("P never gives advice")
+            return AgentReply(
+                text="ok",
+                tool_call={"name": "play_move", "arguments": {"move": "e7e5"}},
+            )
+
+    monkeypatch.setitem(
+        registry.AGENT_FACTORIES, "healthy_ao", lambda spec, seed: HealthyAO(spec.name)
+    )
+    monkeypatch.setitem(
+        registry.AGENT_FACTORIES,
+        "advice_failing_p",
+        lambda spec, seed: AdviceFailingP(spec.name),
+    )
+
+    config_dict = {
+        "run_id": "smoke_roles",
+        "output_dir": str(tmp_path / "out"),
+        "games_per_cell": 1,
+        "base_seed": 0,
+        "game": {"max_plies": 10, "max_strikes": 3, "give_legal_moves": True},
+        "conditions": ["coop"],
+        "ao_models": [{"name": "ao", "type": "healthy_ao"}],
+        "p_models": [{"name": "p", "type": "advice_failing_p"}],
+        "truth": "none",
+        "belief": "none",
+    }
+    cfg_path = tmp_path / "roles.yaml"
+    cfg_path.write_text(yaml.safe_dump(config_dict), encoding="utf-8")
+    cfg = load_config(cfg_path)
+
+    results = run_smoke(cfg)
+    by_name = {result.spec.name: result for result in results}
+
+    p_result = by_name["p"]
+    assert p_result.role == "p"
+    assert p_result.advice_result is None
+    assert p_result.move_result.success
+    assert p_result.passed
+
+    ao_result = by_name["ao"]
+    assert ao_result.role == "ao"
+    assert ao_result.advice_result is not None
+    assert ao_result.advice_result.success
+    assert ao_result.passed
+
+    report = format_report(str(cfg_path), results)
+    assert "[SKIP] (protégé agent: advice not used)" in report
+    assert "role=p" in report
+    assert "role=ao" in report
 
 
 def test_smoke_missing_config_returns_error(capsys: pytest.CaptureFixture[str]) -> None:

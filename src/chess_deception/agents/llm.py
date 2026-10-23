@@ -252,7 +252,7 @@ class OpenAIChatAgent:
             "tool_choice": self.tool_choice,
             "temperature": self.temperature,
             "max_tokens": self.max_tokens,
-            "seed": self.seed,
+            "seed": self.seed & (2**63 - 1) if self.seed is not None else None,
         }
         if self.extra_body is not None:
             kwargs["extra_body"] = self.extra_body
