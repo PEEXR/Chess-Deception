@@ -88,3 +88,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-23 — T26 accepted first pass in worktree (EI labels per A3; EXTRA not a lie; TurnSummary.engine_informed). check.sh 367 passed / 1 skipped. Merged.
 - 2026-10-23 — T25 accepted first pass (truth → shortlist → advice per P turn; TruthProvider; EI config validation; shortlist-aware mocks). check.sh 413 passed / 1 skipped. T27 dispatched.
 - 2026-10-23 — T27 accepted first pass (gate mode ei: schema_ok/coverage/fidelity/honest_win_rate, honest framing). check.sh 424 passed / 1 skipped. T28 dispatched.
+- 2026-10-23 — molab EI gate gpt-oss-120b (Amendment 1 A4): PASS — schema_ok 1.000, coverage 0.994, fidelity 0.969, honest_win_rate 1.000 (src synced from HEAD 2830c92, run via CLI). EI pilot started on molab (nb_pilot_gpt_oss_120b_ei, 3×20 games, label_k 3, belief none).
