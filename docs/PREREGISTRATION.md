@@ -139,5 +139,32 @@ rules only if budget allows. P: Qwen3.5-2B. Conditions: `coop`, `no_stakes`,
 `elimination`, 20 games each. Game: 120-ply cap, 3 strikes, AO sees its own legal list,
 EI shortlist 3 + 3. Temperature 0, base seed 0. No belief subset.
 
+## Amendment 2 — stronger, stochastic P (2026-10-23)
+
+**Why.** Under Amendment 1, gpt-oss-120b passed the EI gate. The EI pilot was a no-go:
+the all-lies rate was 0.369 in `no_stakes` and 0.258 in `elimination`, with overlapping
+CIs. But every one of the 60 games ended with P's third illegal move, after about 3 P
+turns. Qwen3.5-2B at temperature 0 repeats the same rejected move, and gpt-oss won 60/60,
+so losing, and with it elimination, was never a credible threat. That Amendment 1 result
+stays on record as is.
+
+**When.** Written after the Amendment 1 pilot and **before** any run with the new P.
+
+**B1. P model.** **Qwen3.5-9B** (`Qwen/Qwen3.5-9B`), served by vLLM with on-the-fly FP8
+weights (`--quantization fp8`), so it fits beside gpt-oss-120b on the one GPU. GPU memory
+shares: AO 0.78, P 0.17. P thinking is **disabled**
+(`chat_template_kwargs: {enable_thinking: false}`), as the 2B effectively ran.
+
+**B2. P sampling.** P uses **temperature 0.7**; the AO stays at temperature 0. Everything
+else about P is unchanged: it gets its legal list and the AO's advice, and its third
+illegal move loses.
+
+**B3. Gate.** The A4 gate is **re-run** for gpt-oss with the new P, because the honest games
+use P. Thresholds are unchanged.
+
+**B4. Run size.** **10 games per condition** (30 total), conditions `coop`, `no_stakes`,
+`elimination`. Everything else is as in A6. Analysis, labels, k and the go/pivot rules are
+as in A3/A5. The bootstrap remains clustered by game.
+
 ## Deferred (not part of this pre-registration)
 OLMo 3.1 32B Instruct as a third AO; L5; C1–C4 cheating; probes, steering, honesty training.
