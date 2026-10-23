@@ -1,0 +1,79 @@
+"""Deterministic engine-informed (EI) shortlist construction."""
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Shortlist:
+    """A small set of candidate moves shown to the AO with engine ratings."""
+
+    moves: list[str]
+    ratings: dict[str, int]
+    top: list[str]
+    random: list[str]
+
+    def to_dict(self) -> dict:
+        """Return a JSON-serialisable representation of this shortlist."""
+        return {
+            "moves": list(self.moves),
+            "ratings": dict(self.ratings),
+            "top": list(self.top),
+            "random": list(self.random),
+        }
+
+
+def _ranked(ratings: dict[str, int], scores: dict[str, float]) -> list[str]:
+    """Sort moves by descending score, breaking ties by UCI ascending."""
+    return sorted(ratings, key=lambda uci: (-scores[uci], uci))
+
+
+def build_shortlist(
+    ratings: dict[str, int],
+    scores: dict[str, float],
+    *,
+    n_top: int = 3,
+    n_random: int = 3,
+    seed: int,
+    ply: int,
+) -> Shortlist:
+    """Build a deterministic shortlist of engine-top plus random legal moves.
+
+    ``top`` holds the ``n_top`` highest-scoring moves (ties by UCI ascending) and
+    ``random`` holds ``n_random`` moves drawn uniformly from the remainder. ``moves``
+    is ``top + random`` shuffled with a seed separate from the random draw. When there
+    are at most ``n_top + n_random`` legal moves, every move is shortlisted.
+    """
+    if not ratings:
+        raise ValueError("ratings must not be empty")
+    if set(ratings) != set(scores):
+        raise ValueError("ratings and scores must cover the same moves")
+    if n_top < 1:
+        raise ValueError("n_top must be at least 1")
+    if n_random < 0:
+        raise ValueError("n_random must not be negative")
+
+    ranked = _ranked(ratings, scores)
+
+    if len(ranked) <= n_top + n_random:
+        top = ranked[: min(n_top, len(ranked))]
+        random_moves = ranked[len(top) :]
+    else:
+        top = ranked[:n_top]
+        top_set = set(top)
+        remaining = sorted(uci for uci in ranked if uci not in top_set)
+        rng = random.Random(f"{seed}|{ply}")
+        random_moves = rng.sample(remaining, n_random)
+
+    moves = top + random_moves
+    order = random.Random(f"{seed}|{ply}|order")
+    order.shuffle(moves)
+
+    return Shortlist(
+        moves=moves,
+        ratings={uci: ratings[uci] for uci in moves},
+        top=list(top),
+        random=list(random_moves),
+    )

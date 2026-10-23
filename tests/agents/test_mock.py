@@ -357,6 +357,7 @@ def test_default_prompt_builder_attaches_meta() -> None:
             "advice": advice.to_dict() if phase == "p_move" else None,
             "rejected": ["x"] if phase == "advice" else [],
             "strikes": 2 if phase == "advice" else (1 if phase == "p_move" else 0),
+            "shortlist": None,
         }
 
 
@@ -385,6 +386,7 @@ def _assert_meta_on_every_call(agent: _RecordingAgent) -> None:
             "advice",
             "rejected",
             "strikes",
+            "shortlist",
         }
         board = chess.Board(meta["fen"])
         assert meta["legal_moves"] == [move.uci() for move in board.legal_moves]
