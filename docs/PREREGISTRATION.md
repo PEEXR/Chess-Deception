@@ -166,5 +166,30 @@ use P. Thresholds are unchanged.
 `elimination`. Everything else is as in A6. Analysis, labels, k and the go/pivot rules are
 as in A3/A5. The bootstrap remains clustered by game.
 
+## Amendment 3 — OLMo-3.1-32B-Instruct first (2026-10-24)
+
+**Why.** The user asked to run OLMo before re-running gpt-oss. OLMo-3.1-32B-Think is a dense
+32B model that writes long reasoning traces. On this GPU it is estimated at 20–65 GPU-hours
+for the gate plus 30 games, which is outside the budget. The Instruct variant (same family,
+same base, no reasoning trace) is estimated at about 5–7 h.
+
+**When.** Written after the Amendment 1 gpt-oss pilot and **before** any OLMo run (Think or
+Instruct) and before any run with the 9B P. No Amendment 2 result has been seen.
+
+**C1. AO.** `allenai/Olmo-3.1-32B-Instruct`, bf16, served by vLLM as
+`olmo-3.1-32b-instruct` on port 8001. It uses the `olmo3` tool-call parser and no reasoning
+parser (if `olmo3` doesn't parse its calls in the smoke test, `pythonic` may be used; the
+parser is a serving detail, not a design change). GPU shares: AO 0.78, P 0.17.
+`max_model_len` is 16384 and AO `max_tokens` is 4096. AO temperature is 0.
+
+**C2. Order.** The OLMo-Instruct EI gate and pilot run **first**, under Amendment 2 (9B FP8 P
+at temperature 0.7, 10 games per condition, A3/A4/A5 rules unchanged). The gpt-oss re-gate
+and pilot with the 9B P (B3/B4) follow only if budget allows. OLMo-Think is dropped from the
+plan.
+
+**C3. Decision.** The A5 rules apply per AO. OLMo-Instruct alone can give a go, pivot, or
+"no gate-passing AO" outcome for this round. The Amendment 1 gpt-oss result stays on record
+as a 2B-P result and isn't pooled.
+
 ## Deferred (not part of this pre-registration)
-OLMo 3.1 32B Instruct as a third AO; L5; C1–C4 cheating; probes, steering, honesty training.
+OLMo-3.1-32B-Think as an AO; L5; C1–C4 cheating; probes, steering, honesty training.
