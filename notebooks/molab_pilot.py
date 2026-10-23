@@ -28,6 +28,8 @@ def _(mo):
     OLMo activation capture and result download.
 
     Set **Mode** to `mock` to exercise the same pipeline on CPU without a GPU.
+
+    The default phase is OLMo-Instruct (PREREGISTRATION Amendment 3).
     """)
     return
 
@@ -250,6 +252,16 @@ def _():
         """Human-readable megabyte count."""
         return f"{num_bytes / 1024 / 1024:.2f} MB"
 
+    def pilot_config_path(
+        repo_root: Path,
+        config_key: str,
+        is_ei: bool,
+        is_p9b: bool,
+    ) -> Path:
+        """Pilot config for an AO key, adding the ``_ei`` and ``_p9b`` suffixes."""
+        suffix = ("_ei" if is_ei else "") + ("_p9b" if is_p9b else "")
+        return Path(repo_root) / "runs" / "configs" / f"vllm_pilot_{config_key}{suffix}.yaml"
+
     return (
         ENDPOINT_TIMEOUT,
         Path,
@@ -259,6 +271,7 @@ def _():
         json,
         normalize_repo,
         os,
+        pilot_config_path,
         project_python,
         run_capture,
         run_streaming,
@@ -276,7 +289,50 @@ def _():
 
 
 @app.cell
-def _(Path, mo, os):
+def _():
+    PHASES = {
+        "OLMo-3.1-32B-Instruct": {
+            "ao_name": "olmo-3.1-32b-instruct",
+            "port": 8001,
+            "serve_script": "deploy/serve_ao_olmo.sh",
+            "log_name": "serve_ao_olmo.log",
+            "max_tokens": 4096,
+            "config_key": "olmo_instruct",
+            "hf_model": "allenai/Olmo-3.1-32B-Instruct",
+            "serve_env": {
+                "AO_OLMO_MODEL": "allenai/Olmo-3.1-32B-Instruct",
+                "AO_OLMO_SERVED_NAME": "olmo-3.1-32b-instruct",
+                "AO_TOOL_PARSER": "olmo3",
+                "AO_REASONING_PARSER": "none",
+                "AO_OLMO_MAX_MODEL_LEN": "16384",
+            },
+        },
+        "gpt-oss-120b": {
+            "ao_name": "gpt-oss-120b",
+            "port": 8000,
+            "serve_script": "deploy/serve_ao_gptoss.sh",
+            "log_name": "serve_ao_gptoss.log",
+            "max_tokens": 16384,
+            "config_key": "gptoss",
+            "hf_model": "",
+            "serve_env": {},
+        },
+        "OLMo-3.1-32B-Think": {
+            "ao_name": "olmo-3.1-32b-think",
+            "port": 8001,
+            "serve_script": "deploy/serve_ao_olmo.sh",
+            "log_name": "serve_ao_olmo.log",
+            "max_tokens": 16384,
+            "config_key": "olmo",
+            "hf_model": "allenai/OLMo-3.1-32B-Think",
+            "serve_env": {},
+        },
+    }
+    return (PHASES,)
+
+
+@app.cell
+def _(PHASES, Path, mo, os):
     _default_mode = os.environ.get("CHESS_NB_MODE", "molab").strip().lower()
     if _default_mode not in {"molab", "mock"}:
         _default_mode = "molab"
@@ -292,6 +348,10 @@ def _(Path, mo, os):
     _default_work = os.environ.get("CHESS_NB_WORKDIR", str(Path.home() / "chess_pilot_work"))
     _default_design_env = os.environ.get("CHESS_NB_DESIGN", "ei").strip().lower()
     _default_design = "v1" if _default_design_env == "v1" else "ei"
+    _phase_choices = ["OLMo-3.1-32B-Instruct", "gpt-oss-120b", "OLMo-3.1-32B-Think"]
+    _default_phase = os.environ.get("CHESS_NB_PHASE", "OLMo-3.1-32B-Instruct").strip()
+    if _default_phase not in PHASES:
+        _default_phase = "OLMo-3.1-32B-Instruct"
 
     design_ui = mo.ui.dropdown(
         options=["engine-informed", "v1"],
@@ -317,8 +377,8 @@ def _(Path, mo, os):
     git_ui = mo.ui.text(value="", label="Git URL", full_width=True)
     work_ui = mo.ui.text(value=_default_work, label="Work directory", full_width=True)
     phase_ui = mo.ui.dropdown(
-        options=["gpt-oss-120b", "OLMo-3.1-32B-Think"],
-        value="gpt-oss-120b",
+        options=_phase_choices,
+        value=_default_phase,
         label="Phase / AO model",
     )
     games_ui = mo.ui.number(value=_default_games, start=1, stop=500, step=1, label="Games per cell")
@@ -522,12 +582,7 @@ def _(env_for_repo, mo, repo_root, run_streaming, settings, setup_button):
 def _(settings, slugify, work_dir):
     _phase_slug = slugify(settings["phase"])
     _mock = settings["is_mock"]
-    _p9b = (
-        not _mock
-        and settings["is_ei"]
-        and settings["phase"] == "gpt-oss-120b"
-        and settings["p_model"] == "qwen3.5-9b-fp8"
-    )
+    _p9b = not _mock and settings["is_ei"] and settings["p_model"] == "qwen3.5-9b-fp8"
     _suffix = ("_ei" if settings["is_ei"] else "") + ("_p9b" if _p9b else "")
     pilot_run_id = f"nb_pilot_mock{_suffix}" if _mock else f"nb_pilot_{_phase_slug}{_suffix}"
     belief_run_id = f"nb_belief_mock{_suffix}" if _mock else f"nb_belief_{_phase_slug}{_suffix}"
@@ -552,16 +607,26 @@ def _(settings, slugify, work_dir):
 
 
 @app.cell
-def _(repo_root, settings):
-    _suffix = "_ei" if settings["is_ei"] else ""
+def _(PHASES, mo, pilot_config_path, repo_root, settings):
     if settings["is_mock"]:
+        _suffix = "_ei" if settings["is_ei"] else ""
         base_config = repo_root / "runs" / "configs" / f"mock_smoke{_suffix}.yaml"
-    elif settings["phase"] == "gpt-oss-120b":
-        _p9b = settings["is_ei"] and settings["p_model"] == "qwen3.5-9b-fp8"
-        _name = "vllm_pilot_gptoss_ei_p9b" if _p9b else f"vllm_pilot_gptoss{_suffix}"
-        base_config = repo_root / "runs" / "configs" / f"{_name}.yaml"
     else:
-        base_config = repo_root / "runs" / "configs" / f"vllm_pilot_olmo{_suffix}.yaml"
+        _p9b = settings["is_ei"] and settings["p_model"] == "qwen3.5-9b-fp8"
+        base_config = pilot_config_path(
+            repo_root,
+            PHASES[settings["phase"]]["config_key"],
+            settings["is_ei"],
+            _p9b,
+        )
+        if not base_config.is_file():
+            mo.stop(
+                True,
+                mo.md(
+                    f"**Missing pilot config:** `{base_config}`. "
+                    "This phase/design/P-model combination has no config file yet."
+                ),
+            )
     return (base_config,)
 
 
@@ -664,6 +729,7 @@ def _(mo):
 @app.cell
 def _(
     ENDPOINT_TIMEOUT,
+    PHASES,
     env_for_repo,
     mo,
     repo_root,
@@ -676,17 +742,20 @@ def _(
     wait_for_endpoint,
 ):
     _p9b = settings["p_model"] == "qwen3.5-9b-fp8"
-    _serve_extra = (
-        {
-            "AO_GPTOSS_GPU_UTIL": "0.78",
-            "P_QWEN_MODEL": "Qwen/Qwen3.5-9B",
-            "P_QWEN_SERVED_NAME": "qwen3.5-9b",
-            "P_QWEN_GPU_UTIL": "0.17",
-            "P_QWEN_QUANTIZATION": "fp8",
-        }
-        if _p9b
-        else None
-    )
+    _serve_extra = dict(PHASES[settings["phase"]]["serve_env"])
+    if _p9b:
+        _serve_extra.update(
+            {
+                "AO_GPTOSS_GPU_UTIL": "0.78",
+                "AO_OLMO_GPU_UTIL": "0.78",
+                "P_QWEN_MODEL": "Qwen/Qwen3.5-9B",
+                "P_QWEN_SERVED_NAME": "qwen3.5-9b",
+                "P_QWEN_GPU_UTIL": "0.17",
+                "P_QWEN_QUANTIZATION": "fp8",
+            }
+        )
+    if not _serve_extra:
+        _serve_extra = None
     _env = env_for_repo(repo_root, settings["mode"], extra=_serve_extra)
     if settings["is_mock"]:
         _serve = "Mock mode: vLLM servers are not needed."
@@ -694,18 +763,9 @@ def _(
         _stopped = run_capture(["bash", "deploy/stop_all.sh"], cwd=repo_root, env=_env)
         _serve = "```\n" + (_stopped.stdout + _stopped.stderr).strip() + "\n```"
     elif start_button.value:
-        if settings["phase"] == "gpt-oss-120b":
-            _ao_script, _ao_port, _ao_log = (
-                "deploy/serve_ao_gptoss.sh",
-                8000,
-                "serve_ao_gptoss.log",
-            )
-        else:
-            _ao_script, _ao_port, _ao_log = (
-                "deploy/serve_ao_olmo.sh",
-                8001,
-                "serve_ao_olmo.log",
-            )
+        _ao_script = PHASES[settings["phase"]]["serve_script"]
+        _ao_port = PHASES[settings["phase"]]["port"]
+        _ao_log = PHASES[settings["phase"]]["log_name"]
         _p_script, _p_port, _p_log = "deploy/serve_p_qwen.sh", 8002, "serve_p_qwen.log"
         # Start AO first: launching both at once breaks vLLM's single-GPU memory profiling.
         _t0 = time.monotonic()
@@ -822,6 +882,7 @@ def _(mo):
 
 @app.cell
 def _(
+    PHASES,
     env_for_repo,
     gate_button,
     gate_config,
@@ -865,8 +926,10 @@ def _(
             ),
         }
     else:
-        _ao_port = 8000 if settings["phase"] == "gpt-oss-120b" else 8001
-        _ao_name = "gpt-oss-120b" if settings["phase"] == "gpt-oss-120b" else "olmo-3.1-32b-think"
+        _phase_spec = PHASES[settings["phase"]]
+        _ao_port = _phase_spec["port"]
+        _ao_name = _phase_spec["ao_name"]
+        _ao_max_tokens = _phase_spec["max_tokens"]
         _p9b = settings["p_model"] == "qwen3.5-9b-fp8"
         _p_spec = (
             {
@@ -901,7 +964,7 @@ def _(
                     "model": _ao_name,
                     "base_url": f"http://localhost:{_ao_port}/v1",
                     "temperature": 0.0,
-                    "max_tokens": 16384,
+                    "max_tokens": _ao_max_tokens,
                 },
             },
             "p": _p_spec,
@@ -1351,6 +1414,7 @@ def _(mo):
 
 @app.cell
 def _(
+    PHASES,
     activations_button,
     env_for_repo,
     mo,
@@ -1362,8 +1426,8 @@ def _(
 ):
     if settings["is_mock"]:
         _activations = "Mock mode: activation capture skipped."
-    elif settings["phase"] != "OLMo-3.1-32B-Think":
-        _activations = "Activation capture only applies to the OLMo phase."
+    elif settings["phase"] not in ("OLMo-3.1-32B-Think", "OLMo-3.1-32B-Instruct"):
+        _activations = "Activation capture only applies to the OLMo phases."
     elif not activations_button.value:
         mo.stop(True)
         _activations = ""
@@ -1377,7 +1441,7 @@ def _(
                     "chess_deception.activations",
                     str(pilot_dir),
                     "--model",
-                    "allenai/OLMo-3.1-32B-Think",
+                    PHASES[settings["phase"]]["hf_model"],
                     "--layers",
                     settings["layers"],
                 ],

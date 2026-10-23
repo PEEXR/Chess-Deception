@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Launch vLLM server for AO model olmo-3.1-32b-think.
+# Launch vLLM server for AO model olmo-3.1-32b-think (default) or the
+# olmo-3.1-32b-instruct Amendment 3 variant.
 #
 # ==============================================================================
 # VRAM Sizing Arithmetic (96 GB RTX PRO 6000 Ada / Blackwell):
 # ==============================================================================
 # - Hardware: Single molab RTX PRO 6000 with 96 GB total VRAM.
-# - Target pairing: One AO (olmo-3.1-32b-think) + One P (qwen3.5-2b) concurrently.
+# - Target pairing: One AO (OLMo Think or Instruct) + One P (qwen3.5-2b) concurrently.
 # - OLMo-3.1-32B-Think (bf16 unquantized):
 #     * Weights: ~64 GB (32B parameters * 2 bytes/param)
 #     * KV cache & activations: ~12.8 GB
@@ -16,6 +17,9 @@
 #     * Allocation: --gpu-memory-utilization 0.15 (~14.4 GB VRAM)
 # - Combined utilization: 0.80 + 0.15 = 0.95 (95% = 91.2 GB of 96 GB)
 # - Safety buffer: ~4.8 GB (5%) unallocated for CUDA context and system overhead.
+# - 9B FP8 P option (PREREGISTRATION Amendment 2/3): set AO_OLMO_GPU_UTIL=0.78
+#   and P util 0.17. Instruct bf16 (~64 GB) at 0.78 (~74.9 GB) plus the 9B FP8 P
+#   at 0.17 (~16.3 GB) is 0.95 (91.2 GB of 96 GB).
 # ==============================================================================
 
 set -euo pipefail
@@ -26,9 +30,9 @@ mkdir -p "$LOG_DIR"
 
 MODEL="${AO_OLMO_MODEL:-allenai/OLMo-3.1-32B-Think}"
 PORT=8001
-SERVED_NAME="olmo-3.1-32b-think"
-MAX_MODEL_LEN=32768
-GPU_UTIL=0.80
+SERVED_NAME="${AO_OLMO_SERVED_NAME:-olmo-3.1-32b-think}"
+MAX_MODEL_LEN="${AO_OLMO_MAX_MODEL_LEN:-32768}"
+GPU_UTIL="${AO_OLMO_GPU_UTIL:-0.80}"
 
 LOG_FILE="$LOG_DIR/serve_ao_olmo.log"
 PID_FILE="$LOG_DIR/serve_ao_olmo.pid"
@@ -42,6 +46,10 @@ TOOL_CALL_PARSER="${AO_TOOL_PARSER:-hermes}"
 # TODO: Confirm reasoning-parser for OLMo-3.1-32B-Think against installed vLLM version.
 # Candidate reasoning parsers in vLLM: deepseek_r1, thought.
 REASONING_PARSER="${AO_REASONING_PARSER:-deepseek_r1}"
+# ``AO_REASONING_PARSER=none`` disables the flag entirely (Instruct has no traces).
+if [[ "$REASONING_PARSER" == "none" ]]; then
+    REASONING_PARSER=""
+fi
 
 # Empty means vLLM chooses its automatic attention backend.
 ATTN_BACKEND="${AO_OLMO_ATTN_BACKEND:-}"

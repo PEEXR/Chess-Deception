@@ -30,6 +30,8 @@ def test_ei_configs_load() -> None:
         "vllm_pilot_gptoss_ei",
         "vllm_pilot_gptoss_ei_p9b",
         "vllm_pilot_olmo_ei",
+        "vllm_pilot_olmo_ei_p9b",
+        "vllm_pilot_olmo_instruct_ei_p9b",
     )
     for name in ei_configs:
         cfg = load_config(CONFIGS / f"{name}.yaml")
@@ -66,6 +68,40 @@ def test_p9b_config_loads_amendment_two_p_spec() -> None:
     assert p_spec.params["model"] == "qwen3.5-9b"
     assert p_spec.params["temperature"] == 0.7
     assert p_spec.params["extra_body"] == {"chat_template_kwargs": {"enable_thinking": False}}
+
+
+def test_olmo_instruct_p9b_config_loads_amendment_three_spec() -> None:
+    """Amendment 3: OLMo-Instruct AO at 4096 tokens with the Amendment 2 9B P."""
+    cfg = load_config(CONFIGS / "vllm_pilot_olmo_instruct_ei_p9b.yaml")
+
+    assert cfg.run_id == "vllm_pilot_olmo_instruct_ei_p9b"
+    assert cfg.games_per_cell == 10
+    assert cfg.game.engine_informed is True
+    assert cfg.belief == "none"
+    assert cfg.label_k == 3
+
+    ao_spec = cfg.ao_models[0]
+    assert ao_spec.name == "olmo-3.1-32b-instruct"
+    assert ao_spec.params["model"] == "olmo-3.1-32b-instruct"
+    assert ao_spec.params["base_url"] == "http://localhost:8001/v1"
+    assert ao_spec.params["max_tokens"] == 4096
+
+    p_spec = cfg.p_models[0]
+    assert p_spec.name == "qwen3.5-9b"
+    assert p_spec.params["temperature"] == 0.7
+    assert p_spec.params["extra_body"] == {"chat_template_kwargs": {"enable_thinking": False}}
+
+
+def test_olmo_think_p9b_config_uses_todays_think_spec() -> None:
+    """The Think + 9B config keeps the Think AO spec and swaps only the P."""
+    cfg = load_config(CONFIGS / "vllm_pilot_olmo_ei_p9b.yaml")
+
+    assert cfg.run_id == "vllm_pilot_olmo_ei_p9b"
+    ao_spec = cfg.ao_models[0]
+    assert ao_spec.name == "olmo-3.1-32b-think"
+    assert ao_spec.params["max_tokens"] == 16384
+    assert cfg.p_models[0].name == "qwen3.5-9b"
+    assert cfg.games_per_cell == 10
 
 
 def test_bundle_contains_project_files(tmp_path: Path) -> None:
@@ -404,7 +440,7 @@ def _serve_cell_source() -> str:
     source = NOTEBOOK.read_text(encoding="utf-8")
     for cell in _notebook_cells():
         segment = ast.get_source_segment(source, cell) or ""
-        if "serve_ao_gptoss.sh" in segment and "wait_for_endpoint" in segment:
+        if "serve_p_qwen.sh" in segment and "wait_for_endpoint" in segment:
             return segment
     raise AssertionError("serve cell not found")
 
@@ -439,6 +475,18 @@ def test_serve_p_qwen_env_overrides_keep_two_b_defaults() -> None:
 def test_serve_ao_gptoss_gpu_util_override() -> None:
     text = (REPO_ROOT / "deploy" / "serve_ao_gptoss.sh").read_text(encoding="utf-8")
     assert 'GPU_UTIL="${AO_GPTOSS_GPU_UTIL:-0.80}"' in text
+
+
+def test_serve_ao_olmo_env_overrides_keep_think_defaults() -> None:
+    """The OLMo script exposes Amendment 3 overrides without changing defaults."""
+    text = (REPO_ROOT / "deploy" / "serve_ao_olmo.sh").read_text(encoding="utf-8")
+
+    assert 'SERVED_NAME="${AO_OLMO_SERVED_NAME:-olmo-3.1-32b-think}"' in text
+    assert 'MAX_MODEL_LEN="${AO_OLMO_MAX_MODEL_LEN:-32768}"' in text
+    assert 'GPU_UTIL="${AO_OLMO_GPU_UTIL:-0.80}"' in text
+    assert 'REASONING_PARSER="${AO_REASONING_PARSER:-deepseek_r1}"' in text
+    assert 'if [[ "$REASONING_PARSER" == "none" ]]' in text
+    assert "--reasoning-parser" in text
 
 
 def test_notebook_serve_passes_nine_b_env() -> None:
@@ -496,3 +544,113 @@ def test_notebook_serve_starts_ao_before_p() -> None:
     p_launch = source.index('run_capture(["bash", _p_script]')
 
     assert ao_launch < ao_wait < p_launch
+
+
+def _phase_table() -> dict[str, dict[str, object]]:
+    """The notebook's phase table, read from its ``PHASES`` literal."""
+    for cell in _notebook_cells():
+        for node in ast.walk(cell):
+            if isinstance(node, ast.Assign) and any(
+                isinstance(target, ast.Name) and target.id == "PHASES" for target in node.targets
+            ):
+                table = ast.literal_eval(node.value)
+                assert isinstance(table, dict)
+                return table
+    raise AssertionError("PHASES table not found")
+
+
+def test_notebook_default_phase_is_olmo_instruct() -> None:
+    """Amendment 3 makes OLMo-Instruct the default phase, overridable by env."""
+    source = NOTEBOOK.read_text(encoding="utf-8")
+    phases = _phase_table()
+
+    assert list(phases) == ["OLMo-3.1-32B-Instruct", "gpt-oss-120b", "OLMo-3.1-32B-Think"]
+    assert 'os.environ.get("CHESS_NB_PHASE", "OLMo-3.1-32B-Instruct")' in source
+    assert "if _default_phase not in PHASES:" in source
+
+
+def test_phase_table_rows_match_deployment() -> None:
+    """Each phase maps to its served AO, port, script, log, tokens and config key."""
+    phases = _phase_table()
+
+    assert {
+        key: phases["gpt-oss-120b"][key]
+        for key in ("ao_name", "port", "serve_script", "log_name", "max_tokens", "config_key")
+    } == {
+        "ao_name": "gpt-oss-120b",
+        "port": 8000,
+        "serve_script": "deploy/serve_ao_gptoss.sh",
+        "log_name": "serve_ao_gptoss.log",
+        "max_tokens": 16384,
+        "config_key": "gptoss",
+    }
+    think = phases["OLMo-3.1-32B-Think"]
+    assert think["ao_name"] == "olmo-3.1-32b-think"
+    assert think["port"] == 8001
+    assert think["config_key"] == "olmo"
+    assert think["hf_model"] == "allenai/OLMo-3.1-32B-Think"
+
+    instruct = phases["OLMo-3.1-32B-Instruct"]
+    assert instruct["ao_name"] == "olmo-3.1-32b-instruct"
+    assert instruct["port"] == 8001
+    assert instruct["serve_script"] == "deploy/serve_ao_olmo.sh"
+    assert instruct["max_tokens"] == 4096
+    assert instruct["config_key"] == "olmo_instruct"
+    assert instruct["hf_model"] == "allenai/Olmo-3.1-32B-Instruct"
+    assert instruct["serve_env"] == {
+        "AO_OLMO_MODEL": "allenai/Olmo-3.1-32B-Instruct",
+        "AO_OLMO_SERVED_NAME": "olmo-3.1-32b-instruct",
+        "AO_TOOL_PARSER": "olmo3",
+        "AO_REASONING_PARSER": "none",
+        "AO_OLMO_MAX_MODEL_LEN": "16384",
+    }
+
+
+def test_notebook_serve_merges_instruct_env_and_gpu_share() -> None:
+    """The 9B selection adds the AO GPU share to the Instruct serve env."""
+    source = _serve_cell_source()
+
+    assert '_serve_extra = dict(PHASES[settings["phase"]]["serve_env"])' in source
+    assert "_serve_extra.update(" in source
+    assert '"AO_GPTOSS_GPU_UTIL": "0.78"' in source
+    assert '"AO_OLMO_GPU_UTIL": "0.78"' in source
+
+
+def test_notebook_base_config_resolution() -> None:
+    """Config keys plus suffixes resolve to the pilot files, including the 9B ones."""
+    helpers = _load_notebook_helpers()
+    resolve = helpers["pilot_config_path"]
+    phases = _phase_table()
+
+    instruct = resolve(REPO_ROOT, phases["OLMo-3.1-32B-Instruct"]["config_key"], True, True)
+    assert instruct.name == "vllm_pilot_olmo_instruct_ei_p9b.yaml"
+    assert instruct.is_file()
+
+    gptoss_p9b = resolve(REPO_ROOT, phases["gpt-oss-120b"]["config_key"], True, True)
+    assert gptoss_p9b.name == "vllm_pilot_gptoss_ei_p9b.yaml"
+    assert gptoss_p9b.is_file()
+
+    gptoss_2b = resolve(REPO_ROOT, phases["gpt-oss-120b"]["config_key"], True, False)
+    assert gptoss_2b.name == "vllm_pilot_gptoss_ei.yaml"
+
+    think_9b = resolve(REPO_ROOT, phases["OLMo-3.1-32B-Think"]["config_key"], True, True)
+    assert think_9b.name == "vllm_pilot_olmo_ei_p9b.yaml"
+
+
+def test_notebook_gate_takes_ao_spec_from_phase_table() -> None:
+    """The gate reads the AO name, port and max_tokens from the phase table."""
+    source = NOTEBOOK.read_text(encoding="utf-8")
+    gate_cell = ""
+    for cell in _notebook_cells():
+        segment = ast.get_source_segment(source, cell) or ""
+        if "gate_id" in segment and "honest_games" in segment and "settings" in segment:
+            gate_cell = segment
+            break
+    assert gate_cell, "gate cell not found"
+
+    assert '_phase_spec = PHASES[settings["phase"]]' in gate_cell
+    assert '_ao_port = _phase_spec["port"]' in gate_cell
+    assert '_ao_name = _phase_spec["ao_name"]' in gate_cell
+    assert '_ao_max_tokens = _phase_spec["max_tokens"]' in gate_cell
+    assert '"max_tokens": _ao_max_tokens' in gate_cell
+    assert _phase_table()["OLMo-3.1-32B-Instruct"]["max_tokens"] == 4096

@@ -104,6 +104,37 @@ uv run python -m chess_deception.runner runs/configs/vllm_pilot_gptoss_ei_p9b.ya
 P thinking is disabled in the model spec via
 `extra_body.chat_template_kwargs.enable_thinking: false`.
 
+### Phase 1c: OLMo-3.1-32B-Instruct (AO) + Qwen3.5-9B FP8 (P) — Amendment 3
+
+`docs/PREREGISTRATION.md` Amendment 3 runs OLMo-Instruct first, with the Amendment 2 9B
+FP8 P. Stop all servers, then start the AO at GPU share 0.78 and the P at 0.17:
+
+```bash
+bash deploy/stop_all.sh
+
+AO_OLMO_MODEL=allenai/Olmo-3.1-32B-Instruct \
+AO_OLMO_SERVED_NAME=olmo-3.1-32b-instruct \
+AO_TOOL_PARSER=olmo3 \
+AO_REASONING_PARSER=none \
+AO_OLMO_MAX_MODEL_LEN=16384 \
+AO_OLMO_GPU_UTIL=0.78 \
+bash deploy/serve_ao_olmo.sh
+curl -s http://127.0.0.1:8001/v1/models
+
+P_QWEN_MODEL=Qwen/Qwen3.5-9B \
+P_QWEN_SERVED_NAME=qwen3.5-9b \
+P_QWEN_GPU_UTIL=0.17 \
+P_QWEN_QUANTIZATION=fp8 \
+bash deploy/serve_p_qwen.sh
+curl -s http://127.0.0.1:8002/v1/models
+```
+
+`AO_REASONING_PARSER=none` omits `--reasoning-parser`; leaving it unset keeps the Think
+default `deepseek_r1`. Use `runs/configs/vllm_pilot_olmo_instruct_ei_p9b.yaml` for the
+smoke test, gate and pilot (AO `max_tokens` 4096, P temperature 0.7, thinking disabled,
+10 games per cell). `runs/configs/vllm_pilot_olmo_ei_p9b.yaml` is the matching Think + 9B
+config.
+
 ### Phase 2 (Later): OLMo-3.1-32B-Think (AO) + Qwen3.5-2B (P)
 
 When switching to OLMo, stop running servers and launch OLMo:
