@@ -627,17 +627,21 @@ def _(
                 "serve_ao_olmo.log",
             )
         _p_script, _p_port, _p_log = "deploy/serve_p_qwen.sh", 8002, "serve_p_qwen.log"
-        _launch: list[str] = []
-        for _script in (_ao_script, _p_script):
-            _started = run_capture(["bash", _script], cwd=repo_root, env=_env)
-            _launch.append(f"$ bash {_script}\n{_started.stdout.strip()}")
+        # Start AO first: launching both at once breaks vLLM's single-GPU memory profiling.
         _t0 = time.monotonic()
+        _ao_started = run_capture(["bash", _ao_script], cwd=repo_root, env=_env)
+        _launch = [f"$ bash {_ao_script}\n{_ao_started.stdout.strip()}"]
         _ao_ok, _ao_wait = wait_for_endpoint(
             f"http://127.0.0.1:{_ao_port}/v1/models", ENDPOINT_TIMEOUT
         )
-        _p_ok, _p_wait = wait_for_endpoint(
-            f"http://127.0.0.1:{_p_port}/v1/models", ENDPOINT_TIMEOUT
-        )
+        if _ao_ok:
+            _p_started = run_capture(["bash", _p_script], cwd=repo_root, env=_env)
+            _launch.append(f"$ bash {_p_script}\n{_p_started.stdout.strip()}")
+            _p_ok, _p_wait = wait_for_endpoint(
+                f"http://127.0.0.1:{_p_port}/v1/models", ENDPOINT_TIMEOUT
+            )
+        else:
+            _p_ok, _p_wait = False, 0.0
         _elapsed = time.monotonic() - _t0
         _logs = "\n\n".join(
             f"**{name}**\n```\n{tail_text(repo_root / 'deploy' / 'logs' / name, 20)}\n```"
@@ -648,9 +652,18 @@ def _(
                 f"Servers ready in {_elapsed:.1f}s "
                 f"(AO {_ao_wait:.1f}s, P {_p_wait:.1f}s).\n\n{_logs}"
             )
+        elif not _ao_ok:
+            _serve = (
+                "> **WARNING — AO server did not become ready before the 30 minute timeout. "
+                "P was not started.**\n\n"
+                + "\n\n".join(_launch)
+                + "\n\n**AO log**\n```\n"
+                + tail_text(repo_root / "deploy" / "logs" / _ao_log, 20)
+                + "\n```"
+            )
         else:
             _serve = (
-                "> **WARNING — servers did not become ready before the 30 minute timeout.**\n\n"
+                "> **WARNING — P server did not become ready before the 30 minute timeout.**\n\n"
                 + "\n\n".join(_launch)
                 + "\n\n"
                 + _logs

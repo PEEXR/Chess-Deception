@@ -44,8 +44,9 @@ bash deploy/setup.sh
 
 ### What `deploy/setup.sh` does:
 1. Installs `uv` via Astral's official standalone installer if not on `PATH`.
-2. Syncs virtual environment (`uv sync --extra gpu`), installing project requirements, PyTorch, and vLLM.
-3. Ensures Stockfish is installed on `PATH` or downloads official x86_64 AVX2 binary into `bin/stockfish`.
+2. Installs vLLM and downloads its prebuilt kernels (`vllm download-kernels`) once.
+3. Syncs virtual environment (`uv sync --extra gpu`), installing project requirements and PyTorch.
+4. Ensures Stockfish is available (on `PATH`, in `bin/stockfish`, or apt's `/usr/games/stockfish`).
 
 **Expected Duration**: ~2–5 minutes.
 
@@ -55,14 +56,17 @@ bash deploy/setup.sh
 
 ### Phase 1: GPT-OSS-120B (AO) + Qwen3.5-2B (P)
 
-Start both endpoints as background services:
+Start the servers **one at a time**: start AO, wait for its `/v1/models` endpoint,
+then start P. Launching both together breaks vLLM's memory profiling on the single GPU.
 
 ```bash
-# Start AO on port 8000
+# Start AO on port 8000, then wait for it to answer
 bash deploy/serve_ao_gptoss.sh
+curl -s http://127.0.0.1:8000/v1/models
 
-# Start P on port 8002
+# Only after AO is ready, start P on port 8002
 bash deploy/serve_p_qwen.sh
+curl -s http://127.0.0.1:8002/v1/models
 ```
 
 Monitor loading in real-time until vLLM outputs `Application startup complete`:
@@ -79,11 +83,13 @@ When switching to OLMo, stop running servers and launch OLMo:
 # Cleanly terminate Phase 1 models
 bash deploy/stop_all.sh
 
-# Start OLMo on port 8001
+# Start OLMo on port 8001, then wait for it to answer
 bash deploy/serve_ao_olmo.sh
+curl -s http://127.0.0.1:8001/v1/models
 
-# Start P on port 8002
+# Only after AO is ready, start P on port 8002
 bash deploy/serve_p_qwen.sh
+curl -s http://127.0.0.1:8002/v1/models
 ```
 
 **Expected Duration**: Model loading from weights takes ~2–5 minutes per model.

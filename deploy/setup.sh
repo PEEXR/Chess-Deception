@@ -25,6 +25,20 @@ else
     uv tool install vllm
 fi
 
+# vLLM's FlashInfer attention backend needs prebuilt cubins on molab (no nvcc/ninja for JIT).
+VLLM_KERNELS_MARKER="$BIN_DIR/.vllm_kernels_ok"
+if [[ -f "$VLLM_KERNELS_MARKER" ]]; then
+    echo "[setup] vllm kernels already downloaded"
+else
+    echo "[setup] downloading vllm kernels (FlashInfer)..."
+    if vllm download-kernels; then
+        touch "$VLLM_KERNELS_MARKER"
+        echo "[setup] vllm kernels ready"
+    else
+        echo "[setup] WARNING: 'vllm download-kernels' failed; continuing without them" >&2
+    fi
+fi
+
 echo "=== [3/4] Syncing project environment (uv sync --extra gpu) ==="
 cd "$REPO_ROOT"
 if ! uv sync --extra gpu; then
@@ -34,15 +48,30 @@ fi
 echo "[setup] uv sync --extra gpu completed successfully"
 
 echo "=== [4/4] Ensuring Stockfish binary is present ==="
+# apt puts Stockfish in /usr/games, which is not on PATH for the marimo kernel.
+STOCKFISH_PRESENT=""
 if command -v stockfish >/dev/null 2>&1; then
-    echo "[setup] stockfish found on PATH: $(command -v stockfish)"
-elif [[ -x "$BIN_DIR/stockfish" ]]; then
-    echo "[setup] stockfish binary already present at $BIN_DIR/stockfish"
+    STOCKFISH_PRESENT="$(command -v stockfish)"
+else
+    for candidate in \
+        "$BIN_DIR/stockfish" \
+        /usr/games/stockfish \
+        /usr/local/games/stockfish; do
+        if [[ -x "$candidate" ]]; then
+            STOCKFISH_PRESENT="$candidate"
+            break
+        fi
+    done
+fi
+
+if [[ -n "$STOCKFISH_PRESENT" ]]; then
+    echo "[setup] stockfish found at $STOCKFISH_PRESENT"
 else
     echo "[setup] attempting installation via apt..."
     if command -v apt-get >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
         sudo apt-get update && sudo apt-get install -y stockfish
-        echo "[setup] stockfish installed via apt"
+        SF_PATH="$(command -v stockfish || ls /usr/games/stockfish 2>/dev/null || true)"
+        echo "[setup] stockfish installed at ${SF_PATH:-unknown}"
     else
         echo "[setup] downloading official Stockfish binary into $BIN_DIR/stockfish..."
         SF_TAR="$BIN_DIR/stockfish.tar"

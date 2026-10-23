@@ -41,16 +41,22 @@ TOOL_CALL_PARSER="${P_TOOL_PARSER:-hermes}"
 # TODO: Confirm reasoning parser for Qwen3.5 in installed vLLM version (e.g. qwen3).
 REASONING_PARSER="${P_REASONING_PARSER:-qwen3}"
 
+# Empty means vLLM chooses its automatic attention backend.
+ATTN_BACKEND="${P_QWEN_ATTN_BACKEND:-}"
+
 EXTRA_ARGS=()
 if [[ -n "$REASONING_PARSER" ]]; then
     EXTRA_ARGS+=(--reasoning-parser "$REASONING_PARSER")
+fi
+if [[ -n "$ATTN_BACKEND" ]]; then
+    EXTRA_ARGS+=(--attention-backend "$ATTN_BACKEND")
 fi
 
 echo "[serve_p_qwen] starting vLLM for $SERVED_NAME on port $PORT..."
 echo "[serve_p_qwen] model: $MODEL (served name: $SERVED_NAME)"
 echo "[serve_p_qwen] logging to: $LOG_FILE"
 
-nohup vllm serve "$MODEL" \
+setsid nohup vllm serve "$MODEL" \
     --port "$PORT" \
     --served-model-name "$SERVED_NAME" \
     --max-model-len "$MAX_MODEL_LEN" \

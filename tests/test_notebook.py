@@ -6,6 +6,7 @@ import ast
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -292,3 +293,56 @@ def test_notebook_download_links_are_displayed() -> None:
                 ), (cell.name, "mo.download only assigned to _")
             assert call in rendered, (cell.name, "mo.download not in cell output")
     assert checked == 2
+
+
+SERVE_SCRIPTS = (
+    "serve_ao_gptoss.sh",
+    "serve_ao_olmo.sh",
+    "serve_p_qwen.sh",
+)
+
+
+def _serve_cell_source() -> str:
+    """Source of the notebook cell that launches the vLLM servers."""
+    source = NOTEBOOK.read_text(encoding="utf-8")
+    for cell in _notebook_cells():
+        segment = ast.get_source_segment(source, cell) or ""
+        if "serve_ao_gptoss.sh" in segment and "wait_for_endpoint" in segment:
+            return segment
+    raise AssertionError("serve cell not found")
+
+
+def test_serve_scripts_detach_and_pass_attention_backend() -> None:
+    """vLLM runs under setsid and receives --attention-backend when configured."""
+    for name in SERVE_SCRIPTS:
+        text = (REPO_ROOT / "deploy" / name).read_text(encoding="utf-8")
+        assert "setsid nohup vllm serve" in text, name
+        assert "ATTN_BACKEND" in text, name
+        assert "--attention-backend" in text, name
+
+
+def test_serve_ao_gptoss_defaults_to_triton_attention() -> None:
+    text = (REPO_ROOT / "deploy" / "serve_ao_gptoss.sh").read_text(encoding="utf-8")
+    assert "AO_GPTOSS_ATTN_BACKEND:-TRITON_ATTN" in text
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="bash is not installed")
+@pytest.mark.parametrize("name", ("setup.sh", *SERVE_SCRIPTS))
+def test_shell_scripts_parse(name: str) -> None:
+    result = subprocess.run(
+        ["bash", "-n", str(REPO_ROOT / "deploy" / name)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_notebook_serve_starts_ao_before_p() -> None:
+    """AO is launched and ready before the P script is launched."""
+    source = _serve_cell_source()
+    ao_launch = source.index('run_capture(["bash", _ao_script]')
+    ao_wait = source.index("_ao_ok, _ao_wait = wait_for_endpoint(")
+    p_launch = source.index('run_capture(["bash", _p_script]')
+
+    assert ao_launch < ao_wait < p_launch

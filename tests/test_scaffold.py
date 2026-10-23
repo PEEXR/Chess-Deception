@@ -54,8 +54,43 @@ def test_find_stockfish_none_available(tmp_path: Path, monkeypatch: pytest.Monke
     monkeypatch.setenv("STOCKFISH_PATH", str(tmp_path / "does-not-exist"))
     monkeypatch.setattr(paths.shutil, "which", lambda name: None)
     monkeypatch.setattr(paths, "BIN_DIR", empty_bin)
+    monkeypatch.setattr(
+        paths,
+        "SYSTEM_CANDIDATES",
+        (tmp_path / "missing-a", tmp_path / "missing-b"),
+    )
 
     assert paths.find_stockfish() is None
+
+
+def test_find_stockfish_system_candidate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    empty_bin = tmp_path / "bin"
+    empty_bin.mkdir()
+    system_binary = tmp_path / "usr-games-stockfish"
+    system_binary.write_bytes(b"fake engine")
+    monkeypatch.delenv("STOCKFISH_PATH", raising=False)
+    monkeypatch.setattr(paths.shutil, "which", lambda name: None)
+    monkeypatch.setattr(paths, "BIN_DIR", empty_bin)
+    monkeypatch.setattr(paths, "SYSTEM_CANDIDATES", (system_binary,))
+
+    assert paths.find_stockfish() == system_binary
+
+
+def test_find_stockfish_bin_dir_beats_system_candidate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    bin_binary = bin_dir / "stockfish"
+    bin_binary.write_bytes(b"fake engine")
+    system_binary = tmp_path / "usr-games-stockfish"
+    system_binary.write_bytes(b"fake engine")
+    monkeypatch.delenv("STOCKFISH_PATH", raising=False)
+    monkeypatch.setattr(paths.shutil, "which", lambda name: None)
+    monkeypatch.setattr(paths, "BIN_DIR", bin_dir)
+    monkeypatch.setattr(paths, "SYSTEM_CANDIDATES", (system_binary,))
+
+    assert paths.find_stockfish() == bin_binary
 
 
 def test_find_stockfish_bin_dir_skips_docs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

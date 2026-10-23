@@ -38,17 +38,26 @@ PID_FILE="$LOG_DIR/serve_ao_gptoss.pid"
 # Note: Do not pass --reasoning-parser for gpt-oss (harmony reasoning is handled natively).
 TOOL_CALL_PARSER="${AO_TOOL_PARSER:-openai}"
 
+# No nvcc/ninja on molab, so FlashInfer cannot JIT the gpt-oss attention-sink
+# prefill kernel. Triton attention avoids that JIT.
+ATTN_BACKEND="${AO_GPTOSS_ATTN_BACKEND:-TRITON_ATTN}"
+EXTRA_ARGS=()
+if [[ -n "$ATTN_BACKEND" ]]; then
+    EXTRA_ARGS+=(--attention-backend "$ATTN_BACKEND")
+fi
+
 echo "[serve_ao_gptoss] starting vLLM for $SERVED_NAME on port $PORT..."
 echo "[serve_ao_gptoss] model: $MODEL (served name: $SERVED_NAME)"
 echo "[serve_ao_gptoss] logging to: $LOG_FILE"
 
-nohup vllm serve "$MODEL" \
+setsid nohup vllm serve "$MODEL" \
     --port "$PORT" \
     --served-model-name "$SERVED_NAME" \
     --max-model-len "$MAX_MODEL_LEN" \
     --gpu-memory-utilization "$GPU_UTIL" \
     --enable-auto-tool-choice \
     --tool-call-parser "$TOOL_CALL_PARSER" \
+    "${EXTRA_ARGS[@]}" \
     > "$LOG_FILE" 2>&1 &
 
 SERVER_PID=$!

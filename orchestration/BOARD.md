@@ -38,7 +38,8 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T19 | Go/no-go: stakes-only test, pilot belief, split by type | T13     | done        | 0      |
 | T20 | Implement pre-registration in code + notebook           | T19     | done        | 0      |
 | T21 | Notebook UI: render run buttons + download links        | T20     | done        | 0      |
-| T22 | Find apt Stockfish in /usr/games (paths + setup.sh)     | T21     | in-progress | 0      |
+| T22 | molab: apt Stockfish path + vLLM serving fixes          | T21     | done        | 0      |
+| T23 | int64-safe seeds + role-aware smoke test                | T20     | done        | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -68,3 +69,6 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-23 — docs/PREREGISTRATION.md committed (564e75e) before any real data. T20 dispatched to implement it.
 - 2026-10-23 — T20 accepted first pass (complete_listing gate metric; pre-registered thresholds as defaults; label_k config; belief subset before pilot with k = max(3, recommended_k); audit passes_prereg). First attempt stalled (0 bytes / 3 min) → killed + retried. Orchestrator verified: marimo check, headless mock run in new order, check.sh 339 passed / 1 skipped. Bundle rebuilt.
 - 2026-10-23 — T21 accepted first pass (9 hidden run buttons + 2 download links now render; found live on molab). check.sh 341 passed / 1 skipped. T22 dispatched (Stockfish at /usr/games not found on molab).
+- 2026-10-23 — Live molab run: install OK; servers failed (no FlashInfer cubins; gpt-oss needs ninja for FlashInfer JIT; AO+P launched together break vLLM memory profiling). Worked around by hand (download-kernels, TRITON_ATTN, sequential start); T22 makes it durable. Gate crashed: unsigned 64-bit seeds rejected by vLLM → T23.
+- 2026-10-23 — T22 accepted first pass (Stockfish /usr/games; setup runs vllm download-kernels; --attention-backend passthrough, gpt-oss default TRITON_ATTN; setsid; notebook starts AO then P). check.sh 350 passed / 1 skipped.
+- 2026-10-23 — T23 accepted first pass in worktree (derive_seed & request seed masked to 63 bits; smoke skips advice for P-only agents). check.sh 345 passed / 1 skipped. Deployed to molab: smoke 2/2 PASS.

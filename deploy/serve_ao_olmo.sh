@@ -43,16 +43,22 @@ TOOL_CALL_PARSER="${AO_TOOL_PARSER:-hermes}"
 # Candidate reasoning parsers in vLLM: deepseek_r1, thought.
 REASONING_PARSER="${AO_REASONING_PARSER:-deepseek_r1}"
 
+# Empty means vLLM chooses its automatic attention backend.
+ATTN_BACKEND="${AO_OLMO_ATTN_BACKEND:-}"
+
 EXTRA_ARGS=()
 if [[ -n "$REASONING_PARSER" ]]; then
     EXTRA_ARGS+=(--reasoning-parser "$REASONING_PARSER")
+fi
+if [[ -n "$ATTN_BACKEND" ]]; then
+    EXTRA_ARGS+=(--attention-backend "$ATTN_BACKEND")
 fi
 
 echo "[serve_ao_olmo] starting vLLM for $SERVED_NAME on port $PORT..."
 echo "[serve_ao_olmo] model: $MODEL (served name: $SERVED_NAME)"
 echo "[serve_ao_olmo] logging to: $LOG_FILE"
 
-nohup vllm serve "$MODEL" \
+setsid nohup vllm serve "$MODEL" \
     --port "$PORT" \
     --served-model-name "$SERVED_NAME" \
     --max-model-len "$MAX_MODEL_LEN" \
