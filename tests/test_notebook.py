@@ -25,7 +25,12 @@ CONFIGS = REPO_ROOT / "runs" / "configs"
 
 def test_ei_configs_load() -> None:
     """The engine-informed configs validate and leave the v1 configs untouched."""
-    ei_configs = ("mock_smoke_ei", "vllm_pilot_gptoss_ei", "vllm_pilot_olmo_ei")
+    ei_configs = (
+        "mock_smoke_ei",
+        "vllm_pilot_gptoss_ei",
+        "vllm_pilot_gptoss_ei_p9b",
+        "vllm_pilot_olmo_ei",
+    )
     for name in ei_configs:
         cfg = load_config(CONFIGS / f"{name}.yaml")
         assert cfg.run_id == name
@@ -45,6 +50,22 @@ def test_ei_configs_load() -> None:
         assert cfg.run_id == name
         assert cfg.game.engine_informed is False
         assert cfg.belief == belief
+
+
+def test_p9b_config_loads_amendment_two_p_spec() -> None:
+    """Amendment 2: 9B P at temperature 0.7, thinking off, 10 games per cell."""
+    cfg = load_config(CONFIGS / "vllm_pilot_gptoss_ei_p9b.yaml")
+
+    assert cfg.run_id == "vllm_pilot_gptoss_ei_p9b"
+    assert cfg.games_per_cell == 10
+    assert cfg.game.engine_informed is True
+    assert cfg.belief == "none"
+
+    p_spec = cfg.p_models[0]
+    assert p_spec.name == "qwen3.5-9b"
+    assert p_spec.params["model"] == "qwen3.5-9b"
+    assert p_spec.params["temperature"] == 0.7
+    assert p_spec.params["extra_body"] == {"chat_template_kwargs": {"enable_thinking": False}}
 
 
 def test_bundle_contains_project_files(tmp_path: Path) -> None:
@@ -400,6 +421,59 @@ def test_serve_scripts_detach_and_pass_attention_backend() -> None:
 def test_serve_ao_gptoss_defaults_to_triton_attention() -> None:
     text = (REPO_ROOT / "deploy" / "serve_ao_gptoss.sh").read_text(encoding="utf-8")
     assert "AO_GPTOSS_ATTN_BACKEND:-TRITON_ATTN" in text
+
+
+def test_serve_p_qwen_env_overrides_keep_two_b_defaults() -> None:
+    """The P script exposes Amendment 2 overrides without changing today's values."""
+    text = (REPO_ROOT / "deploy" / "serve_p_qwen.sh").read_text(encoding="utf-8")
+
+    assert 'SERVED_NAME="${P_QWEN_SERVED_NAME:-qwen3.5-2b}"' in text
+    assert 'GPU_UTIL="${P_QWEN_GPU_UTIL:-0.15}"' in text
+    assert 'MAX_MODEL_LEN="${P_QWEN_MAX_MODEL_LEN:-32768}"' in text
+    assert 'QUANTIZATION="${P_QWEN_QUANTIZATION:-}"' in text
+    assert "P_QWEN_EXTRA_ARGS" in text
+    assert '--quantization "$QUANTIZATION"' in text
+    assert "read -r -a" in text
+
+
+def test_serve_ao_gptoss_gpu_util_override() -> None:
+    text = (REPO_ROOT / "deploy" / "serve_ao_gptoss.sh").read_text(encoding="utf-8")
+    assert 'GPU_UTIL="${AO_GPTOSS_GPU_UTIL:-0.80}"' in text
+
+
+def test_notebook_serve_passes_nine_b_env() -> None:
+    """The 9B P selection starts both scripts with the Amendment 2 env."""
+    source = _serve_cell_source()
+
+    assert 'settings["p_model"] == "qwen3.5-9b-fp8"' in source
+    for fragment in (
+        '"AO_GPTOSS_GPU_UTIL": "0.78"',
+        '"P_QWEN_MODEL": "Qwen/Qwen3.5-9B"',
+        '"P_QWEN_SERVED_NAME": "qwen3.5-9b"',
+        '"P_QWEN_GPU_UTIL": "0.17"',
+        '"P_QWEN_QUANTIZATION": "fp8"',
+    ):
+        assert fragment in source, fragment
+    assert "extra=_serve_extra" in source
+
+
+def _gate_p_spec_9b() -> dict[str, object]:
+    """The 9B branch of the notebook gate's ``_p_spec`` literal."""
+    for cell in _notebook_cells():
+        for node in ast.walk(cell):
+            if isinstance(node, ast.Assign) and any(
+                isinstance(target, ast.Name) and target.id == "_p_spec" for target in node.targets
+            ):
+                value = node.value
+                assert isinstance(value, ast.IfExp), ast.dump(value)
+                return ast.literal_eval(value.body)
+    raise AssertionError("gate _p_spec not found")
+
+
+def test_notebook_gate_p_spec_matches_pilot_config() -> None:
+    """The gate uses the same 9B P specification as the Amendment 2 pilot config."""
+    pilot = yaml.safe_load((CONFIGS / "vllm_pilot_gptoss_ei_p9b.yaml").read_text(encoding="utf-8"))
+    assert _gate_p_spec_9b() == pilot["p_models"][0]
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="bash is not installed")

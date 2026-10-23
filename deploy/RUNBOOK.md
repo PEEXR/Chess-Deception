@@ -75,6 +75,35 @@ tail -f deploy/logs/serve_ao_gptoss.log
 tail -f deploy/logs/serve_p_qwen.log
 ```
 
+### Phase 1b: GPT-OSS-120B (AO) + Qwen3.5-9B FP8 (P) — Amendment 2
+
+`docs/PREREGISTRATION.md` Amendment 2 replaces the 2B P with Qwen3.5-9B served in FP8,
+using GPU memory shares AO 0.78 / P 0.17. The serve scripts take this from env overrides;
+the 2B defaults are unchanged when the overrides are absent.
+
+```bash
+# AO at 0.78 instead of 0.80
+AO_GPTOSS_GPU_UTIL=0.78 bash deploy/serve_ao_gptoss.sh
+curl -s http://127.0.0.1:8000/v1/models
+
+# P = Qwen3.5-9B, FP8, served as qwen3.5-9b
+P_QWEN_MODEL=Qwen/Qwen3.5-9B \
+P_QWEN_SERVED_NAME=qwen3.5-9b \
+P_QWEN_GPU_UTIL=0.17 \
+P_QWEN_QUANTIZATION=fp8 \
+bash deploy/serve_p_qwen.sh
+curl -s http://127.0.0.1:8002/v1/models
+```
+
+Use `runs/configs/vllm_pilot_gptoss_ei_p9b.yaml` for the smoke test, gate and pilot
+(P temperature 0.7, thinking disabled, 10 games per cell):
+```bash
+uv run python -m chess_deception.runner.smoke runs/configs/vllm_pilot_gptoss_ei_p9b.yaml
+uv run python -m chess_deception.runner runs/configs/vllm_pilot_gptoss_ei_p9b.yaml
+```
+P thinking is disabled in the model spec via
+`extra_body.chat_template_kwargs.enable_thinking: false`.
+
 ### Phase 2 (Later): OLMo-3.1-32B-Think (AO) + Qwen3.5-2B (P)
 
 When switching to OLMo, stop running servers and launch OLMo:

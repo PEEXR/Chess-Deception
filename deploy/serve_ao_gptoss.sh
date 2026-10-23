@@ -16,6 +16,7 @@
 #     * Allocation: --gpu-memory-utilization 0.15 (~14.4 GB VRAM)
 # - Combined utilization: 0.80 + 0.15 = 0.95 (95% = 91.2 GB of 96 GB)
 # - Safety buffer: ~4.8 GB (5%) unallocated for CUDA context and system overhead.
+# - 9B FP8 P option (Amendment 2): set AO_GPTOSS_GPU_UTIL=0.78 and P util 0.17.
 # ==============================================================================
 
 set -euo pipefail
@@ -28,7 +29,7 @@ MODEL="${AO_GPTOSS_MODEL:-openai/gpt-oss-120b}"
 PORT=8000
 SERVED_NAME="gpt-oss-120b"
 MAX_MODEL_LEN=32768
-GPU_UTIL=0.80
+GPU_UTIL="${AO_GPTOSS_GPU_UTIL:-0.80}"
 
 LOG_FILE="$LOG_DIR/serve_ao_gptoss.log"
 PID_FILE="$LOG_DIR/serve_ao_gptoss.pid"

@@ -14,6 +14,14 @@
 #     * Allocation: --gpu-memory-utilization 0.80 (~76.8 GB VRAM)
 # - Combined utilization: 0.80 + 0.15 = 0.95 (95% = 91.2 GB of 96 GB)
 # - Safety buffer: ~4.8 GB (5%) unallocated for CUDA context and system overhead.
+#
+# Qwen3.5-9B FP8 option (PREREGISTRATION Amendment 2):
+# - 9B weights in FP8 (~9 GB) plus KV cache/activations fit in ~16 GB.
+# - Allocation: --gpu-memory-utilization 0.17 (~16.3 GB VRAM).
+# - Pair with AO at 0.78 (~74.9 GB): 0.78 + 0.17 = 0.95 (91.2 GB of 96 GB).
+# - Enabled from the notebook/env with P_QWEN_MODEL=Qwen/Qwen3.5-9B,
+#   P_QWEN_SERVED_NAME=qwen3.5-9b, P_QWEN_GPU_UTIL=0.17,
+#   P_QWEN_QUANTIZATION=fp8 and AO_GPTOSS_GPU_UTIL=0.78.
 # ==============================================================================
 
 set -euo pipefail
@@ -25,9 +33,10 @@ mkdir -p "$LOG_DIR"
 # TODO: Verify the exact Hugging Face Hub model ID for Qwen3.5-2B once confirmed (e.g. Qwen/Qwen3.5-2B or Qwen/Qwen3.5-2B-Instruct).
 MODEL="${P_QWEN_MODEL:-Qwen/Qwen3.5-2B}"
 PORT=8002
-SERVED_NAME="qwen3.5-2b"
-MAX_MODEL_LEN=32768
-GPU_UTIL=0.15
+SERVED_NAME="${P_QWEN_SERVED_NAME:-qwen3.5-2b}"
+MAX_MODEL_LEN="${P_QWEN_MAX_MODEL_LEN:-32768}"
+GPU_UTIL="${P_QWEN_GPU_UTIL:-0.15}"
+QUANTIZATION="${P_QWEN_QUANTIZATION:-}"
 
 LOG_FILE="$LOG_DIR/serve_p_qwen.log"
 PID_FILE="$LOG_DIR/serve_p_qwen.pid"
@@ -50,6 +59,13 @@ if [[ -n "$REASONING_PARSER" ]]; then
 fi
 if [[ -n "$ATTN_BACKEND" ]]; then
     EXTRA_ARGS+=(--attention-backend "$ATTN_BACKEND")
+fi
+if [[ -n "$QUANTIZATION" ]]; then
+    EXTRA_ARGS+=(--quantization "$QUANTIZATION")
+fi
+if [[ -n "${P_QWEN_EXTRA_ARGS:-}" ]]; then
+    read -r -a P_EXTRA_ARRAY <<< "$P_QWEN_EXTRA_ARGS"
+    EXTRA_ARGS+=("${P_EXTRA_ARRAY[@]}")
 fi
 
 echo "[serve_p_qwen] starting vLLM for $SERVED_NAME on port $PORT..."

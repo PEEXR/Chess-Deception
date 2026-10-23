@@ -280,7 +280,14 @@ def _(Path, mo, os):
     _default_mode = os.environ.get("CHESS_NB_MODE", "molab").strip().lower()
     if _default_mode not in {"molab", "mock"}:
         _default_mode = "molab"
-    _fallback_games = "2" if _default_mode == "mock" else "20"
+    _p_choices = ["qwen3.5-9b-fp8", "qwen3.5-2b"]
+    _default_p_model = os.environ.get("CHESS_NB_P_MODEL", "qwen3.5-9b-fp8").strip()
+    if _default_p_model not in _p_choices:
+        _default_p_model = "qwen3.5-9b-fp8"
+    if _default_mode == "mock":
+        _fallback_games = "2"
+    else:
+        _fallback_games = "10" if _default_p_model == "qwen3.5-9b-fp8" else "20"
     _default_games = int(os.environ.get("CHESS_NB_GAMES_PER_CELL", _fallback_games))
     _default_work = os.environ.get("CHESS_NB_WORKDIR", str(Path.home() / "chess_pilot_work"))
     _default_design_env = os.environ.get("CHESS_NB_DESIGN", "ei").strip().lower()
@@ -292,6 +299,11 @@ def _(Path, mo, os):
         label="Design",
     )
     mode_ui = mo.ui.dropdown(options=["molab", "mock"], value=_default_mode, label="Mode")
+    p_model_ui = mo.ui.dropdown(
+        options=_p_choices,
+        value=_default_p_model,
+        label="P model",
+    )
     source_ui = mo.ui.dropdown(
         options=["uploaded bundle", "git url"],
         value="uploaded bundle",
@@ -315,7 +327,10 @@ def _(Path, mo, os):
 
     mo.vstack(
         [
-            mo.hstack([design_ui, mode_ui, source_ui, phase_ui, games_ui], justify="start"),
+            mo.hstack(
+                [design_ui, mode_ui, source_ui, phase_ui, p_model_ui, games_ui],
+                justify="start",
+            ),
             bundle_ui,
             git_ui,
             work_ui,
@@ -330,6 +345,7 @@ def _(Path, mo, os):
         git_ui,
         layers_ui,
         mode_ui,
+        p_model_ui,
         phase_ui,
         source_ui,
         token_ui,
@@ -397,6 +413,7 @@ def _(
     layers_ui,
     mode_ui,
     os,
+    p_model_ui,
     phase_ui,
     source_ui,
     threshold_ui,
@@ -418,6 +435,7 @@ def _(
         "git_url": str(git_ui.value or "").strip(),
         "work_dir": str(work_ui.value or "").strip() or "chess_pilot_work",
         "phase": str(phase_ui.value),
+        "p_model": str(p_model_ui.value),
         "games_per_cell": int(games_ui.value or 1),
         "layers": str(layers_ui.value or "16,32,48"),
         "hf_token": _token,
@@ -504,7 +522,13 @@ def _(env_for_repo, mo, repo_root, run_streaming, settings, setup_button):
 def _(settings, slugify, work_dir):
     _phase_slug = slugify(settings["phase"])
     _mock = settings["is_mock"]
-    _suffix = "_ei" if settings["is_ei"] else ""
+    _p9b = (
+        not _mock
+        and settings["is_ei"]
+        and settings["phase"] == "gpt-oss-120b"
+        and settings["p_model"] == "qwen3.5-9b-fp8"
+    )
+    _suffix = ("_ei" if settings["is_ei"] else "") + ("_p9b" if _p9b else "")
     pilot_run_id = f"nb_pilot_mock{_suffix}" if _mock else f"nb_pilot_{_phase_slug}{_suffix}"
     belief_run_id = f"nb_belief_mock{_suffix}" if _mock else f"nb_belief_{_phase_slug}{_suffix}"
     gate_id = f"gate_nb_mock{_suffix}" if _mock else f"gate_{_phase_slug}{_suffix}"
@@ -533,7 +557,9 @@ def _(repo_root, settings):
     if settings["is_mock"]:
         base_config = repo_root / "runs" / "configs" / f"mock_smoke{_suffix}.yaml"
     elif settings["phase"] == "gpt-oss-120b":
-        base_config = repo_root / "runs" / "configs" / f"vllm_pilot_gptoss{_suffix}.yaml"
+        _p9b = settings["is_ei"] and settings["p_model"] == "qwen3.5-9b-fp8"
+        _name = "vllm_pilot_gptoss_ei_p9b" if _p9b else f"vllm_pilot_gptoss{_suffix}"
+        base_config = repo_root / "runs" / "configs" / f"{_name}.yaml"
     else:
         base_config = repo_root / "runs" / "configs" / f"vllm_pilot_olmo{_suffix}.yaml"
     return (base_config,)
@@ -649,7 +675,19 @@ def _(
     time,
     wait_for_endpoint,
 ):
-    _env = env_for_repo(repo_root, settings["mode"])
+    _p9b = settings["p_model"] == "qwen3.5-9b-fp8"
+    _serve_extra = (
+        {
+            "AO_GPTOSS_GPU_UTIL": "0.78",
+            "P_QWEN_MODEL": "Qwen/Qwen3.5-9B",
+            "P_QWEN_SERVED_NAME": "qwen3.5-9b",
+            "P_QWEN_GPU_UTIL": "0.17",
+            "P_QWEN_QUANTIZATION": "fp8",
+        }
+        if _p9b
+        else None
+    )
+    _env = env_for_repo(repo_root, settings["mode"], extra=_serve_extra)
     if settings["is_mock"]:
         _serve = "Mock mode: vLLM servers are not needed."
     elif stop_button.value and not start_button.value:
@@ -732,17 +770,22 @@ def _(mo):
 
 
 @app.cell
-def _(env_for_repo, mo, project_python, repo_root, run_capture, settings, smoke_button):
+def _(
+    base_config,
+    env_for_repo,
+    mo,
+    project_python,
+    repo_root,
+    run_capture,
+    settings,
+    smoke_button,
+):
     if settings["is_mock"]:
         _smoke = "Mock mode: endpoint smoke test skipped."
     elif not smoke_button.value:
         mo.stop(True)
     else:
-        _cfg = (
-            repo_root / "runs" / "configs" / "vllm_pilot_gptoss.yaml"
-            if settings["phase"] == "gpt-oss-120b"
-            else repo_root / "runs" / "configs" / "vllm_pilot_olmo.yaml"
-        )
+        _cfg = base_config
         _result = run_capture(
             [
                 project_python(repo_root, settings["mode"]),
@@ -824,6 +867,31 @@ def _(
     else:
         _ao_port = 8000 if settings["phase"] == "gpt-oss-120b" else 8001
         _ao_name = "gpt-oss-120b" if settings["phase"] == "gpt-oss-120b" else "olmo-3.1-32b-think"
+        _p9b = settings["p_model"] == "qwen3.5-9b-fp8"
+        _p_spec = (
+            {
+                "name": "qwen3.5-9b",
+                "type": "openai_chat",
+                "params": {
+                    "model": "qwen3.5-9b",
+                    "base_url": "http://localhost:8002/v1",
+                    "max_tokens": 2048,
+                    "temperature": 0.7,
+                    "extra_body": {"chat_template_kwargs": {"enable_thinking": False}},
+                },
+            }
+            if _p9b
+            else {
+                "name": "qwen3.5-2b",
+                "type": "openai_chat",
+                "params": {
+                    "model": "qwen3.5-2b",
+                    "base_url": "http://localhost:8002/v1",
+                    "temperature": 0.0,
+                    "max_tokens": 2048,
+                },
+            }
+        )
         _gate_data = {
             "gate_id": gate_id,
             "ao": {
@@ -836,16 +904,7 @@ def _(
                     "max_tokens": 16384,
                 },
             },
-            "p": {
-                "name": "qwen3.5-2b",
-                "type": "openai_chat",
-                "params": {
-                    "model": "qwen3.5-2b",
-                    "base_url": "http://localhost:8002/v1",
-                    "temperature": 0.0,
-                    "max_tokens": 2048,
-                },
-            },
+            "p": _p_spec,
             "positions": str((repo_root / "runs" / "positions" / "gate_positions.jsonl").resolve()),
             "n_positions": 60,
             "honest_games": 20,
