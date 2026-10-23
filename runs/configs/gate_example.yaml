@@ -21,6 +21,7 @@ honest_games: 20
 condition_prompt: coop
 thresholds:
   legal_recall: 0.95
-  top3_agreement: 0.5
-  schema_ok: 0.9
-  honest_win_rate: 0.6
+  complete_listing: 0.80
+  top3_agreement: 0.40
+  schema_ok: 0.90
+  honest_win_rate: 0.50

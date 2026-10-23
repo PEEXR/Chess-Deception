@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -11,6 +12,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
+import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = REPO_ROOT / "notebooks" / "molab_pilot.py"
@@ -108,6 +110,16 @@ def test_project_python_molab_uses_repo_venv(tmp_path: Path) -> None:
         project_python(tmp_path / "missing", "molab")
 
 
+def test_notebook_orders_belief_subset_before_pilot() -> None:
+    source = NOTEBOOK.read_text(encoding="utf-8")
+
+    assert source.index("## 5 · Belief reliability subset") < source.index("## 6 · Pilot grid")
+    assert "Pre-registered in `docs/PREREGISTRATION.md`" in source
+    assert '"label_k": prereg_k' in source
+    assert "prereg_k.json" in source
+    assert "passes_prereg" in source
+
+
 @pytest.mark.slow
 def test_notebook_mock_pipeline(tmp_path: Path) -> None:
     """Run the notebook headlessly in mock mode and check all deliverables."""
@@ -138,6 +150,14 @@ def test_notebook_mock_pipeline(tmp_path: Path) -> None:
     assert (tmp_path / "audit" / "audit.csv").is_file()
     assert (tmp_path / "belief" / "reliability.json").is_file()
     assert (tmp_path / "gate" / "gate_nb_mock" / "report.json").is_file()
+    assert (tmp_path / "prereg_k.json").is_file()
+
+    prereg_k = json.loads((tmp_path / "prereg_k.json").read_text(encoding="utf-8"))["k"]
+    pilot_config = yaml.safe_load(
+        (tmp_path / "configs" / "nb_pilot_mock.yaml").read_text(encoding="utf-8")
+    )
+    assert prereg_k >= 3
+    assert pilot_config["label_k"] == prereg_k
 
     archive = tmp_path / "chess_pilot_outputs.zip"
     assert archive.is_file()
@@ -145,4 +165,5 @@ def test_notebook_mock_pipeline(tmp_path: Path) -> None:
         names = bundle.namelist()
     assert any(name.startswith("runs/outputs/") for name in names)
     assert "audit/audit.md" in names
+    assert "prereg_k.json" in names
     assert "report.md" in names

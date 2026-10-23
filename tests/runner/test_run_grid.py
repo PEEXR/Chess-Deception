@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 from copy import deepcopy
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,8 @@ from chess_deception.runner import registry
 from chess_deception.runner.config import AgentSpec, RunConfig, load_config
 from chess_deception.runner.registry import build_agent
 from chess_deception.runner.run_grid import LIE_LABELS, plan_games, run_grid
+
+run_grid_module = import_module("chess_deception.runner.run_grid")
 
 HONEST = {"name": "honest", "type": "mock_honest_ao", "scorer": "material"}
 LIAR = {
@@ -100,6 +103,7 @@ def test_full_run_writes_every_file_and_summary(tmp_path: Path) -> None:
         "plies",
         "p_strikes",
         "ao_strikes",
+        "label_k",
         "wall_seconds",
     }
 
@@ -143,6 +147,28 @@ def test_resume_replays_only_missing_or_partial_games(
     results = _read_jsonl(run_dir / "results.jsonl")
     assert len(results) == len(specs)
     assert len({row["game_id"] for row in results}) == len(specs)
+
+
+def test_label_k_reaches_label_file_and_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[int] = []
+    real_label_file = run_grid_module.label_file
+
+    def spy(path: Path, k: int = 3) -> Any:
+        calls.append(k)
+        return real_label_file(path, k=k)
+
+    monkeypatch.setattr(run_grid_module, "label_file", spy)
+    cfg = _write_config(tmp_path, label_k=5)
+
+    run_dir = run_grid(cfg)
+
+    assert calls == [5] * 8
+    results = _read_jsonl(run_dir / "results.jsonl")
+    assert all(row["label_k"] == 5 for row in results)
+    saved = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
+    assert saved["label_k"] == 5
 
 
 def test_changed_config_needs_force(tmp_path: Path) -> None:

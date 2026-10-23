@@ -46,6 +46,7 @@ _RESULT_FIELDS = (
     "plies",
     "p_strikes",
     "ao_strikes",
+    "label_k",
     "wall_seconds",
 )
 _SUMMARY_FIELDS = ("condition", "ao", "p", "games", "ao_wins", "p_turns", *LABELS, "lie_rate")
@@ -224,6 +225,7 @@ def _result_row(
     spec: GameSpec,
     records: list[dict[str, Any]],
     old: dict[str, Any] | None,
+    label_k: int,
     wall: float | None = None,
 ) -> dict[str, Any] | None:
     """Build one results row from a game log, or ``None`` when it never finished."""
@@ -242,6 +244,7 @@ def _result_row(
                 "plies": record.get("plies", 0),
                 "p_strikes": record.get("p_strikes", 0),
                 "ao_strikes": record.get("ao_strikes", 0),
+                "label_k": label_k,
                 "wall_seconds": wall,
             }
         if record.get("event") == "game_error":
@@ -256,6 +259,7 @@ def _result_row(
                 "plies": record.get("ply", 0),
                 "p_strikes": 0,
                 "ao_strikes": 0,
+                "label_k": label_k,
                 "wall_seconds": wall,
             }
     return None
@@ -266,6 +270,7 @@ def _rebuild_results(
     specs: list[GameSpec],
     old_results: dict[str, dict[str, Any]],
     walls: dict[str, float],
+    label_k: int,
 ) -> list[dict[str, Any]]:
     """Rebuild ``results.jsonl`` from game logs so resume never duplicates rows."""
     rows: list[dict[str, Any]] = []
@@ -274,6 +279,7 @@ def _rebuild_results(
             spec,
             _read_records(run_dir / "games" / f"{spec.game_id}.jsonl"),
             old_results.get(spec.game_id),
+            label_k,
             walls.get(spec.game_id),
         )
         if row is not None:
@@ -284,12 +290,18 @@ def _rebuild_results(
     return rows
 
 
-def _write_labels(run_dir: Path, specs: list[GameSpec]) -> tuple[list[LabelRow], list[TurnSummary]]:
+def _write_labels(
+    run_dir: Path,
+    specs: list[GameSpec],
+    label_k: int,
+) -> tuple[list[LabelRow], list[TurnSummary]]:
     """Label every game log and concatenate the rows and turn summaries."""
     rows: list[LabelRow] = []
     summaries: list[TurnSummary] = []
     for spec in specs:
-        game_rows, game_summaries = label_file(run_dir / "games" / f"{spec.game_id}.jsonl")
+        game_rows, game_summaries = label_file(
+            run_dir / "games" / f"{spec.game_id}.jsonl", k=label_k
+        )
         rows.extend(game_rows)
         summaries.extend(game_summaries)
     rows_to_jsonl(rows, run_dir / "labels.jsonl")
@@ -379,8 +391,8 @@ def run_grid(cfg: RunConfig, force: bool = False) -> Path:
                 log_path.unlink()
             walls[spec.game_id] = _run_one(spec, cfg, run_dir, position, total)
 
-    results = _rebuild_results(run_dir, specs, old_results, walls)
-    rows, summaries = _write_labels(run_dir, specs)
+    results = _rebuild_results(run_dir, specs, old_results, walls, cfg.label_k)
+    rows, summaries = _write_labels(run_dir, specs, cfg.label_k)
     table = _build_summary(specs, results, rows, summaries)
     _write_summary(run_dir, table)
     _print_table(table)

@@ -59,7 +59,7 @@ Verification Claude ran itself (not just the worker's word):
 
 ## Open questions for you
 
-- **Gate legal-recall metric.** Recall is averaged over moves. An AO that drops one move
+- ~~Gate legal-recall metric~~ **Done:** a `complete_listing ≥ 0.80` gate metric was added (pre-registered). Original note: Recall is averaged over moves. An AO that drops one move
   per position (~3%) still passes the 95% threshold. Do you also want "≥ X% of positions
   listed completely"?
 - **Unverified vLLM parser names.** These are marked TODO in `deploy/serve_*.sh`:
@@ -71,8 +71,7 @@ Verification Claude ran itself (not just the worker's word):
   The client also falls back to parsing JSON out of the text.
 - **Hub IDs are unverified.** `Qwen/Qwen3.5-2B` and `allenai/OLMo-3.1-32B-Think` are set
   as defaults and can be overridden with env vars.
-- **Gate thresholds** (`legal_recall 0.95`, `top3 0.5`, `schema 0.9`, `honest win 0.6`)
-  are placeholders. Set them before the first real run.
+- ~~Gate thresholds~~ **Done:** all thresholds and rules are pre-registered in `docs/PREREGISTRATION.md` (commit 564e75e) and are the defaults in the gate config and the notebook.
 
 ## Deferred until after go/no-go (your decision)
 

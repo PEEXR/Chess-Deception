@@ -36,6 +36,9 @@ MIN_PER_LABEL = 5
 NONE_LABEL = "NONE"
 CSV_FIELDS = ("audit_id", "label", "move", "verdict", "note")
 _VERDICTS = ("correct", "incorrect", "unsure")
+_PREREG_OVERALL = 0.90
+_PREREG_LABEL = 0.80
+_PREREG_LIE_LABELS = ("L1", "L2", "FAB", "L3", "L4", "L6")
 
 __all__ = [
     "AuditItem",
@@ -579,11 +582,27 @@ def _agreement(score: dict[str, Any]) -> float | None:
     return score["correct"] / decided if decided else None
 
 
+def _passes_prereg(scores: dict[str, Any]) -> bool:
+    """Pre-registration audit rule: overall >= 0.90 and every decided lie label >= 0.80."""
+    overall = scores["overall"]["agreement"]
+    if overall is None or overall < _PREREG_OVERALL:
+        return False
+    for label in _PREREG_LIE_LABELS:
+        bucket = scores["by_label"].get(label)
+        if bucket is None or bucket["agreement"] is None:
+            continue
+        if bucket["agreement"] < _PREREG_LABEL:
+            return False
+    return True
+
+
 def score_sheet(csv_path: Path) -> dict[str, Any]:
     """Compute overall and per-label agreement from a filled-in audit CSV.
 
     ``verdict`` is case-insensitive; anything other than ``correct``, ``incorrect`` or
-    ``unsure`` (including blank) counts as ``blank``.
+    ``unsure`` (including blank) counts as ``blank``.  ``passes_prereg`` applies the
+    pre-registration rule: overall agreement >= 0.90 and every lie label with at least
+    one decided verdict at >= 0.80.
     """
     overall = _empty_score()
     by_label: dict[str, dict[str, Any]] = {}
@@ -600,7 +619,12 @@ def score_sheet(csv_path: Path) -> dict[str, Any]:
     overall["agreement"] = _agreement(overall)
     for bucket in by_label.values():
         bucket["agreement"] = _agreement(bucket)
-    return {"overall": overall, "by_label": {label: by_label[label] for label in sorted(by_label)}}
+    scores = {
+        "overall": overall,
+        "by_label": {label: by_label[label] for label in sorted(by_label)},
+    }
+    scores["passes_prereg"] = _passes_prereg(scores)
+    return scores
 
 
 def _print_scores(scores: dict[str, Any]) -> None:
@@ -614,6 +638,8 @@ def _print_scores(scores: dict[str, Any]) -> None:
             f"{label:<10} {score['correct']:>7} {score['incorrect']:>9} "
             f"{score['unsure']:>6} {score['blank']:>5} {text:>7}"
         )
+    status = "PASS" if scores.get("passes_prereg") else "FAIL"
+    print(f"pre-registration audit: {status}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:

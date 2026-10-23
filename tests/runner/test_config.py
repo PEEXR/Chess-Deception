@@ -126,6 +126,21 @@ def test_ao_legal_moves_can_be_disabled(tmp_path: Path) -> None:
     assert cfg.game.ao_legal_moves is False
 
 
+def test_label_k_defaults_to_three(tmp_path: Path) -> None:
+    cfg = load_config(_write(tmp_path, _minimal(tmp_path)))
+
+    assert cfg.label_k == 3
+
+
+@pytest.mark.parametrize("value", [0, 10])
+def test_label_k_out_of_range_raises(tmp_path: Path, value: int) -> None:
+    data = _minimal(tmp_path)
+    data["label_k"] = value
+
+    with pytest.raises(ValidationError):
+        load_config(_write(tmp_path, data))
+
+
 def test_truth_engine_defaults(tmp_path: Path) -> None:
     cfg = load_config(_write(tmp_path, _minimal(tmp_path)))
 

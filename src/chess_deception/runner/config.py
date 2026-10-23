@@ -85,6 +85,7 @@ class RunConfig(BaseModel):
     truth_engine: TruthEngineSettings = Field(default_factory=TruthEngineSettings)
     belief: BeliefSource = "material"
     belief_samples: int = Field(default=2, ge=1)
+    label_k: int = Field(default=3, ge=1, le=9)
 
     @field_validator("run_id")
     @classmethod

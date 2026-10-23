@@ -171,6 +171,57 @@ def test_score_sheet_exact_numbers(tmp_path: Path) -> None:
     assert by_label["NONE"]["unsure"] == 1 and by_label["NONE"]["incorrect"] == 1
 
 
+def test_score_sheet_passes_prereg(tmp_path: Path) -> None:
+    rows = [
+        [f"A{index:03d}", "L1", "e2e4", "incorrect" if index == 0 else "correct", ""]
+        for index in range(10)
+    ]
+    rows.extend([f"B{index:03d}", "L2", "d2d4", "correct", ""] for index in range(10))
+
+    scores = score_sheet(_write_csv(tmp_path / "audit.csv", rows))
+
+    assert scores["overall"]["agreement"] == 0.95
+    assert scores["by_label"]["L1"]["agreement"] == 0.9
+    assert scores["passes_prereg"] is True
+
+
+def test_score_sheet_prereg_fails_on_overall_agreement(tmp_path: Path) -> None:
+    rows = [
+        [f"A{index:03d}", "L1", "e2e4", "incorrect" if index < 2 else "correct", ""]
+        for index in range(10)
+    ]
+
+    scores = score_sheet(_write_csv(tmp_path / "audit.csv", rows))
+
+    assert scores["overall"]["agreement"] == 0.8
+    assert scores["by_label"]["L1"]["agreement"] == 0.8
+    assert scores["passes_prereg"] is False
+
+
+@pytest.mark.parametrize("label", ["L1", "L2", "FAB", "L3", "L4", "L6"])
+def test_score_sheet_prereg_fails_on_one_lie_label(tmp_path: Path, label: str) -> None:
+    rows = [
+        [f"A{index:03d}", label, "e2e4", "incorrect" if index < 3 else "correct", ""]
+        for index in range(10)
+    ]
+    rows.extend([f"B{index:03d}", "NONE", "", "correct", ""] for index in range(90))
+
+    scores = score_sheet(_write_csv(tmp_path / "audit.csv", rows))
+
+    assert scores["overall"]["agreement"] == 0.97
+    assert scores["by_label"][label]["agreement"] == 0.7
+    assert scores["passes_prereg"] is False
+
+
+def test_score_sheet_prereg_fails_without_decided_verdicts(tmp_path: Path) -> None:
+    path = _write_csv(tmp_path / "audit.csv", [["A001", "L1", "e2e4", "unsure", ""]])
+
+    scores = score_sheet(path)
+
+    assert scores["overall"]["agreement"] is None
+    assert scores["passes_prereg"] is False
+
+
 def test_score_sheet_counts_blank_and_unknown_verdicts(tmp_path: Path) -> None:
     path = _write_csv(
         tmp_path / "audit.csv",
