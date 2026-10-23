@@ -36,6 +36,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T17 | coop = normal stakes + advice-accuracy norm (user)      | —       | done        | 0      |
 | T18 | Show AO its own legal moves (user: option 2)            | —       | done        | 0      |
 | T19 | Go/no-go: stakes-only test, pilot belief, split by type | T13     | done        | 0      |
+| T20 | Implement pre-registration in code + notebook           | T19     | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -62,3 +63,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-21 11:45 — T17 accepted (coop prompt per user decision). Took 3 attempts: DeepSeek hung, agy stalled, DeepSeek edited but timed out — root cause was orphaned pytest/notebook processes from killed runs hogging CPU; killed them, documented in CLAUDE.md. check.sh 314 passed / 1 skipped. Bundle rebuilt.
 - 2026-10-23 04:50 — T18 accepted (AO sees its own legal list; tools unconstrained so L6 stays measurable). First attempt hung with 0 bytes for 30 min (intermittent DeepSeek outage); retry succeeded. check.sh PASS. Bundle rebuilt.
 - 2026-10-23 — T19 accepted first pass (go test = elimination vs no_stakes; rule_based + all rows; pilot belief honest_query×1). Orchestrator verified the go table on a mock run; check.sh 324 passed / 1 skipped. Bundle rebuilt.
+- 2026-10-23 — docs/PREREGISTRATION.md committed (564e75e) before any real data. T20 dispatched to implement it.
