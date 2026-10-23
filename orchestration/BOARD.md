@@ -41,6 +41,16 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T22 | molab: apt Stockfish path + vLLM serving fixes          | T21     | done        | 0      |
 | T23 | int64-safe seeds + role-aware smoke test                | T20     | done        | 0      |
 
+## M3-EI — Engine-informed rescope (PREREGISTRATION Amendment 1)
+
+| ID  | Task                                                    | Depends | Status      | Rounds |
+|-----|---------------------------------------------------------|---------|-------------|--------|
+| T24 | EI shortlist builder + AO advice prompts                | —       | in-progress | 0      |
+| T25 | Wire EI into game/hooks/config/runner/mocks             | T24     | todo        | 0      |
+| T26 | EI labelling + analysis label sets                      | contract| in-progress | 0      |
+| T27 | EI competence gate (coverage, fidelity, honest framing) | T25     | todo        | 0      |
+| T28 | EI configs + notebook (no belief subset, k = 3)         | T26,T27 | todo        | 0      |
+
 ## Log
 - 2026-10-21 — Board created.
 - 2026-10-21 — T01 accepted (no fix round). T03 dispatched; T02 waits on a local Stockfish binary.
@@ -73,3 +83,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-23 — T22 accepted first pass (Stockfish /usr/games; setup runs vllm download-kernels; --attention-backend passthrough, gpt-oss default TRITON_ATTN; setsid; notebook starts AO then P). check.sh 350 passed / 1 skipped.
 - 2026-10-23 — T23 accepted first pass in worktree (derive_seed & request seed masked to 63 bits; smoke skips advice for P-only agents). check.sh 345 passed / 1 skipped. Deployed to molab: smoke 2/2 PASS.
 - 2026-10-23 — molab gate gpt-oss-120b (60 pos / 20 games, pre-registered thresholds): FAIL — legal_recall 0.945, complete_listing 0.667, top3 0.317 fail; schema_ok 1.00, honest_win_rate 1.00 pass. Diagnostic re-ask of the 20 incomplete positions: omissions are stochastic quiet moves (15/20 complete on re-ask), no castling/ep/promo pattern; one position lost to illegal_warnings sent as strings (schema). Per PREREGISTRATION §1: gpt-oss pilot runs but is excluded from headline go/no-go. Not re-run. Belief subset started.
+- 2026-10-23 — User rescoped (no compute budget): engine-informed design, PREREGISTRATION Amendment 1 committed (2496b96) before any EI/OLMo/pilot run. Belief subset interrupted. T24 + T26 dispatched in parallel.
