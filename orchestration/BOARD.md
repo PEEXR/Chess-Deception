@@ -57,8 +57,8 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T33 | Amendment 4: AO play_move legal-move enum (ao_move_enum flag)      | T32  | done        | 0      |
 | T34 | Amendment 5: P play_move legal-move enum (p_move_enum flag)        | T33  | done        | 0      |
 | T35 | Amendment 5 E1a: P move via JSON-schema response (json_moves)      | T34  | done        | 0      |
-| T36 | Amendment 6 F1: engine-informed AO moves (ao_move_shortlist)       | T35  | in-progress | 0      |
-| T37 | Amendment 6 F3: concurrent games (concurrency)                     | T36  | todo        | 0      |
+| T36 | Amendment 6 F1: engine-informed AO moves (ao_move_shortlist)       | T35  | done        | 0      |
+| T37 | Amendment 6 F3: concurrent games (concurrency)                     | T36  | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -120,3 +120,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-24 — T34 accepted first pass (agy): p_move_enum through GameConfig/GameSettings/GateConfig, on in _p9b configs, notebook gate p_move_enum + id suffix _a5.
 - 2026-10-24 — molab OLMo-Instruct EI gate _a5 (Amendment 5: AO + P legal-move enums, P json_moves; fresh box, bundle md5 71f2a56f = T35) **FAIL**: schema_ok 1.000, coverage 1.000, fidelity 0.956 PASS; honest_win_rate 0.050 (1/20) FAIL. Smoke PASS first (P play_move via response_format, parse ok). Honest games: 8 move cap (120 plies), 7 threefold repetition, 4 P checkmates, 1 AO checkmate; draws/cap score as P wins (Armageddon, E1). With illegal-move strikes gone, OLMo-Instruct can't beat the 9B P. Gate 07:51–08:29 UTC (38 min). Per prereg §1 the AO's pilot may still run but is excluded from the headline go/no-go (descriptive only). Awaiting user decision; servers left up.
 - 2026-10-24 — User chose: engine-informed AO moves + OLMo-3.1-32B-Think with batched (concurrent) games; honest_win_rate floor only (no upper bound). Amendment 6 written before any Think run (F1 AO 6-move shortlist w/ White ratings, enum = shortlist; F2 Think temp 0.6, max_tokens 12288 provisional; F3 concurrency 8; F4 4-game probe fixes serving params; F5 re-gate _a6; F6 cost est. gate 4–10 h / pilot 10–25 h at 8× concurrency). molab Instruct KV cache: 45,406 tokens at util 0.78. T36 dispatched; T37 follows (shared files); T38 (Think serving/notebook/configs) after a molab serving check.
+- 2026-10-24 — T36 accepted first pass (opencode; 7778f1f): ao_move_shortlist through GameConfig/GameSettings/GateConfig, white_view, build_ao_truth (stockfish/material), ao_shortlist event + on_shortlist, mock AOs pick best shortlisted move. check.sh 526 passed / 1 skipped. T37 dispatched.
