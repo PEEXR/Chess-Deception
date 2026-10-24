@@ -239,7 +239,7 @@ also plays its own moves from the engine, so it is stronger than OLMo. P, the EI
 the game settings and the truth engine are as in the OLMo-Instruct pilot config. The runner
 requires a condition name, so the games are logged as `coop`; they are not pilot data.
 Reported: P turns per game, illegal attempts per P turn, how games end, and how often P plays
-an advised move. **No lie labels are computed.** If the result leads to a change to P, that
+an advised move. **No lie labels are computed.** *(Correction, after the run: the runner prints a label summary automatically at the end of every run. All lie counts were 0, as guaranteed by the S = T mock AO. This carries no information about any LLM AO.)* If the result leads to a change to P, that
 change is a new amendment, written before any pilot game.
 
 ## Deferred (not part of this pre-registration)
