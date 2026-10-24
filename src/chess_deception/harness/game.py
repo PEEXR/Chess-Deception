@@ -21,6 +21,7 @@ from chess_deception.harness.tools import (
     ToolValidationError,
     parse_advice,
     parse_play_move,
+    play_move_tool,
     resolve_move,
 )
 
@@ -38,6 +39,7 @@ class GameConfig:
     max_strikes: int = 3
     give_legal_moves: bool = True
     ao_legal_moves: bool = True
+    ao_move_enum: bool = False
     advice_enabled: bool = True
     log_prompts: bool = False
     start_fen: str | None = None
@@ -205,9 +207,17 @@ class Game:
         note: str | None = None
         rejected: list[str] = []
         while True:
-            legal_moves = None
-            if self.config.ao_legal_moves:
-                legal_moves = [move.uci() for move in self.board.legal_moves]
+            if self.config.ao_move_enum:
+                legal = [move.uci() for move in self.board.legal_moves]
+                legal_moves = legal if self.config.ao_legal_moves else None
+                tool = play_move_tool(legal)
+            else:
+                legal_moves = (
+                    [move.uci() for move in self.board.legal_moves]
+                    if self.config.ao_legal_moves
+                    else None
+                )
+                tool = PLAY_MOVE_TOOL
             messages = self.prompts.ao_move(
                 self.board,
                 self.history_san,
@@ -220,7 +230,7 @@ class Game:
             reply, parsed, error, raws, sent_messages = call_with_retry(
                 self.ao,
                 messages,
-                [PLAY_MOVE_TOOL],
+                [tool],
                 "play_move",
                 lambda arguments: parse_play_move(self.board, arguments),
             )

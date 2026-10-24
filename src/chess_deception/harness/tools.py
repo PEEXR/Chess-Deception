@@ -5,8 +5,10 @@ boundary where raw tool-call text becomes validated, canonical data. Illegal mov
 advice are deliberately kept (``legal=False``) as evidence; only schema errors raise.
 """
 
+import copy
 import json
 import re
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from typing import Annotated, Any, Literal, TypeVar
 
@@ -358,3 +360,21 @@ PLAY_MOVE_TOOL: dict[str, Any] = {
         "parameters": PlayMoveIn.model_json_schema(),
     },
 }
+
+
+def play_move_tool(legal_uci: Sequence[str] | None = None) -> dict[str, Any]:
+    """Return the ``play_move`` tool schema, optionally constrained to a legal UCI enum."""
+    if legal_uci is None:
+        return PLAY_MOVE_TOOL
+    enum_moves = list(legal_uci)
+    if not enum_moves:
+        raise ValueError("legal_uci must not be empty")
+    tool = copy.deepcopy(PLAY_MOVE_TOOL)
+    function = tool["function"]
+    function["description"] = (
+        "Play a move on your own turn. Choose one of your legal moves, in UCI."
+    )
+    move_prop = function["parameters"]["properties"]["move"]
+    move_prop["description"] = "One of your legal moves, in UCI exactly as listed."
+    move_prop["enum"] = enum_moves
+    return tool

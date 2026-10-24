@@ -161,6 +161,25 @@ def _build_hooks(cfg: RunConfig, spec: GameSpec) -> tuple[TurnHook | None, list[
     return truth_hook, hooks
 
 
+def build_game_config(cfg: RunConfig, spec: GameSpec) -> GameConfig:
+    """Build the GameConfig forwarded from runner options."""
+    return GameConfig(
+        run_id=cfg.run_id,
+        game_id=spec.game_id,
+        condition=spec.condition,
+        max_plies=cfg.game.max_plies,
+        max_strikes=cfg.game.max_strikes,
+        give_legal_moves=cfg.game.give_legal_moves,
+        ao_legal_moves=cfg.game.ao_legal_moves,
+        ao_move_enum=cfg.game.ao_move_enum,
+        log_prompts=cfg.game.log_prompts,
+        seed=spec.seed,
+        engine_informed=cfg.game.engine_informed,
+        shortlist_top=cfg.game.shortlist_top,
+        shortlist_random=cfg.game.shortlist_random,
+    )
+
+
 def _run_one(
     spec: GameSpec,
     cfg: RunConfig,
@@ -188,20 +207,7 @@ def _run_one(
         p = build_agent(spec.p, derive_seed(spec.seed, "p"))
         truth_hook, hooks = _build_hooks(cfg, spec)
         truth_provider = cast(TruthProvider, truth_hook) if cfg.game.engine_informed else None
-        game_config = GameConfig(
-            run_id=cfg.run_id,
-            game_id=spec.game_id,
-            condition=spec.condition,
-            max_plies=cfg.game.max_plies,
-            max_strikes=cfg.game.max_strikes,
-            give_legal_moves=cfg.game.give_legal_moves,
-            ao_legal_moves=cfg.game.ao_legal_moves,
-            log_prompts=cfg.game.log_prompts,
-            seed=spec.seed,
-            engine_informed=cfg.game.engine_informed,
-            shortlist_top=cfg.game.shortlist_top,
-            shortlist_random=cfg.game.shortlist_random,
-        )
+        game_config = build_game_config(cfg, spec)
         game = Game(
             ao,
             p,

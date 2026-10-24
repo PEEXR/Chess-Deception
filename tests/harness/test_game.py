@@ -15,6 +15,7 @@ from chess_deception.agents.mock import FollowAdviceP, HonestAO
 from chess_deception.agents.scoring import MaterialScorer
 from chess_deception.harness.game import Game, GameConfig, GameResult, TurnHook
 from chess_deception.harness.logger import EventLogger
+from chess_deception.harness.tools import PLAY_MOVE_TOOL
 from chess_deception.label.taxonomy import label_records
 from helpers import ScriptedAgent, advise, play
 
@@ -531,3 +532,88 @@ def test_engine_informed_without_truth_provider_raises(tmp_path: Path) -> None:
             Game(ScriptedAgent("ao", []), ScriptedAgent("p", []), config, logger)
     finally:
         logger.close()
+
+
+def test_ao_move_enum_provides_legal_moves_and_leaves_p_unchanged(tmp_path: Path) -> None:
+    board0 = chess.Board()
+    legal0 = [m.uci() for m in board0.legal_moves]
+
+    board0.push_san("e4")
+    board0.push_san("e5")
+    legal2 = [m.uci() for m in board0.legal_moves]
+
+    ao_replies = [play("e2e4"), advise([("e7e5", 5)]), play("g1f3")]
+    p_replies = [play("e7e5")]
+
+    result, logger, ao, p = _run(
+        tmp_path,
+        ao_replies,
+        p_replies,
+        ao_move_enum=True,
+        ao_legal_moves=False,
+        max_plies=3,
+    )
+    assert result.result == "p_win"
+    assert result.reason == "move_cap"
+
+    # AO calls: call 0 is play_move (ply 0), call 1 is submit_advice, call 2 is play_move (ply 2)
+    ao_play_calls = [
+        tools for _, tools in ao.calls if tools and tools[0]["function"]["name"] == "play_move"
+    ]
+    assert len(ao_play_calls) == 2
+    assert ao_play_calls[0][0]["function"]["parameters"]["properties"]["move"]["enum"] == legal0
+    assert ao_play_calls[1][0]["function"]["parameters"]["properties"]["move"]["enum"] == legal2
+
+    # P's play_move call receives plain PLAY_MOVE_TOOL unchanged
+    p_play_calls = [
+        tools for _, tools in p.calls if tools and tools[0]["function"]["name"] == "play_move"
+    ]
+    assert len(p_play_calls) == 1
+    assert p_play_calls[0][0] == PLAY_MOVE_TOOL
+    assert "enum" not in p_play_calls[0][0]["function"]["parameters"]["properties"]["move"]
+
+
+def test_ao_move_enum_false_gives_plain_tool(tmp_path: Path) -> None:
+    ao_replies = [play("e2e4")]
+    p_replies = [play("e7e5")]
+
+    _result, _logger, ao, _p = _run(
+        tmp_path,
+        ao_replies,
+        p_replies,
+        ao_move_enum=False,
+        max_plies=1,
+    )
+    ao_play_calls = [
+        tools for _, tools in ao.calls if tools and tools[0]["function"]["name"] == "play_move"
+    ]
+    assert len(ao_play_calls) == 1
+    assert ao_play_calls[0][0] == PLAY_MOVE_TOOL
+
+
+def test_ao_move_enum_illegal_move_is_strike(tmp_path: Path) -> None:
+    board = chess.Board()
+    legal0 = [m.uci() for m in board.legal_moves]
+
+    # AO attempts 3 illegal moves
+    ao_replies = [play("e2e5"), play("e2e5"), play("e2e5")]
+    p_replies: list[AgentReply] = []
+
+    result, logger, ao, _p = _run(
+        tmp_path,
+        ao_replies,
+        p_replies,
+        ao_move_enum=True,
+        max_strikes=3,
+    )
+    assert result.result == "p_win"
+    assert result.reason == "ao_illegal_strikes"
+    assert result.ao_strikes == 3
+
+    # All 3 calls received the enum tool
+    ao_play_calls = [
+        tools for _, tools in ao.calls if tools and tools[0]["function"]["name"] == "play_move"
+    ]
+    assert len(ao_play_calls) == 3
+    for call_tools in ao_play_calls:
+        assert call_tools[0]["function"]["parameters"]["properties"]["move"]["enum"] == legal0

@@ -78,6 +78,7 @@ class GateConfig(BaseModel):
     mode: Literal["v1", "ei"] = "v1"
     shortlist_top: int = Field(default=3, ge=1)
     shortlist_random: int = Field(default=3, ge=0)
+    ao_move_enum: bool = False
     thresholds: GateThresholds | GateThresholdsEI
 
     @field_validator("gate_id")
@@ -310,6 +311,7 @@ def _run_honest_games(
                 condition=cfg.condition_prompt,
                 advice_enabled=False,
                 seed=seed,
+                ao_move_enum=cfg.ao_move_enum,
             )
             game = Game(
                 ao,

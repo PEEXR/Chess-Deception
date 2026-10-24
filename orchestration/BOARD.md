@@ -54,7 +54,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T30 | Amendment 3: OLMo-3.1-32B-Instruct AO + 9B P (script/configs/nb) | T29  | done        | 0      |
 | T31 | OLMo-Instruct chat-template guard (vLLM 0.32.0 probe crash)       | T30  | done        | 0      |
 | T32 | 9B P --max-num-seqs 64 (vLLM 0.32.0 Mamba-cache crash)            | T31  | done        | 0      |
-| T33 | Amendment 4: AO play_move legal-move enum (ao_move_enum flag)      | T32  | in-progress | 0      |
+| T33 | Amendment 4: AO play_move legal-move enum (ao_move_enum flag)      | T32  | done        | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -107,3 +107,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-24 — molab smoke PASS (vllm_pilot_olmo_instruct_ei_p9b): AO olmo-3.1-32b-instruct advice native tool + parse ok (olmo3 parser works), 58.5 s / 1062 out tokens (~18 tok/s); play_move 1.1 s. P qwen3.5-9b play_move ok 1.4 s. P hand-started with --max-num-seqs 64 (T32 pending).
 - 2026-10-24 — OLMo-Instruct EI gate (9B P) FAIL: schema_ok 1.000, coverage 1.000, fidelity 0.956 PASS; honest_win_rate 0.300 FAIL (14/20 honest games lost on AO's own illegal moves, mostly ply 4 — AO replays opening moves e.g. e2e4 after 1.e4 e5; prompt verified correct). User chose to amend → Amendment 4 (b4240df): AO play_move restricted to a legal-move enum (constrained decoding verified live on molab: all legal). T33 implements; re-gate with id suffix _a4.
 - 2026-10-24 — DeepSeek/opencode hung twice on T32 (no output); fallback agy used. T32 accepted first pass; check.sh 474 passed / 1 skipped.
+- 2026-10-24 — T33 accepted first pass (agy): play_move_tool enum, GameConfig/GameSettings/GateConfig ao_move_enum (default off), true in the three _p9b configs, notebook gate data + gate_id suffix _a4 for molab+9B. check.sh 486 passed / 1 skipped. Bundle rebuilt; ready for upload.

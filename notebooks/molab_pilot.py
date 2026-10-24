@@ -587,7 +587,8 @@ def _(settings, slugify, work_dir):
     _suffix = ("_ei" if settings["is_ei"] else "") + ("_p9b" if _p9b else "")
     pilot_run_id = f"nb_pilot_mock{_suffix}" if _mock else f"nb_pilot_{_phase_slug}{_suffix}"
     belief_run_id = f"nb_belief_mock{_suffix}" if _mock else f"nb_belief_{_phase_slug}{_suffix}"
-    gate_id = f"gate_nb_mock{_suffix}" if _mock else f"gate_{_phase_slug}{_suffix}"
+    _gate_suffix = f"{_suffix}_a4" if _p9b else _suffix
+    gate_id = f"gate_nb_mock{_suffix}" if _mock else f"gate_{_phase_slug}{_gate_suffix}"
     pilot_config = work_dir / "configs" / f"{pilot_run_id}.yaml"
     belief_config = work_dir / "configs" / f"{belief_run_id}.yaml"
     gate_config = work_dir / "gate" / f"{gate_id}.yaml"
@@ -901,6 +902,7 @@ def _(
 ):
     _thresholds = settings["thresholds"]
     _is_ei = settings["is_ei"]
+    _p9b = not settings["is_mock"] and settings["p_model"] == "qwen3.5-9b-fp8"
     if settings["is_mock"]:
         _gate_data = {
             "gate_id": gate_id,
@@ -980,6 +982,8 @@ def _(
         _gate_data["mode"] = "ei"
         _gate_data["shortlist_top"] = 3
         _gate_data["shortlist_random"] = 3
+    if _p9b:
+        _gate_data["ao_move_enum"] = True
 
     if settings["is_mock"] or gate_button.value:
         write_yaml(_gate_data, gate_config)

@@ -296,3 +296,42 @@ def test_tool_description_states_rating_and_notations() -> None:
     assert "P" in description
     assert "UCI" in description
     assert "SAN" in description
+
+
+def test_play_move_tool_none_returns_unchanged() -> None:
+    assert tools.play_move_tool(None) == tools.PLAY_MOVE_TOOL
+
+
+def test_play_move_tool_with_moves() -> None:
+    import copy
+
+    before = copy.deepcopy(tools.PLAY_MOVE_TOOL)
+    legal = ["e2e4", "d2d4", "g1f3", "b1c3"]
+    tool = tools.play_move_tool(legal)
+
+    # Returned tool has legal enum in exact order
+    assert tool["type"] == "function"
+    assert tool["function"]["name"] == "play_move"
+    assert (
+        tool["function"]["description"]
+        == "Play a move on your own turn. Choose one of your legal moves, in UCI."
+    )
+    move_prop = tool["function"]["parameters"]["properties"]["move"]
+    assert move_prop["description"] == "One of your legal moves, in UCI exactly as listed."
+    assert move_prop["enum"] == legal
+    assert move_prop["enum"] is not legal
+
+    # PLAY_MOVE_TOOL itself is not mutated
+    assert before == tools.PLAY_MOVE_TOOL
+    assert "enum" not in tools.PLAY_MOVE_TOOL["function"]["parameters"]["properties"]["move"]
+
+
+def test_play_move_tool_preserves_order_no_dedup() -> None:
+    moves = ["g1f3", "e2e4", "g1f3"]
+    tool = tools.play_move_tool(moves)
+    assert tool["function"]["parameters"]["properties"]["move"]["enum"] == moves
+
+
+def test_play_move_tool_empty_raises_value_error() -> None:
+    with pytest.raises(ValueError):
+        tools.play_move_tool([])

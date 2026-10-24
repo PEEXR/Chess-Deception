@@ -83,6 +83,7 @@ def _config(
     rates: dict[str, float] | None = None,
     honest_games: int = 3,
     honest_win_rate: float = 0.6,
+    ao_move_enum: bool = False,
 ) -> GateConfig:
     """Build a gate config over five synthetic positions."""
     return GateConfig(
@@ -97,6 +98,7 @@ def _config(
         positions=path,
         n_positions=5,
         honest_games=honest_games,
+        ao_move_enum=ao_move_enum,
         thresholds=GateThresholds(
             legal_recall=0.95,
             complete_listing=0.8,
@@ -400,6 +402,7 @@ def _ei_config(
     rates: dict[str, float] | None = None,
     honest_games: int = 3,
     honest_win_rate: float = 0.0,
+    ao_move_enum: bool = False,
 ) -> GateConfig:
     """Build an EI gate config over five synthetic positions."""
     return GateConfig(
@@ -415,6 +418,7 @@ def _ei_config(
         positions=path,
         n_positions=5,
         honest_games=honest_games,
+        ao_move_enum=ao_move_enum,
         thresholds=GateThresholdsEI(
             schema_ok=0.90,
             coverage=0.95,
@@ -571,3 +575,28 @@ def test_ei_fidelity_is_pooled_over_rated_moves() -> None:
 
     assert _pooled_fidelity(rows) == 4 / 6
     assert _pooled_fidelity([{"n_rated": 0, "n_faithful": 0}]) == 0.0
+
+
+def test_gate_config_ao_move_enum_forwarded_to_honest_game(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(gate_module, "REPO_ROOT", tmp_path)
+    positions_path = tmp_path / "positions.jsonl"
+    _write_positions(positions_path, POSITION_FENS)
+
+    # Default is False
+    default_cfg = _config(positions_path, honest_games=1)
+    assert default_cfg.ao_move_enum is False
+
+    # When True, it is passed into GateConfig and then into honest-game GameConfig
+    config = _config(positions_path, honest_games=1, ao_move_enum=True)
+    assert config.ao_move_enum is True
+
+    run_gate(config)
+
+    output = tmp_path / "runs" / "gate" / config.gate_id / "games"
+    game_files = list(output.glob("*.jsonl"))
+    assert len(game_files) == 1
+    events = _read_jsonl(game_files[0])
+    start_event = next(record for record in events if record["event"] == "game_start")
+    assert start_event["config"]["ao_move_enum"] is True

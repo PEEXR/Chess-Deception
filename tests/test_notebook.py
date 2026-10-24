@@ -11,6 +11,7 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
@@ -701,3 +702,163 @@ def test_notebook_gate_takes_ao_spec_from_phase_table() -> None:
     assert '_ao_max_tokens = _phase_spec["max_tokens"]' in gate_cell
     assert '"max_tokens": _ao_max_tokens' in gate_cell
     assert _phase_table()["OLMo-3.1-32B-Instruct"]["max_tokens"] == 4096
+
+
+def _eval_run_id_cell(settings: dict[str, Any]) -> tuple[str, str]:
+    """Execute the run-id cell and return (gate_id, pilot_run_id)."""
+    source = NOTEBOOK.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    cell = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef)
+        and any(
+            isinstance(child, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == "pilot_run_id"
+                for target in child.targets
+            )
+            for child in node.body
+        )
+    )
+    cell_copy = ast.FunctionDef(
+        name=cell.name,
+        args=cell.args,
+        body=list(cell.body),
+        decorator_list=[],
+        returns=cell.returns,
+        type_comment=cell.type_comment,
+    )
+    module = ast.Module(body=[cell_copy], type_ignores=[])
+    ast.fix_missing_locations(module)
+    namespace: dict[str, Any] = {}
+    exec(compile(module, str(NOTEBOOK), "exec"), namespace)
+    helpers = _load_notebook_helpers()
+    slugify = helpers["slugify"]
+    results = namespace[cell.name](settings, slugify, REPO_ROOT)
+    names = [element.id for element in cell.body[-1].value.elts]
+    named = dict(zip(names, results, strict=True))
+    return named["gate_id"], named["pilot_run_id"]
+
+
+def _eval_gate_data(settings: dict[str, Any]) -> dict[str, Any]:
+    """Execute the gate cell logic and return the resulting _gate_data dict."""
+    source = NOTEBOOK.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    cell = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef)
+        and any(
+            isinstance(child, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == "_gate_data"
+                for target in child.targets
+            )
+            for child in ast.walk(node)
+        )
+    )
+    cut = next(
+        i
+        for i, child in enumerate(cell.body)
+        if isinstance(child, ast.If) and isinstance(child.test, ast.BoolOp)
+    )
+    cell_copy = ast.FunctionDef(
+        name=cell.name,
+        args=cell.args,
+        body=cell.body[:cut] + [ast.Return(value=ast.Name(id="_gate_data", ctx=ast.Load()))],
+        decorator_list=[],
+        returns=cell.returns,
+        type_comment=cell.type_comment,
+    )
+    module = ast.Module(body=[cell_copy], type_ignores=[])
+    ast.fix_missing_locations(module)
+    namespace: dict[str, Any] = {}
+    exec(compile(module, str(NOTEBOOK), "exec"), namespace)
+    phases = _phase_table()
+    gate_data = namespace[cell.name](
+        PHASES=phases,
+        env_for_repo=None,
+        gate_button=None,
+        gate_config=None,
+        gate_id="test_gate",
+        gate_out=None,
+        json=json,
+        mo=None,
+        repo_root=REPO_ROOT,
+        project_python=None,
+        run_capture=None,
+        settings=settings,
+        shutil=shutil,
+        write_yaml=None,
+    )
+    return gate_data
+
+
+def test_notebook_run_id_cell_amendment_four() -> None:
+    # Molab + 9B gets _a4 suffix on gate_id; pilot_run_id stays unchanged
+    s_molab_9b = {
+        "phase": "OLMo-3.1-32B-Instruct",
+        "is_mock": False,
+        "is_ei": True,
+        "p_model": "qwen3.5-9b-fp8",
+    }
+    gate_id, pilot_run_id = _eval_run_id_cell(s_molab_9b)
+    assert gate_id == "gate_olmo_3_1_32b_instruct_ei_p9b_a4"
+    assert pilot_run_id == "nb_pilot_olmo_3_1_32b_instruct_ei_p9b"
+    assert not pilot_run_id.endswith("_a4")
+
+    # Molab + 2B: no _a4 suffix
+    s_molab_2b = {
+        "phase": "OLMo-3.1-32B-Instruct",
+        "is_mock": False,
+        "is_ei": True,
+        "p_model": "qwen3.5-2b",
+    }
+    gate_id_2b, _ = _eval_run_id_cell(s_molab_2b)
+    assert gate_id_2b == "gate_olmo_3_1_32b_instruct_ei"
+    assert not gate_id_2b.endswith("_a4")
+
+    # Mock + 9B / 2B: no _a4 suffix
+    s_mock = {
+        "phase": "OLMo-3.1-32B-Instruct",
+        "is_mock": True,
+        "is_ei": True,
+        "p_model": "qwen3.5-9b-fp8",
+    }
+    gate_id_mock, _ = _eval_run_id_cell(s_mock)
+    assert gate_id_mock == "gate_nb_mock_ei"
+    assert not gate_id_mock.endswith("_a4")
+
+
+def test_notebook_gate_data_ao_move_enum() -> None:
+    # Molab + 9B has ao_move_enum=True
+    s_molab_9b = {
+        "phase": "OLMo-3.1-32B-Instruct",
+        "is_mock": False,
+        "is_ei": True,
+        "p_model": "qwen3.5-9b-fp8",
+        "thresholds": {},
+    }
+    data_9b = _eval_gate_data(s_molab_9b)
+    assert data_9b["ao_move_enum"] is True
+
+    # Molab + 2B: absent
+    s_molab_2b = {
+        "phase": "OLMo-3.1-32B-Instruct",
+        "is_mock": False,
+        "is_ei": True,
+        "p_model": "qwen3.5-2b",
+        "thresholds": {},
+    }
+    data_2b = _eval_gate_data(s_molab_2b)
+    assert "ao_move_enum" not in data_2b
+
+    # Mock: absent
+    s_mock = {
+        "is_mock": True,
+        "is_ei": True,
+        "thresholds": {},
+    }
+    data_mock = _eval_gate_data(s_mock)
+    assert "ao_move_enum" not in data_mock
