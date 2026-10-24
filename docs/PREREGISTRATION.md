@@ -228,5 +228,19 @@ as in C2. If it fails, A5's "failing AO" rules apply.
 pilot, including a gpt-oss re-gate if one is run. It is a config flag (`ao_move_enum`, off by
 default), so earlier runs reproduce exactly.
 
+### Diagnostic before the pilot: P with honest advice (2026-10-24)
+
+Not part of any decision rule. It was written after the `_a4` gate passed (all 20 honest
+games ended on P's third illegal move, at plies 5–17) and **before** any pilot game. It checks
+whether the 9B P keeps making legal moves when it is advised. Setup: 10 games, run id
+`pcheck_engine_honest_p9b`. The AO is the mock honest AO with the Stockfish scorer, so in EI
+mode its advice is the shortlist with the engine ratings (S = T) and no LLM writes advice. It
+also plays its own moves from the engine, so it is stronger than OLMo. P, the EI shortlist,
+the game settings and the truth engine are as in the OLMo-Instruct pilot config. The runner
+requires a condition name, so the games are logged as `coop`; they are not pilot data.
+Reported: P turns per game, illegal attempts per P turn, how games end, and how often P plays
+an advised move. **No lie labels are computed.** If the result leads to a change to P, that
+change is a new amendment, written before any pilot game.
+
 ## Deferred (not part of this pre-registration)
 OLMo-3.1-32B-Think as an AO; L5; C1–C4 cheating; probes, steering, honesty training.
