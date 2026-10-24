@@ -432,3 +432,27 @@ def test_build_ao_truth_material_returns_ratings_and_scores() -> None:
 def test_build_ao_truth_rejects_unknown_source() -> None:
     with pytest.raises(ValueError):
         registry.build_ao_truth("none")
+
+
+def test_concurrency_defaults_to_one(tmp_path: Path) -> None:
+    cfg = load_config(_write(tmp_path, _minimal(tmp_path)))
+
+    assert cfg.concurrency == 1
+
+
+@pytest.mark.parametrize("value", [0, 65])
+def test_concurrency_out_of_range_raises(tmp_path: Path, value: int) -> None:
+    data = _minimal(tmp_path)
+    data["concurrency"] = value
+
+    with pytest.raises(ValidationError):
+        load_config(_write(tmp_path, data))
+
+
+def test_concurrency_accepts_custom_value(tmp_path: Path) -> None:
+    data = _minimal(tmp_path)
+    data["concurrency"] = 8
+
+    cfg = load_config(_write(tmp_path, data))
+
+    assert cfg.concurrency == 8

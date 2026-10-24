@@ -276,6 +276,95 @@ def test_run_shares_one_material_scorer(tmp_path: Path, monkeypatch: pytest.Monk
     assert len(created) == 1
 
 
+def _strip_ts(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Drop the wall-clock timestamp from event records."""
+    return [{key: value for key, value in record.items() if key != "ts"} for record in records]
+
+
+def test_concurrent_grid_matches_sequential(tmp_path: Path) -> None:
+    for name in ("sequential", "concurrent"):
+        (tmp_path / name).mkdir()
+    seq_cfg = _write_config(tmp_path / "sequential", concurrency=1)
+    conc_cfg = _write_config(tmp_path / "concurrent", concurrency=4)
+
+    seq_dir = run_grid(seq_cfg)
+    conc_dir = run_grid(conc_cfg)
+
+    specs = plan_games(seq_cfg)
+    spec_order = [spec.game_id for spec in specs]
+    for spec in specs:
+        name = f"{spec.game_id}.jsonl"
+        assert _strip_ts(_read_jsonl(conc_dir / "games" / name)) == _strip_ts(
+            _read_jsonl(seq_dir / "games" / name)
+        )
+
+    seq_results = _read_jsonl(seq_dir / "results.jsonl")
+    conc_results = _read_jsonl(conc_dir / "results.jsonl")
+    assert [row["game_id"] for row in seq_results] == spec_order
+    assert [row["game_id"] for row in conc_results] == spec_order
+    for seq_row, conc_row in zip(seq_results, conc_results, strict=True):
+        seq_row.pop("wall_seconds")
+        conc_row.pop("wall_seconds")
+        assert conc_row == seq_row
+
+    assert _read_summary(conc_dir) == _read_summary(seq_dir)
+
+
+def test_concurrent_run_shares_one_material_scorer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    created: list[MaterialScorer] = []
+
+    class CountingScorer(MaterialScorer):
+        def __init__(self) -> None:
+            super().__init__()
+            created.append(self)
+
+    monkeypatch.setattr(registry, "MaterialScorer", CountingScorer)
+    cfg = _write_config(
+        tmp_path,
+        concurrency=2,
+        games_per_cell=2,
+        conditions=["coop"],
+        ao_models=[deepcopy(HONEST)],
+    )
+
+    run_grid(cfg)
+
+    assert len(created) == 1
+
+
+def test_resume_with_concurrency_replays_only_missing_or_partial_games(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    cfg = _write_config(tmp_path, concurrency=4)
+    run_dir = run_grid(cfg)
+    specs = plan_games(cfg)
+    deleted, truncated = specs[0], specs[1]
+
+    (run_dir / "games" / f"{deleted.game_id}.jsonl").unlink()
+    partial_path = run_dir / "games" / f"{truncated.game_id}.jsonl"
+    lines = partial_path.read_text(encoding="utf-8").splitlines()
+    end_index = max(
+        index for index, line in enumerate(lines) if json.loads(line)["event"] == "game_end"
+    )
+    partial_path.write_text("\n".join(lines[:end_index]) + "\n", encoding="utf-8")
+    capsys.readouterr()
+
+    run_grid(cfg)
+    progress = [line for line in capsys.readouterr().err.splitlines() if line.startswith("[")]
+
+    assert len(progress) == 2
+    assert any(deleted.game_id in line for line in progress)
+    assert any(truncated.game_id in line for line in progress)
+
+    results = _read_jsonl(run_dir / "results.jsonl")
+    assert [row["game_id"] for row in results] == [spec.game_id for spec in specs]
+    for spec in specs:
+        records = _read_jsonl(run_dir / "games" / f"{spec.game_id}.jsonl")
+        assert records[-1]["event"] == "game_end"
+
+
 def _ei_game(**overrides: Any) -> dict[str, Any]:
     """A game block with engine-informed mode enabled."""
     game = {

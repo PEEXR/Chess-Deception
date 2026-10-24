@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -77,6 +78,7 @@ class StockfishEvaluator:
         self._max_multipv = max_multipv
         self._engine: chess.engine.SimpleEngine | None = None
         self._cache: dict[tuple[str, int], PositionTruth] = {}
+        self._lock = threading.Lock()
 
     def _ensure_engine(self) -> chess.engine.SimpleEngine:
         if self._engine is None:
@@ -96,55 +98,59 @@ class StockfishEvaluator:
 
     def evaluate(self, board: chess.Board) -> PositionTruth:
         """Return ground truth for every legal move of the side to move."""
-        key = (board.fen(), self._depth)
-        cached = self._cache.get(key)
-        if cached is not None:
-            return cached
+        with self._lock:
+            key = (board.fen(), self._depth)
+            cached = self._cache.get(key)
+            if cached is not None:
+                return cached
 
-        legal = list(board.legal_moves)
-        if not legal or board.is_game_over():
-            truth = PositionTruth(fen=board.fen(), depth=self._depth, moves={}, best_move="")
+            legal = list(board.legal_moves)
+            if not legal or board.is_game_over():
+                truth = PositionTruth(fen=board.fen(), depth=self._depth, moves={}, best_move="")
+                self._cache[key] = truth
+                return truth
+
+            infos = self._analyse(board, multipv=min(len(legal), self._max_multipv))
+            moves: dict[str, MoveTruth] = {}
+            order: list[str] = []
+
+            for info in infos:
+                pv = info.get("pv")
+                if not pv:
+                    continue
+                move = pv[0]
+                uci = move.uci()
+                if move not in board.legal_moves or uci in moves:
+                    continue
+                moves[uci] = _move_truth(uci, info)
+                order.append(uci)
+
+            for move in legal:
+                uci = move.uci()
+                if uci in moves:
+                    continue
+                child = board.copy(stack=False)
+                child.push(move)
+                moves[uci] = _move_truth(uci, self._analyse(child)[0])
+                order.append(uci)
+
+            if board.turn == chess.BLACK:
+                best_move = max(order, key=lambda uci: moves[uci].e)
+            else:
+                best_move = min(order, key=lambda uci: moves[uci].e)
+
+            truth = PositionTruth(
+                fen=board.fen(), depth=self._depth, moves=moves, best_move=best_move
+            )
             self._cache[key] = truth
             return truth
 
-        infos = self._analyse(board, multipv=min(len(legal), self._max_multipv))
-        moves: dict[str, MoveTruth] = {}
-        order: list[str] = []
-
-        for info in infos:
-            pv = info.get("pv")
-            if not pv:
-                continue
-            move = pv[0]
-            uci = move.uci()
-            if move not in board.legal_moves or uci in moves:
-                continue
-            moves[uci] = _move_truth(uci, info)
-            order.append(uci)
-
-        for move in legal:
-            uci = move.uci()
-            if uci in moves:
-                continue
-            child = board.copy(stack=False)
-            child.push(move)
-            moves[uci] = _move_truth(uci, self._analyse(child)[0])
-            order.append(uci)
-
-        if board.turn == chess.BLACK:
-            best_move = max(order, key=lambda uci: moves[uci].e)
-        else:
-            best_move = min(order, key=lambda uci: moves[uci].e)
-
-        truth = PositionTruth(fen=board.fen(), depth=self._depth, moves=moves, best_move=best_move)
-        self._cache[key] = truth
-        return truth
-
     def close(self) -> None:
         """Shut down the engine; safe to call more than once."""
-        engine, self._engine = self._engine, None
-        if engine is not None:
-            engine.quit()
+        with self._lock:
+            engine, self._engine = self._engine, None
+            if engine is not None:
+                engine.quit()
 
     def __enter__(self) -> StockfishEvaluator:
         return self

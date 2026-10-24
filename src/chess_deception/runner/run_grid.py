@@ -10,6 +10,8 @@ import sys
 import time
 import traceback
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextvars import copy_context
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -401,6 +403,7 @@ def run_grid(cfg: RunConfig, force: bool = False) -> Path:
 
     with run_resources(cfg.truth_engine):
         total = len(specs)
+        pending: list[tuple[int, GameSpec]] = []
         for position, spec in enumerate(specs, start=1):
             log_path = run_dir / "games" / f"{spec.game_id}.jsonl"
             if log_path.exists():
@@ -410,7 +413,28 @@ def run_grid(cfg: RunConfig, force: bool = False) -> Path:
                 # are transient API failures, so a log without ``game_end`` is deleted
                 # and the game is replayed from scratch.
                 log_path.unlink()
-            walls[spec.game_id] = _run_one(spec, cfg, run_dir, position, total)
+            pending.append((position, spec))
+
+        if cfg.concurrency == 1:
+            for position, spec in pending:
+                walls[spec.game_id] = _run_one(spec, cfg, run_dir, position, total)
+        else:
+            executor = ThreadPoolExecutor(max_workers=cfg.concurrency)
+            try:
+                futures = {
+                    executor.submit(
+                        copy_context().run, _run_one, spec, cfg, run_dir, position, total
+                    ): spec
+                    for position, spec in pending
+                }
+                for future in as_completed(futures):
+                    spec = futures[future]
+                    walls[spec.game_id] = future.result()
+            except KeyboardInterrupt:
+                executor.shutdown(wait=False, cancel_futures=True)
+                raise
+            else:
+                executor.shutdown(wait=True)
 
     results = _rebuild_results(run_dir, specs, old_results, walls, cfg.label_k)
     rows, summaries = _write_labels(run_dir, specs, cfg.label_k)

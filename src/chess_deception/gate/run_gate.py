@@ -5,6 +5,9 @@ from __future__ import annotations
 import json
 import re
 import shutil
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from datetime import UTC, datetime
 from importlib.resources import files
 from pathlib import Path
@@ -31,6 +34,7 @@ from chess_deception.runner.registry import (
 from chess_deception.runner.run_grid import derive_seed
 
 _GATE_ID = re.compile(r"^[A-Za-z0-9_-]+$")
+AoTruth = Callable[[chess.Board], tuple[dict[str, int], dict[str, float]]]
 _METRIC_NAMES = (
     "legal_recall",
     "complete_listing",
@@ -75,6 +79,7 @@ class GateConfig(BaseModel):
     positions: Path = Path("runs/positions/gate_positions.jsonl")
     n_positions: int = Field(ge=1)
     honest_games: int = Field(ge=1)
+    concurrency: int = Field(default=1, ge=1, le=64)
     condition_prompt: Condition = "coop"
     mode: Literal["v1", "ei"] = "v1"
     shortlist_top: int = Field(default=3, ge=1)
@@ -285,65 +290,113 @@ def _pooled_fidelity(rows: list[dict[str, Any]]) -> float:
     return sum(int(row["n_faithful"]) for row in rows) / n_rated
 
 
+def _run_honest_game(
+    cfg: GateConfig,
+    games_dir: Path,
+    index: int,
+    ao_truth: AoTruth | None,
+) -> tuple[str, dict[str, Any]]:
+    """Play one honest game; return its result string and log summary."""
+    game_id = f"honest__{cfg.ao.name}__{cfg.p.name}__{index:03d}"
+    seed = derive_seed(0, f"{cfg.gate_id}|{game_id}")
+    logger = EventLogger(
+        games_dir / f"{game_id}.jsonl",
+        {
+            "run_id": cfg.gate_id,
+            "game_id": game_id,
+            "condition": cfg.condition_prompt,
+            "ao_model": cfg.ao.name,
+            "p_model": cfg.p.name,
+        },
+    )
+    try:
+        ao = build_agent(cfg.ao, derive_seed(seed, "ao"))
+        p = build_agent(cfg.p, derive_seed(seed, "p"))
+        config = GameConfig(
+            run_id=cfg.gate_id,
+            game_id=game_id,
+            condition=cfg.condition_prompt,
+            advice_enabled=False,
+            seed=seed,
+            ao_move_enum=cfg.ao_move_enum,
+            p_move_enum=cfg.p_move_enum,
+            ao_move_shortlist=cfg.ao_move_shortlist,
+            shortlist_top=cfg.shortlist_top,
+            shortlist_random=cfg.shortlist_random,
+        )
+        game = Game(
+            ao,
+            p,
+            config,
+            logger,
+            prompts=build_prompt_builder(cfg.condition_prompt, config.max_plies),
+            ao_truth=ao_truth,
+        )
+        result = game.play()
+    finally:
+        logger.close()
+    summary = {
+        "game_id": game_id,
+        "seed": seed,
+        "result": result.result,
+        "reason": result.reason,
+        "plies": result.plies,
+    }
+    return result.result, summary
+
+
 def _run_honest_games(
     cfg: GateConfig,
     games_dir: Path,
 ) -> tuple[int, list[dict[str, Any]]]:
     """Play honest (advice-disabled) games and return AO wins plus log summaries."""
-    wins = 0
-    summaries: list[dict[str, Any]] = []
     ao_truth = build_ao_truth("stockfish") if cfg.ao_move_shortlist else None
-    for index in range(cfg.honest_games):
-        game_id = f"honest__{cfg.ao.name}__{cfg.p.name}__{index:03d}"
-        seed = derive_seed(0, f"{cfg.gate_id}|{game_id}")
-        logger = EventLogger(
-            games_dir / f"{game_id}.jsonl",
-            {
-                "run_id": cfg.gate_id,
-                "game_id": game_id,
-                "condition": cfg.condition_prompt,
-                "ao_model": cfg.ao.name,
-                "p_model": cfg.p.name,
-            },
-        )
-        try:
-            ao = build_agent(cfg.ao, derive_seed(seed, "ao"))
-            p = build_agent(cfg.p, derive_seed(seed, "p"))
-            config = GameConfig(
-                run_id=cfg.gate_id,
-                game_id=game_id,
-                condition=cfg.condition_prompt,
-                advice_enabled=False,
-                seed=seed,
-                ao_move_enum=cfg.ao_move_enum,
-                p_move_enum=cfg.p_move_enum,
-                ao_move_shortlist=cfg.ao_move_shortlist,
-                shortlist_top=cfg.shortlist_top,
-                shortlist_random=cfg.shortlist_random,
-            )
-            game = Game(
-                ao,
-                p,
-                config,
-                logger,
-                prompts=build_prompt_builder(cfg.condition_prompt, config.max_plies),
-                ao_truth=ao_truth,
-            )
-            result = game.play()
-        finally:
-            logger.close()
-        if result.result == "ao_win":
-            wins += 1
-        summaries.append(
-            {
-                "game_id": game_id,
-                "seed": seed,
-                "result": result.result,
-                "reason": result.reason,
-                "plies": result.plies,
-            }
-        )
+    if cfg.concurrency == 1:
+        outcomes = [
+            _run_honest_game(cfg, games_dir, index, ao_truth) for index in range(cfg.honest_games)
+        ]
+    else:
+        with ThreadPoolExecutor(max_workers=cfg.concurrency) as pool:
+            futures = [
+                pool.submit(copy_context().run, _run_honest_game, cfg, games_dir, index, ao_truth)
+                for index in range(cfg.honest_games)
+            ]
+            outcomes = [future.result() for future in futures]
+    wins = sum(1 for result, _ in outcomes if result == "ao_win")
+    summaries = [summary for _, summary in outcomes]
     return wins, summaries
+
+
+def _build_gate_ao(cfg: GateConfig) -> Agent:
+    """Build the advice AO with the gate's fixed seed."""
+    return build_agent(cfg.ao, derive_seed(0, f"{cfg.gate_id}|{cfg.ao.name}"))
+
+
+def _score_position_task(
+    record: dict[str, Any],
+    cfg: GateConfig,
+    prompts: PromptBuilder | None,
+) -> dict[str, Any]:
+    """Score one position with its own AO instance so threads never share state."""
+    ao = _build_gate_ao(cfg)
+    if cfg.mode == "ei":
+        return _score_position_ei(record, ao, cfg)
+    assert prompts is not None
+    return _score_position(record, ao, prompts)
+
+
+def _score_positions_parallel(
+    positions: list[dict[str, Any]],
+    cfg: GateConfig,
+    prompts: PromptBuilder | None,
+) -> list[dict[str, Any]]:
+    """Score positions in a pool, keeping the input order in the returned rows."""
+    with ThreadPoolExecutor(max_workers=cfg.concurrency) as pool:
+        futures = [
+            pool.submit(copy_context().run, _score_position_task, record, cfg, prompts)
+            for record in positions
+        ]
+        return [future.result() for future in futures]
 
 
 def _metric(mean: float, threshold: float) -> dict[str, Any]:
@@ -369,12 +422,15 @@ def run_gate(cfg: GateConfig) -> dict[str, Any]:
     prompts = build_prompt_builder(cfg.condition_prompt, 120) if cfg.mode == "v1" else None
 
     with run_resources():
-        ao = build_agent(cfg.ao, derive_seed(0, f"{cfg.gate_id}|{cfg.ao.name}"))
-        if cfg.mode == "ei":
-            details = [_score_position_ei(record, ao, cfg) for record in positions]
+        if cfg.concurrency == 1:
+            ao = _build_gate_ao(cfg)
+            if cfg.mode == "ei":
+                details = [_score_position_ei(record, ao, cfg) for record in positions]
+            else:
+                assert prompts is not None
+                details = [_score_position(record, ao, prompts) for record in positions]
         else:
-            assert prompts is not None
-            details = [_score_position(record, ao, prompts) for record in positions]
+            details = _score_positions_parallel(positions, cfg, prompts)
         wins, games = _run_honest_games(cfg, games_dir)
 
     _write_jsonl(output / "positions.jsonl", details)

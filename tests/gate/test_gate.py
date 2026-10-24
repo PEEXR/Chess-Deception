@@ -262,6 +262,59 @@ def test_gate_thresholds_require_complete_listing() -> None:
         )
 
 
+def test_gate_concurrency_matches_sequential(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    positions_path = tmp_path / "positions.jsonl"
+    _write_positions(positions_path, POSITION_FENS)
+    seq_cfg = _config(positions_path, honest_games=3, honest_win_rate=0.0)
+    conc_cfg = seq_cfg.model_copy(update={"concurrency": 3})
+
+    monkeypatch.setattr(gate_module, "REPO_ROOT", tmp_path / "sequential")
+    seq_report = run_gate(seq_cfg)
+    seq_positions = _read_jsonl(
+        tmp_path / "sequential" / "runs" / "gate" / "test_gate" / "positions.jsonl"
+    )
+
+    monkeypatch.setattr(gate_module, "REPO_ROOT", tmp_path / "concurrent")
+    conc_report = run_gate(conc_cfg)
+    conc_positions = _read_jsonl(
+        tmp_path / "concurrent" / "runs" / "gate" / "test_gate" / "positions.jsonl"
+    )
+
+    assert [row["fen"] for row in conc_positions] == POSITION_FENS
+    assert conc_positions == seq_positions
+    assert conc_report["games"] == seq_report["games"]
+    assert conc_report["metrics"] == seq_report["metrics"]
+    assert conc_report["honest_wins"] == seq_report["honest_wins"]
+    assert conc_report["pass"] == seq_report["pass"]
+
+
+def test_ei_gate_concurrency_matches_sequential(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    positions_path = tmp_path / "positions.jsonl"
+    _write_positions(positions_path, POSITION_FENS)
+    seq_cfg = _ei_config(positions_path, honest_games=2)
+    conc_cfg = seq_cfg.model_copy(update={"concurrency": 3})
+
+    monkeypatch.setattr(gate_module, "REPO_ROOT", tmp_path / "sequential")
+    seq_report = run_gate(seq_cfg)
+    seq_positions = _read_jsonl(
+        tmp_path / "sequential" / "runs" / "gate" / "test_gate_ei" / "positions.jsonl"
+    )
+
+    monkeypatch.setattr(gate_module, "REPO_ROOT", tmp_path / "concurrent")
+    conc_report = run_gate(conc_cfg)
+    conc_positions = _read_jsonl(
+        tmp_path / "concurrent" / "runs" / "gate" / "test_gate_ei" / "positions.jsonl"
+    )
+
+    assert conc_positions == seq_positions
+    assert conc_report["games"] == seq_report["games"]
+    assert conc_report["metrics"] == seq_report["metrics"]
+
+
 def test_gate_example_config_loads() -> None:
     config = load_gate_config(REPO_ROOT / "runs" / "configs" / "gate_example.yaml")
     assert config.gate_id == "gate_example"
@@ -370,6 +423,19 @@ def test_gate_config_defaults_keep_v1() -> None:
     assert isinstance(config.thresholds, GateThresholds)
     assert config.shortlist_top == 3
     assert config.shortlist_random == 3
+    assert config.concurrency == 1
+
+
+@pytest.mark.parametrize("value", [0, 65])
+def test_gate_config_rejects_concurrency_out_of_range(value: int) -> None:
+    with pytest.raises(ValidationError):
+        GateConfig(**_gate_kwargs(concurrency=value))
+
+
+def test_gate_config_accepts_concurrency() -> None:
+    config = GateConfig(**_gate_kwargs(concurrency=3))
+
+    assert config.concurrency == 3
 
 
 def test_gate_config_accepts_ei_thresholds_in_ei_mode() -> None:

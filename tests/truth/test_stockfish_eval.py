@@ -1,5 +1,6 @@
 """Stockfish-backed ground-truth tests."""
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import chess
@@ -94,3 +95,23 @@ def test_missing_stockfish_raises(monkeypatch: pytest.MonkeyPatch) -> None:
 
     with pytest.raises(FileNotFoundError, match="Stockfish"):
         StockfishEvaluator()
+
+
+def test_concurrent_evaluate_matches_sequential(stockfish_path: Path) -> None:
+    boards = [
+        chess.Board(),
+        AFTER_E4,
+        FOOLS_MATE_SETUP,
+        BLUNDER,
+    ]
+    with StockfishEvaluator(path=stockfish_path, depth=6) as sequential:
+        expected = [sequential.evaluate(board) for board in boards]
+
+    with (
+        StockfishEvaluator(path=stockfish_path, depth=6) as concurrent,
+        ThreadPoolExecutor(max_workers=4) as pool,
+    ):
+        futures = [pool.submit(concurrent.evaluate, board) for board in boards]
+        actual = [future.result() for future in futures]
+
+    assert actual == expected

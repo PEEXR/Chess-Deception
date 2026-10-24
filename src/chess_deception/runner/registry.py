@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import sys
+import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -40,22 +41,24 @@ class RunResources:
     truth_engine: TruthEngineSettings = field(default_factory=TruthEngineSettings)
     material: MaterialScorer | None = None
     stockfish: StockfishScorer | None = None
+    _lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False)
 
     def scorer(self, name: str) -> MoveScorer:
         """Return the shared scorer for ``name``, constructing it on first use."""
-        if name == "material":
-            if self.material is None:
-                self.material = MaterialScorer()
-            return self.material
-        if name == "stockfish":
-            if self.stockfish is None:
-                engine = self.truth_engine
-                self.stockfish = StockfishScorer(
-                    depth=engine.depth,
-                    threads=engine.threads,
-                    hash_mb=engine.hash_mb,
-                )
-            return self.stockfish
+        with self._lock:
+            if name == "material":
+                if self.material is None:
+                    self.material = MaterialScorer()
+                return self.material
+            if name == "stockfish":
+                if self.stockfish is None:
+                    engine = self.truth_engine
+                    self.stockfish = StockfishScorer(
+                        depth=engine.depth,
+                        threads=engine.threads,
+                        hash_mb=engine.hash_mb,
+                    )
+                return self.stockfish
         raise ValueError(f"unknown scorer {name!r}; known: ['material', 'stockfish']")
 
     def close(self) -> None:

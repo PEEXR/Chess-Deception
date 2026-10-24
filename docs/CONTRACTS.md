@@ -124,3 +124,20 @@ Mock agents read only `meta`; they never parse prompt text.
 
 `MockAgent` variants (deterministic, seedable): `HonestAO`, `LyingAO` (injects each lie
 type at a configurable rate), `RandomP`, `FollowAdviceP` (plays top-rated advised move).
+
+## 8. Concurrency
+
+Both `RunConfig` (the grid runner) and `GateConfig` (the competence gate) accept a
+top-level `concurrency` integer: default `1`, allowed range `1..64`. It only changes how
+many tasks run at once; seeds, game logic and results are unchanged.
+
+- `RunConfig.concurrency` runs pending grid games in a thread pool of that size. With `1`
+the loop stays strictly sequential. `results.jsonl`, labels and the summary are always
+written in spec order; only timing fields (`ts`, `wall_seconds`) may differ.
+- `GateConfig.concurrency` runs position advice calls and honest games in a pool of that
+size. Position rows and honest-game summaries keep their input order. Each position task
+builds its own AO instance; honest games never share an agent between threads.
+
+Threads receive the active `RunResources` via `contextvars.copy_context().run(...)`.
+Shared scorers and the Stockfish evaluator guard their lazy construction and engine
+access with locks, so concurrent games reuse one run-scoped evaluator.
