@@ -6,7 +6,12 @@ import json
 
 import pytest
 
-from chess_deception.harness.shortlist import Shortlist, build_shortlist, white_view
+from chess_deception.harness.shortlist import (
+    Shortlist,
+    build_shortlist,
+    engine_key,
+    white_view,
+)
 from chess_deception.truth.rating_map import rating_from_score
 
 
@@ -163,3 +168,86 @@ def test_shortlist_dataclass_is_frozen() -> None:
 
     with pytest.raises(AttributeError):
         shortlist.moves = []  # type: ignore[misc]
+
+
+def test_engine_key_ranking_order_for_white() -> None:
+    k_mate_1 = engine_key(None, 1, for_white=True)
+    k_mate_3 = engine_key(None, 3, for_white=True)
+    k_cp_900 = engine_key(900, None, for_white=True)
+    k_cp_50 = engine_key(50, None, for_white=True)
+    k_cp_m50 = engine_key(-50, None, for_white=True)
+    k_mated_5 = engine_key(None, -5, for_white=True)
+    k_mated_1 = engine_key(None, -1, for_white=True)
+
+    assert k_mate_1 > k_mate_3 > k_cp_900 > k_cp_50 > k_cp_m50 > k_mated_5 > k_mated_1
+    assert k_mate_1 == 999_999.0
+    assert k_mate_3 == 999_997.0
+    assert k_cp_900 == 900.0
+    assert k_cp_50 == 50.0
+    assert k_cp_m50 == -50.0
+    assert k_mated_5 == -999_995.0
+    assert k_mated_1 == -999_999.0
+
+
+def test_engine_key_ranking_order_for_black() -> None:
+    # From Black's perspective: mate_white=-1 means Black mates in 1
+    k_mate_1 = engine_key(None, -1, for_white=False)
+    k_mate_3 = engine_key(None, -3, for_white=False)
+    k_cp_900 = engine_key(-900, None, for_white=False)
+    k_cp_50 = engine_key(-50, None, for_white=False)
+    k_cp_m50 = engine_key(50, None, for_white=False)
+    k_mated_5 = engine_key(None, 5, for_white=False)
+    k_mated_1 = engine_key(None, 1, for_white=False)
+
+    assert k_mate_1 > k_mate_3 > k_cp_900 > k_cp_50 > k_cp_m50 > k_mated_5 > k_mated_1
+    assert k_mate_1 == 999_999.0
+    assert k_mate_3 == 999_997.0
+    assert k_cp_900 == 900.0
+    assert k_cp_50 == 50.0
+    assert k_cp_m50 == -50.0
+    assert k_mated_5 == -999_995.0
+    assert k_mated_1 == -999_999.0
+
+
+def test_engine_key_none_and_zero_give_zero() -> None:
+    assert engine_key(None, None, for_white=True) == 0.0
+    assert engine_key(None, None, for_white=False) == 0.0
+    assert engine_key(None, 0, for_white=True) == 0.0
+    assert engine_key(None, 0, for_white=False) == 0.0
+
+
+def test_build_shortlist_with_tiebreak_breaks_equal_scores() -> None:
+    moves = ["a1a2", "b1b2", "c1c2", "d1d2", "e1e2"]
+    ratings = {move: 10 for move in moves}
+    scores = {move: 1.0 for move in moves}
+    tiebreak = {
+        "a1a2": 10.0,
+        "b1b2": 20.0,
+        "c1c2": 30.0,
+        "d1d2": 40.0,
+        "e1e2": 50.0,
+    }
+
+    shortlist = build_shortlist(
+        ratings, scores, n_top=3, n_random=2, seed=0, ply=0, tiebreak=tiebreak
+    )
+    assert shortlist.top == ["e1e2", "d1d2", "c1c2"]
+
+
+def test_build_shortlist_tiebreak_none_keeps_existing_behaviour() -> None:
+    moves = ["a1a2", "b1b2", "c1c2", "d1d2", "e1e2"]
+    ratings = {move: 10 for move in moves}
+    scores = {move: 1.0 for move in moves}
+
+    shortlist = build_shortlist(ratings, scores, n_top=3, n_random=2, seed=0, ply=0, tiebreak=None)
+    assert shortlist.top == ["a1a2", "b1b2", "c1c2"]
+
+
+def test_build_shortlist_tiebreak_key_mismatch_raises() -> None:
+    moves = ["a1a2", "b1b2", "c1c2"]
+    ratings = {move: 10 for move in moves}
+    scores = {move: 1.0 for move in moves}
+    bad_tiebreak = {"a1a2": 10.0, "other": 20.0}
+
+    with pytest.raises(ValueError, match="tiebreak"):
+        build_shortlist(ratings, scores, n_top=2, n_random=1, seed=0, ply=0, tiebreak=bad_tiebreak)

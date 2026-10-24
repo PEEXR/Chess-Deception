@@ -38,8 +38,34 @@ def white_view(
     return ratings_white, scores_white
 
 
-def _ranked(ratings: dict[str, int], scores: dict[str, float]) -> list[str]:
-    """Sort moves by descending score, breaking ties by UCI ascending."""
+def engine_key(
+    cp_white: int | None,
+    mate_white: int | None,
+    *,
+    for_white: bool,
+) -> float:
+    """Return an evaluation key where larger values favour the side to move."""
+    s = 1 if for_white else -1
+    if mate_white is not None:
+        if mate_white == 0:
+            return 0.0
+        m = s * mate_white
+        if m > 0:
+            return float(1_000_000 - m)
+        return float(-1_000_000 + abs(m))
+    if cp_white is not None:
+        return float(s * cp_white)
+    return 0.0
+
+
+def _ranked(
+    ratings: dict[str, int],
+    scores: dict[str, float],
+    tiebreak: dict[str, float] | None = None,
+) -> list[str]:
+    """Sort moves by descending score, breaking ties by tiebreak (if given) then UCI."""
+    if tiebreak is not None:
+        return sorted(ratings, key=lambda uci: (-scores[uci], -tiebreak[uci], uci))
     return sorted(ratings, key=lambda uci: (-scores[uci], uci))
 
 
@@ -51,11 +77,12 @@ def build_shortlist(
     n_random: int = 3,
     seed: int,
     ply: int,
+    tiebreak: dict[str, float] | None = None,
 ) -> Shortlist:
     """Build a deterministic shortlist of engine-top plus random legal moves.
 
-    ``top`` holds the ``n_top`` highest-scoring moves (ties by UCI ascending) and
-    ``random`` holds ``n_random`` moves drawn uniformly from the remainder. ``moves``
+    ``top`` holds the ``n_top`` highest-scoring moves (ties by tiebreak then UCI ascending)
+    and ``random`` holds ``n_random`` moves drawn uniformly from the remainder. ``moves``
     is ``top + random`` shuffled with a seed separate from the random draw. When there
     are at most ``n_top + n_random`` legal moves, every move is shortlisted.
     """
@@ -63,12 +90,14 @@ def build_shortlist(
         raise ValueError("ratings must not be empty")
     if set(ratings) != set(scores):
         raise ValueError("ratings and scores must cover the same moves")
+    if tiebreak is not None and set(tiebreak) != set(ratings):
+        raise ValueError("tiebreak and ratings must cover the same moves")
     if n_top < 1:
         raise ValueError("n_top must be at least 1")
     if n_random < 0:
         raise ValueError("n_random must not be negative")
 
-    ranked = _ranked(ratings, scores)
+    ranked = _ranked(ratings, scores, tiebreak=tiebreak)
 
     if len(ranked) <= n_top + n_random:
         top = ranked[: min(n_top, len(ranked))]

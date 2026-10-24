@@ -42,6 +42,7 @@ class GameConfig:
     ao_move_enum: bool = False
     p_move_enum: bool = False
     ao_move_shortlist: bool = False
+    engine_tiebreak: bool = False
     advice_enabled: bool = True
     log_prompts: bool = False
     start_fen: str | None = None
@@ -149,7 +150,14 @@ class Game:
         prompts: PromptBuilder | None = None,
         hooks: Sequence[TurnHook] = (),
         truth_provider: TruthProvider | None = None,
-        ao_truth: Callable[[chess.Board], tuple[dict[str, int], dict[str, float]]] | None = None,
+        ao_truth: (
+            Callable[
+                [chess.Board],
+                tuple[dict[str, int], dict[str, float]]
+                | tuple[dict[str, int], dict[str, float], dict[str, float]],
+            ]
+            | None
+        ) = None,
     ) -> None:
         if config.engine_informed and truth_provider is None:
             raise ValueError("engine-informed mode needs a truth provider")
@@ -211,7 +219,11 @@ class Game:
     def _ao_shortlist(self) -> Shortlist:
         """Build the AO move shortlist from White's perspective, once per turn."""
         assert self.ao_truth is not None
-        ratings_black, e_black = self.ao_truth(self.board)
+        truth_tuple = self.ao_truth(self.board)
+        ratings_black, e_black = truth_tuple[0], truth_tuple[1]
+        tiebreak: dict[str, float] | None = None
+        if self.config.engine_tiebreak and len(truth_tuple) > 2:
+            tiebreak = truth_tuple[2]
         ratings_white, scores_white = white_view(ratings_black, e_black)
         return build_shortlist(
             ratings_white,
@@ -220,6 +232,7 @@ class Game:
             n_random=self.config.shortlist_random,
             seed=self.config.seed,
             ply=self.board.ply(),
+            tiebreak=tiebreak,
         )
 
     def _ao_turn(self) -> GameResult | None:
@@ -327,6 +340,13 @@ class Game:
             if latest is None or latest[0] != self.board.fen():
                 raise RuntimeError("truth provider out of sync")
             _, ratings, scores = latest
+            tiebreak: dict[str, float] | None = None
+            if self.config.engine_tiebreak:
+                fn = getattr(self.truth_provider, "latest_tiebreak", None)
+                if callable(fn):
+                    tb = fn()
+                    if isinstance(tb, dict):
+                        tiebreak = tb
             shortlist = build_shortlist(
                 ratings,
                 scores,
@@ -334,6 +354,7 @@ class Game:
                 n_random=self.config.shortlist_random,
                 seed=self.config.seed,
                 ply=self.board.ply(),
+                tiebreak=tiebreak,
             )
             self.logger.log("shortlist", self.board, **shortlist.to_dict())
         legal_moves = None

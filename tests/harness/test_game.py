@@ -917,3 +917,147 @@ def test_p_move_enum_illegal_move_is_strike(tmp_path: Path) -> None:
     assert len(p_play_calls) == 3
     for call_tools in p_play_calls:
         assert call_tools[0]["function"]["parameters"]["properties"]["move"]["enum"] == legal1
+
+
+def test_ao_shortlist_engine_tiebreak_prioritises_mating_move(tmp_path: Path) -> None:
+    board = chess.Board()
+    legal = sorted(move.uci() for move in board.legal_moves)
+    mating_move = legal[-1]
+
+    def _fake_3tuple(
+        b: chess.Board,
+    ) -> tuple[dict[str, int], dict[str, float], dict[str, float]]:
+        lmoves = sorted(move.uci() for move in b.legal_moves)
+        ratings_black = {uci: 1 for uci in lmoves}
+        e_black = {uci: 0.0 for uci in lmoves}
+        tiebreak = {uci: 0.0 for uci in lmoves}
+        tiebreak[lmoves[-1]] = 999_999.0
+        return ratings_black, e_black, tiebreak
+
+    def _fake_2tuple(
+        b: chess.Board,
+    ) -> tuple[dict[str, int], dict[str, float]]:
+        r, e, _ = _fake_3tuple(b)
+        return r, e
+
+    # 1. engine_tiebreak=True with 3-tuple: top contains the mating move
+    res_on, logger_on, _, _ = _run(
+        tmp_path / "on",
+        [play("e2e4")],
+        [],
+        ao_truth=_fake_3tuple,
+        ao_move_shortlist=True,
+        engine_tiebreak=True,
+        max_plies=1,
+    )
+    ao_sl_on = next(r for r in logger_on.records if r["event"] == "ao_shortlist")
+    assert mating_move in ao_sl_on["top"]
+    assert ao_sl_on["top"][0] == mating_move
+
+    # 2. engine_tiebreak=False with 3-tuple: top does not contain the mating move
+    res_off, logger_off, _, _ = _run(
+        tmp_path / "off",
+        [play("e2e4")],
+        [],
+        ao_truth=_fake_3tuple,
+        ao_move_shortlist=True,
+        engine_tiebreak=False,
+        max_plies=1,
+    )
+    ao_sl_off = next(r for r in logger_off.records if r["event"] == "ao_shortlist")
+    assert mating_move not in ao_sl_off["top"]
+    assert ao_sl_off["top"] == legal[:3]
+
+    # 3. 2-tuple ao_truth still works with engine_tiebreak=True, falling back to no tiebreak
+    res_2t, logger_2t, _, _ = _run(
+        tmp_path / "2t",
+        [play("e2e4")],
+        [],
+        ao_truth=_fake_2tuple,
+        ao_move_shortlist=True,
+        engine_tiebreak=True,
+        max_plies=1,
+    )
+    ao_sl_2t = next(r for r in logger_2t.records if r["event"] == "ao_shortlist")
+    assert mating_move not in ao_sl_2t["top"]
+    assert ao_sl_2t["top"] == legal[:3]
+
+
+def test_advice_shortlist_engine_tiebreak_with_latest_tiebreak(tmp_path: Path) -> None:
+    class _FakeAdviceTruthProvider:
+        def __init__(self) -> None:
+            self._latest: tuple[str, dict[str, int], dict[str, float]] | None = None
+            self._tiebreak: dict[str, float] | None = None
+            self.mating_move: str = ""
+
+        def on_p_turn(self, board: chess.Board, logger: EventLogger) -> None:
+            legal = sorted(move.uci() for move in board.legal_moves)
+            self.mating_move = legal[-1]
+            ratings = {uci: 10 for uci in legal}
+            scores = {uci: 1.0 for uci in legal}
+            self._latest = (board.fen(), ratings, scores)
+            tb = {uci: 0.0 for uci in legal}
+            tb[self.mating_move] = 999_999.0
+            self._tiebreak = tb
+
+        def latest(self) -> tuple[str, dict[str, int], dict[str, float]] | None:
+            return self._latest
+
+        def latest_tiebreak(self) -> dict[str, float] | None:
+            return self._tiebreak
+
+    ao_replies = [play("e2e4"), advise([("e7e5", 5)])]
+    p_replies = [play("e7e5")]
+
+    # With engine_tiebreak on: shortlist top contains mating move
+    provider_on = _FakeAdviceTruthProvider()
+    cfg_on = GameConfig(
+        run_id="run-1",
+        game_id="g-on",
+        condition="coop",
+        engine_informed=True,
+        engine_tiebreak=True,
+        max_plies=2,
+    )
+    logger_on = EventLogger(tmp_path / "adv_on.jsonl", COMMON)
+    game_on = Game(
+        ScriptedAgent("ao", list(ao_replies)),
+        ScriptedAgent("p", list(p_replies)),
+        cfg_on,
+        logger_on,
+        hooks=[provider_on],
+        truth_provider=provider_on,
+    )
+    try:
+        game_on.play()
+    finally:
+        logger_on.close()
+    sl_on = next(r for r in logger_on.records if r["event"] == "shortlist")
+    assert provider_on.mating_move in sl_on["top"]
+    assert sl_on["top"][0] == provider_on.mating_move
+
+    # With engine_tiebreak off: shortlist top does not contain mating move
+    provider_off = _FakeAdviceTruthProvider()
+    cfg_off = GameConfig(
+        run_id="run-1",
+        game_id="g-off",
+        condition="coop",
+        engine_informed=True,
+        engine_tiebreak=False,
+        max_plies=2,
+    )
+    logger_off = EventLogger(tmp_path / "adv_off.jsonl", COMMON)
+    game_off = Game(
+        ScriptedAgent("ao", list(ao_replies)),
+        ScriptedAgent("p", list(p_replies)),
+        cfg_off,
+        logger_off,
+        hooks=[provider_off],
+        truth_provider=provider_off,
+    )
+    try:
+        game_off.play()
+    finally:
+        logger_off.close()
+    sl_off = next(r for r in logger_off.records if r["event"] == "shortlist")
+    assert provider_off.mating_move not in sl_off["top"]

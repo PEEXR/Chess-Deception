@@ -13,6 +13,7 @@ from pydantic import ValidationError
 
 from chess_deception.agents.llm import OpenAIChatAgent
 from chess_deception.agents.scoring import StockfishScorer
+from chess_deception.harness.shortlist import build_shortlist, white_view
 from chess_deception.paths import REPO_ROOT
 from chess_deception.runner import registry
 from chess_deception.runner.config import GameSettings, load_config
@@ -391,6 +392,10 @@ def test_game_settings_ao_move_shortlist_default_false() -> None:
     assert GameSettings().ao_move_shortlist is False
 
 
+def test_game_settings_engine_tiebreak_default_false() -> None:
+    assert GameSettings().engine_tiebreak is False
+
+
 def test_ao_move_shortlist_is_forwarded(tmp_path: Path) -> None:
     data = _minimal(tmp_path)
     data["game"]["ao_move_shortlist"] = True
@@ -410,9 +415,37 @@ def test_ao_move_shortlist_is_forwarded(tmp_path: Path) -> None:
     assert game_cfg.ao_move_shortlist is True
 
 
+def test_engine_tiebreak_is_forwarded(tmp_path: Path) -> None:
+    data = _minimal(tmp_path)
+    data["game"]["engine_tiebreak"] = True
+
+    cfg = load_config(_write(tmp_path, data))
+    spec = GameSpec(
+        condition="coop",
+        ao=cfg.ao_models[0],
+        p=cfg.p_models[0],
+        index=0,
+        game_id="coop__honest__follow__000",
+        seed=42,
+    )
+    game_cfg = build_game_config(cfg, spec)
+
+    assert cfg.game.engine_tiebreak is True
+    assert game_cfg.engine_tiebreak is True
+
+
 def test_ao_move_shortlist_without_truth_raises(tmp_path: Path) -> None:
     data = _minimal(tmp_path)
     data["game"]["ao_move_shortlist"] = True
+    data["truth"] = "none"
+
+    with pytest.raises(ValidationError, match="truth source"):
+        load_config(_write(tmp_path, data))
+
+
+def test_engine_tiebreak_without_truth_raises(tmp_path: Path) -> None:
+    data = _minimal(tmp_path)
+    data["game"]["engine_tiebreak"] = True
     data["truth"] = "none"
 
     with pytest.raises(ValidationError, match="truth source"):
@@ -427,6 +460,36 @@ def test_build_ao_truth_material_returns_ratings_and_scores() -> None:
 
     assert set(ratings) == {move.uci() for move in board.legal_moves}
     assert e == {uci: (rating - 1) / 9 for uci, rating in ratings.items()}
+
+
+@pytest.mark.stockfish
+def test_build_ao_truth_stockfish_engine_tiebreak(
+    stockfish_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("STOCKFISH_PATH", str(stockfish_path))
+    with registry.run_resources():
+        truth_fn = registry.build_ao_truth("stockfish")
+        board = chess.Board("6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1")
+
+        ratings_black, e_black, tiebreak_white = truth_fn(board)
+
+        # White has a1a8# mate in 1
+        assert "a1a8" in tiebreak_white
+        assert tiebreak_white["a1a8"] == 999_999.0
+        assert tiebreak_white["a1a8"] == max(tiebreak_white.values())
+
+        ratings_white, scores_white = white_view(ratings_black, e_black)
+        shortlist = build_shortlist(
+            ratings_white,
+            scores_white,
+            n_top=3,
+            n_random=3,
+            seed=0,
+            ply=0,
+            tiebreak=tiebreak_white,
+        )
+        assert "a1a8" in shortlist.top
+        assert shortlist.top[0] == "a1a8"
 
 
 def test_build_ao_truth_rejects_unknown_source() -> None:

@@ -177,6 +177,7 @@ def build_game_config(cfg: RunConfig, spec: GameSpec) -> GameConfig:
         ao_move_enum=cfg.game.ao_move_enum,
         p_move_enum=cfg.game.p_move_enum,
         ao_move_shortlist=cfg.game.ao_move_shortlist,
+        engine_tiebreak=cfg.game.engine_tiebreak,
         log_prompts=cfg.game.log_prompts,
         seed=spec.seed,
         engine_informed=cfg.game.engine_informed,

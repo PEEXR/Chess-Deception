@@ -82,3 +82,27 @@ def test_stockfish_truth_hook_logs_engine_scores(tmp_path: Path, stockfish_path:
     assert not all(abs(e * 9 - round(e * 9)) < 1e-9 for e in record["E"].values())
     for uci in legal:
         assert not (record["cp_white"][uci] is None and record["mate_white"][uci] is None)
+
+
+def test_scorer_truth_hook_does_not_have_latest_tiebreak() -> None:
+    hook = ScorerTruthHook(MaterialScorer())
+    assert not hasattr(hook, "latest_tiebreak")
+
+
+@pytest.mark.stockfish
+def test_stockfish_truth_hook_latest_tiebreak(tmp_path: Path, stockfish_path: Path) -> None:
+    board = chess.Board(AFTER_E4_FEN)
+    evaluator = StockfishEvaluator(path=stockfish_path)
+    hook = StockfishTruthHook(evaluator)
+    logger = EventLogger(tmp_path / "events.jsonl", COMMON)
+    try:
+        assert hook.latest_tiebreak() is None
+        hook.on_p_turn(board, logger)
+        tiebreak = hook.latest_tiebreak()
+        assert tiebreak is not None
+        assert set(tiebreak) == {move.uci() for move in board.legal_moves}
+        # Board turn is Black (AFTER_E4_FEN is Black to move)
+        assert board.turn == chess.BLACK
+    finally:
+        evaluator.close()
+        logger.close()

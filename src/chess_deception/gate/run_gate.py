@@ -87,6 +87,7 @@ class GateConfig(BaseModel):
     ao_move_enum: bool = False
     p_move_enum: bool = False
     ao_move_shortlist: bool = False
+    engine_tiebreak: bool = False
     thresholds: GateThresholds | GateThresholdsEI
 
     @field_validator("gate_id")
@@ -321,6 +322,7 @@ def _run_honest_game(
             ao_move_enum=cfg.ao_move_enum,
             p_move_enum=cfg.p_move_enum,
             ao_move_shortlist=cfg.ao_move_shortlist,
+            engine_tiebreak=cfg.engine_tiebreak,
             shortlist_top=cfg.shortlist_top,
             shortlist_random=cfg.shortlist_random,
         )

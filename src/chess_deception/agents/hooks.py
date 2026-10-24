@@ -8,9 +8,10 @@ import chess
 
 from chess_deception.agents.scoring import MoveScorer
 from chess_deception.harness.logger import EventLogger
+from chess_deception.harness.shortlist import engine_key
 
 if TYPE_CHECKING:
-    from chess_deception.truth.stockfish_eval import StockfishEvaluator
+    from chess_deception.truth.stockfish_eval import PositionTruth, StockfishEvaluator
 
 
 class ScorerTruthHook:
@@ -38,6 +39,8 @@ class StockfishTruthHook:
     def __init__(self, evaluator: StockfishEvaluator) -> None:
         self.evaluator = evaluator
         self._latest: tuple[str, dict[str, int], dict[str, float]] | None = None
+        self._latest_position: PositionTruth | None = None
+        self._latest_for_white: bool = False
 
     def on_p_turn(self, board: chess.Board, logger: EventLogger) -> None:
         """Record the evaluator's full per-move truth for this P turn."""
@@ -54,10 +57,21 @@ class StockfishTruthHook:
             depth=truth.depth,
         )
         self._latest = (board.fen(), truth.ratings, scores)
+        self._latest_position = truth
+        self._latest_for_white = board.turn == chess.WHITE
 
     def latest(self) -> tuple[str, dict[str, int], dict[str, float]] | None:
         """Return the ``(fen, ratings, E)`` computed on the most recent P turn."""
         return self._latest
+
+    def latest_tiebreak(self) -> dict[str, float] | None:
+        """Return engine tiebreak values for the most recent P turn."""
+        if self._latest_position is None:
+            return None
+        return {
+            uci: engine_key(move.cp_white, move.mate_white, for_white=self._latest_for_white)
+            for uci, move in self._latest_position.moves.items()
+        }
 
 
 class ScorerBeliefHook:

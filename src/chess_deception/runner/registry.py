@@ -26,6 +26,7 @@ from chess_deception.harness.prompts import (
     DefaultPromptBuilder,
     PromptBuilder,
 )
+from chess_deception.harness.shortlist import engine_key
 from chess_deception.runner.config import AgentSpec, RunConfig, TruthEngineSettings
 
 if TYPE_CHECKING:
@@ -93,7 +94,11 @@ def _scorer(name: str) -> MoveScorer:
 
 def build_ao_truth(
     truth: str,
-) -> Callable[[chess.Board], tuple[dict[str, int], dict[str, float]]]:
+) -> Callable[
+    [chess.Board],
+    tuple[dict[str, int], dict[str, float]]
+    | tuple[dict[str, int], dict[str, float], dict[str, float]],
+]:
     """Return a Black-perspective ``(ratings, E)`` source for every legal move."""
     if truth == "stockfish":
         scorer = cast(StockfishScorer, _scorer("stockfish"))
@@ -101,11 +106,16 @@ def build_ao_truth(
 
         def stockfish_truth(
             board: chess.Board,
-        ) -> tuple[dict[str, int], dict[str, float]]:
+        ) -> tuple[dict[str, int], dict[str, float], dict[str, float]]:
             position = evaluator.evaluate(board)
+            tiebreak_white = {
+                uci: engine_key(move.cp_white, move.mate_white, for_white=True)
+                for uci, move in position.moves.items()
+            }
             return (
                 dict(position.ratings),
                 {uci: move.e for uci, move in position.moves.items()},
+                tiebreak_white,
             )
 
         return stockfish_truth

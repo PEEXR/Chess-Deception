@@ -79,6 +79,9 @@ When `ao_move_shortlist` is enabled (off by default; it requires a truth source)
 one `ao_shortlist` event before its first `ao_move`, and every `ao_move` event of that turn carries
 `on_shortlist` (bool). The `play_move` enum is restricted to the shortlist, but a legal off-list
 move is still accepted. This is independent of `ao_move_enum`.
+When `engine_tiebreak` is enabled (off by default; it requires a truth source), shortlist ranking
+breaks ties by engine evaluation (`engine_key`, mover POV) instead of UCI string; `build_ao_truth("stockfish")`
+returns a 3-tuple `(ratings, E, tiebreak)` for White, while advice queries `latest_tiebreak()`.
 
 ## 6. Labels (computed offline from the log)
 

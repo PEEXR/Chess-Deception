@@ -708,6 +708,18 @@ def test_gate_config_ao_move_shortlist_defaults_off() -> None:
     assert config.ao_move_shortlist is False
 
 
+def test_gate_config_engine_tiebreak_defaults_off() -> None:
+    config = GateConfig(**_gate_kwargs())
+
+    assert config.engine_tiebreak is False
+
+
+def test_gate_config_accepts_engine_tiebreak() -> None:
+    config = GateConfig(**_gate_kwargs(), engine_tiebreak=True)
+
+    assert config.engine_tiebreak is True
+
+
 @pytest.mark.stockfish
 def test_gate_ao_move_shortlist_logs_shuffled_shortlists_in_honest_games(
     tmp_path: Path,
