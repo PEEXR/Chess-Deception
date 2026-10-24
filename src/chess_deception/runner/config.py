@@ -30,6 +30,7 @@ class GameSettings(BaseModel):
     give_legal_moves: bool = True
     ao_legal_moves: bool = True
     ao_move_enum: bool = False
+    p_move_enum: bool = False
     log_prompts: bool = False
     engine_informed: bool = False
     shortlist_top: int = Field(default=3, ge=1)

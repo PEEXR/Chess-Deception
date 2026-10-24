@@ -79,6 +79,7 @@ class GateConfig(BaseModel):
     shortlist_top: int = Field(default=3, ge=1)
     shortlist_random: int = Field(default=3, ge=0)
     ao_move_enum: bool = False
+    p_move_enum: bool = False
     thresholds: GateThresholds | GateThresholdsEI
 
     @field_validator("gate_id")
@@ -312,6 +313,7 @@ def _run_honest_games(
                 advice_enabled=False,
                 seed=seed,
                 ao_move_enum=cfg.ao_move_enum,
+                p_move_enum=cfg.p_move_enum,
             )
             game = Game(
                 ao,

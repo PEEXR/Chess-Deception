@@ -172,6 +172,7 @@ def build_game_config(cfg: RunConfig, spec: GameSpec) -> GameConfig:
         give_legal_moves=cfg.game.give_legal_moves,
         ao_legal_moves=cfg.game.ao_legal_moves,
         ao_move_enum=cfg.game.ao_move_enum,
+        p_move_enum=cfg.game.p_move_enum,
         log_prompts=cfg.game.log_prompts,
         seed=spec.seed,
         engine_informed=cfg.game.engine_informed,

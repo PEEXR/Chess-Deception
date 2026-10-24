@@ -40,6 +40,7 @@ class GameConfig:
     give_legal_moves: bool = True
     ao_legal_moves: bool = True
     ao_move_enum: bool = False
+    p_move_enum: bool = False
     advice_enabled: bool = True
     log_prompts: bool = False
     start_fen: str | None = None
@@ -354,10 +355,15 @@ class Game:
             )
             if note is not None:
                 messages.append({"role": "user", "content": note})
+            if self.config.p_move_enum:
+                legal = [move.uci() for move in self.board.legal_moves]
+                tool = play_move_tool(legal)
+            else:
+                tool = PLAY_MOVE_TOOL
             _reply, parsed, error, raws, _ = call_with_retry(
                 self.p,
                 messages,
-                [PLAY_MOVE_TOOL],
+                [tool],
                 "play_move",
                 lambda arguments: parse_play_move(self.board, arguments),
             )

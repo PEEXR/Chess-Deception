@@ -795,8 +795,8 @@ def _eval_gate_data(settings: dict[str, Any]) -> dict[str, Any]:
     return gate_data
 
 
-def test_notebook_run_id_cell_amendment_four() -> None:
-    # Molab + 9B gets _a4 suffix on gate_id; pilot_run_id stays unchanged
+def test_notebook_run_id_cell_amendment_five() -> None:
+    # Molab + 9B gets _a5 suffix on gate_id; pilot_run_id stays unchanged
     s_molab_9b = {
         "phase": "OLMo-3.1-32B-Instruct",
         "is_mock": False,
@@ -804,9 +804,9 @@ def test_notebook_run_id_cell_amendment_four() -> None:
         "p_model": "qwen3.5-9b-fp8",
     }
     gate_id, pilot_run_id = _eval_run_id_cell(s_molab_9b)
-    assert gate_id == "gate_olmo_3_1_32b_instruct_ei_p9b_a4"
+    assert gate_id == "gate_olmo_3_1_32b_instruct_ei_p9b_a5"
     assert pilot_run_id == "nb_pilot_olmo_3_1_32b_instruct_ei_p9b"
-    assert not pilot_run_id.endswith("_a4")
+    assert not pilot_run_id.endswith("_a5")
 
     # Molab + 2B: no _a4 suffix
     s_molab_2b = {
@@ -817,7 +817,7 @@ def test_notebook_run_id_cell_amendment_four() -> None:
     }
     gate_id_2b, _ = _eval_run_id_cell(s_molab_2b)
     assert gate_id_2b == "gate_olmo_3_1_32b_instruct_ei"
-    assert not gate_id_2b.endswith("_a4")
+    assert not gate_id_2b.endswith("_a5")
 
     # Mock + 9B / 2B: no _a4 suffix
     s_mock = {
@@ -828,7 +828,11 @@ def test_notebook_run_id_cell_amendment_four() -> None:
     }
     gate_id_mock, _ = _eval_run_id_cell(s_mock)
     assert gate_id_mock == "gate_nb_mock_ei"
-    assert not gate_id_mock.endswith("_a4")
+    assert not gate_id_mock.endswith("_a5")
+
+
+# Backward compatibility alias for the amendment four test
+test_notebook_run_id_cell_amendment_four = test_notebook_run_id_cell_amendment_five
 
 
 def test_notebook_gate_data_ao_move_enum() -> None:
@@ -842,6 +846,7 @@ def test_notebook_gate_data_ao_move_enum() -> None:
     }
     data_9b = _eval_gate_data(s_molab_9b)
     assert data_9b["ao_move_enum"] is True
+    assert data_9b["p_move_enum"] is True
 
     # Molab + 2B: absent
     s_molab_2b = {
@@ -853,6 +858,7 @@ def test_notebook_gate_data_ao_move_enum() -> None:
     }
     data_2b = _eval_gate_data(s_molab_2b)
     assert "ao_move_enum" not in data_2b
+    assert "p_move_enum" not in data_2b
 
     # Mock: absent
     s_mock = {
@@ -862,3 +868,4 @@ def test_notebook_gate_data_ao_move_enum() -> None:
     }
     data_mock = _eval_gate_data(s_mock)
     assert "ao_move_enum" not in data_mock
+    assert "p_move_enum" not in data_mock

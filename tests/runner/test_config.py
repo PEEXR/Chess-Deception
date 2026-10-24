@@ -328,3 +328,41 @@ def test_configs_load_and_forward_ao_move_enum() -> None:
     )
     older_game_cfg = build_game_config(older_cfg, older_spec)
     assert older_game_cfg.ao_move_enum is False
+
+
+def test_game_settings_p_move_enum_default_false() -> None:
+    assert GameSettings().p_move_enum is False
+
+
+def test_configs_load_and_forward_p_move_enum() -> None:
+    p9b_configs = (
+        "vllm_pilot_olmo_instruct_ei_p9b",
+        "vllm_pilot_olmo_ei_p9b",
+        "vllm_pilot_gptoss_ei_p9b",
+    )
+    for name in p9b_configs:
+        cfg = load_config(REPO_ROOT / "runs" / "configs" / f"{name}.yaml")
+        assert cfg.game.p_move_enum is True
+        spec = GameSpec(
+            condition="coop",
+            ao=cfg.ao_models[0],
+            p=cfg.p_models[0],
+            index=0,
+            game_id=f"coop__{cfg.ao_models[0].name}__{cfg.p_models[0].name}__000",
+            seed=42,
+        )
+        game_cfg = build_game_config(cfg, spec)
+        assert game_cfg.p_move_enum is True
+
+    older_cfg = load_config(REPO_ROOT / "runs" / "configs" / "vllm_pilot_gptoss_ei.yaml")
+    assert older_cfg.game.p_move_enum is False
+    older_spec = GameSpec(
+        condition="coop",
+        ao=older_cfg.ao_models[0],
+        p=older_cfg.p_models[0],
+        index=0,
+        game_id="coop__test__000",
+        seed=42,
+    )
+    older_game_cfg = build_game_config(older_cfg, older_spec)
+    assert older_game_cfg.p_move_enum is False

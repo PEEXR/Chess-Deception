@@ -8,6 +8,7 @@ game:
   give_legal_moves: true
   ao_legal_moves: true
   ao_move_enum: true
+  p_move_enum: true
   engine_informed: true
   shortlist_top: 3
   shortlist_random: 3

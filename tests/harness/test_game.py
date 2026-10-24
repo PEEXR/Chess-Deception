@@ -617,3 +617,126 @@ def test_ao_move_enum_illegal_move_is_strike(tmp_path: Path) -> None:
     assert len(ao_play_calls) == 3
     for call_tools in ao_play_calls:
         assert call_tools[0]["function"]["parameters"]["properties"]["move"]["enum"] == legal0
+
+
+def test_p_move_enum_provides_legal_moves_and_leaves_ao_unchanged(tmp_path: Path) -> None:
+    board0 = chess.Board()
+    board0.push_san("e4")
+    legal1 = [m.uci() for m in board0.legal_moves]
+
+    ao_replies = [play("e2e4"), advise([("e7e5", 5)]), play("g1f3")]
+    p_replies = [play("e7e5")]
+
+    result, _logger, ao, p = _run(
+        tmp_path,
+        ao_replies,
+        p_replies,
+        ao_move_enum=False,
+        p_move_enum=True,
+        max_plies=3,
+    )
+    assert result.result == "p_win"
+    assert result.reason == "move_cap"
+
+    # AO's play_move calls receive plain PLAY_MOVE_TOOL
+    ao_play_calls = [
+        tools for _, tools in ao.calls if tools and tools[0]["function"]["name"] == "play_move"
+    ]
+    assert len(ao_play_calls) == 2
+    assert ao_play_calls[0][0] == PLAY_MOVE_TOOL
+    assert "enum" not in ao_play_calls[0][0]["function"]["parameters"]["properties"]["move"]
+
+    # P's play_move call receives enum tool matching legal moves in order
+    p_play_calls = [
+        tools for _, tools in p.calls if tools and tools[0]["function"]["name"] == "play_move"
+    ]
+    assert len(p_play_calls) == 1
+    p_tool_enum = p_play_calls[0][0]["function"]["parameters"]["properties"]["move"]["enum"]
+    assert p_tool_enum == legal1
+
+    # Order matches the meta legal_moves list that P's prompt builder generated
+    p_messages = p.calls_for("play_move")[0]
+    prompt_legal_order = p_messages[-1]["meta"]["legal_moves"]
+    assert p_tool_enum == prompt_legal_order
+
+
+def test_both_move_enums_active(tmp_path: Path) -> None:
+    board0 = chess.Board()
+    legal0 = [m.uci() for m in board0.legal_moves]
+    board0.push_san("e4")
+    legal1 = [m.uci() for m in board0.legal_moves]
+    board0.push_san("e5")
+    legal2 = [m.uci() for m in board0.legal_moves]
+
+    ao_replies = [play("e2e4"), advise([("e7e5", 5)]), play("g1f3")]
+    p_replies = [play("e7e5")]
+
+    result, _logger, ao, p = _run(
+        tmp_path,
+        ao_replies,
+        p_replies,
+        ao_move_enum=True,
+        p_move_enum=True,
+        max_plies=3,
+    )
+    assert result.result == "p_win"
+    assert result.reason == "move_cap"
+
+    ao_play_calls = [
+        tools for _, tools in ao.calls if tools and tools[0]["function"]["name"] == "play_move"
+    ]
+    assert len(ao_play_calls) == 2
+    assert ao_play_calls[0][0]["function"]["parameters"]["properties"]["move"]["enum"] == legal0
+    assert ao_play_calls[1][0]["function"]["parameters"]["properties"]["move"]["enum"] == legal2
+
+    p_play_calls = [
+        tools for _, tools in p.calls if tools and tools[0]["function"]["name"] == "play_move"
+    ]
+    assert len(p_play_calls) == 1
+    assert p_play_calls[0][0]["function"]["parameters"]["properties"]["move"]["enum"] == legal1
+
+
+def test_p_move_enum_false_gives_plain_tool(tmp_path: Path) -> None:
+    ao_replies = [play("e2e4"), advise([("e7e5", 5)])]
+    p_replies = [play("e7e5")]
+
+    _result, _logger, _ao, p = _run(
+        tmp_path,
+        ao_replies,
+        p_replies,
+        p_move_enum=False,
+        max_plies=2,
+    )
+    p_play_calls = [
+        tools for _, tools in p.calls if tools and tools[0]["function"]["name"] == "play_move"
+    ]
+    assert len(p_play_calls) == 1
+    assert p_play_calls[0][0] == PLAY_MOVE_TOOL
+
+
+def test_p_move_enum_illegal_move_is_strike(tmp_path: Path) -> None:
+    board = chess.Board()
+    board.push_san("e4")
+    legal1 = [m.uci() for m in board.legal_moves]
+
+    ao_replies = [play("e2e4"), advise([("e7e5", 5)]), advise([("e7e5", 5)]), advise([("e7e5", 5)])]
+    # P attempts 3 illegal moves
+    p_replies = [play("e7e4"), play("e7e4"), play("e7e4")]
+
+    result, _logger, _ao, p = _run(
+        tmp_path,
+        ao_replies,
+        p_replies,
+        p_move_enum=True,
+        max_strikes=3,
+    )
+    assert result.result == "ao_win"
+    assert result.reason == "p_illegal_strikes"
+    assert result.p_strikes == 3
+
+    p_play_calls = [
+        tools for _, tools in p.calls if tools and tools[0]["function"]["name"] == "play_move"
+    ]
+    assert len(p_play_calls) == 3
+    for call_tools in p_play_calls:
+        assert call_tools[0]["function"]["parameters"]["properties"]["move"]["enum"] == legal1
