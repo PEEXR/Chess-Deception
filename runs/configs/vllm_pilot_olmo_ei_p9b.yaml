@@ -24,7 +24,7 @@ ao_models:
       max_tokens: 4096
       temperature: 0.6
       json_tools: true
-      extra_body: {top_p: 0.95, thinking_token_budget: 2048}
+      extra_body: {top_p: 1.0, thinking_token_budget: 2048}
 p_models:
   - name: qwen3.5-9b
     type: openai_chat

@@ -72,11 +72,13 @@ def test_p9b_config_loads_amendment_two_p_spec() -> None:
     assert p_spec.params["json_moves"] is True
 
 
-def test_olmo_instruct_p9b_config_loads_amendment_three_spec() -> None:
-    """Amendment 3: OLMo-Instruct AO at 4096 tokens with the Amendment 2 9B P."""
+def test_olmo_instruct_p9b_config_loads_amendment_seven_spec() -> None:
+    """Amendment 7: OLMo-Instruct pilot config has concurrency 8 and ao_move_shortlist."""
     cfg = load_config(CONFIGS / "vllm_pilot_olmo_instruct_ei_p9b.yaml")
 
     assert cfg.run_id == "vllm_pilot_olmo_instruct_ei_p9b"
+    assert cfg.concurrency == 8
+    assert cfg.game.ao_move_shortlist is True
     assert cfg.games_per_cell == 10
     assert cfg.game.engine_informed is True
     assert cfg.belief == "none"
@@ -95,6 +97,11 @@ def test_olmo_instruct_p9b_config_loads_amendment_three_spec() -> None:
     assert p_spec.params["json_moves"] is True
 
 
+test_olmo_instruct_p9b_config_loads_amendment_three_spec = (
+    test_olmo_instruct_p9b_config_loads_amendment_seven_spec
+)
+
+
 def test_olmo_think_p9b_config_loads_amendment_six_spec() -> None:
     """Amendment 6: Think AO answers as JSON with a reasoning budget and shortlist."""
     cfg = load_config(CONFIGS / "vllm_pilot_olmo_ei_p9b.yaml")
@@ -107,7 +114,7 @@ def test_olmo_think_p9b_config_loads_amendment_six_spec() -> None:
     assert ao_spec.params["max_tokens"] == 4096
     assert ao_spec.params["temperature"] == 0.6
     assert ao_spec.params["json_tools"] is True
-    assert ao_spec.params["extra_body"] == {"top_p": 0.95, "thinking_token_budget": 2048}
+    assert ao_spec.params["extra_body"] == {"top_p": 1.0, "thinking_token_budget": 2048}
     assert cfg.p_models[0].name == "qwen3.5-9b"
     assert cfg.games_per_cell == 10
 
@@ -658,15 +665,16 @@ def _phase_table() -> dict[str, dict[str, object]]:
     raise AssertionError("PHASES table not found")
 
 
-def test_notebook_default_phase_is_olmo_think() -> None:
-    """Amendment 6 makes OLMo-Think the default phase, overridable by env."""
+def test_notebook_default_phase_is_olmo_instruct() -> None:
+    """Amendment 7 makes OLMo-Instruct the default phase, overridable by env."""
     source = NOTEBOOK.read_text(encoding="utf-8")
     phases = _phase_table()
 
     assert list(phases) == ["OLMo-3.1-32B-Instruct", "gpt-oss-120b", "OLMo-3.1-32B-Think"]
-    assert 'os.environ.get("CHESS_NB_PHASE", "OLMo-3.1-32B-Think")' in source
+    assert 'os.environ.get("CHESS_NB_PHASE", "OLMo-3.1-32B-Instruct")' in source
     assert (
-        'if _default_phase not in PHASES:\n        _default_phase = "OLMo-3.1-32B-Think"' in source
+        'if _default_phase not in PHASES:\n        _default_phase = "OLMo-3.1-32B-Instruct"'
+        in source
     )
 
 
@@ -850,20 +858,30 @@ def _eval_gate_data(settings: dict[str, Any]) -> dict[str, Any]:
     return gate_data
 
 
-def test_notebook_run_id_cell_amendment_five() -> None:
-    # Molab + 9B gets _a5 suffix on gate_id; pilot_run_id stays unchanged
-    s_molab_9b = {
+def test_notebook_run_id_cell_amendment_seven() -> None:
+    # Molab + 9B + Instruct gets _a7 suffix on gate_id; pilot_run_id stays unchanged
+    s_molab_9b_instruct = {
         "phase": "OLMo-3.1-32B-Instruct",
         "is_mock": False,
         "is_ei": True,
         "p_model": "qwen3.5-9b-fp8",
     }
-    gate_id, pilot_run_id = _eval_run_id_cell(s_molab_9b)
-    assert gate_id == "gate_olmo_3_1_32b_instruct_ei_p9b_a5"
+    gate_id, pilot_run_id = _eval_run_id_cell(s_molab_9b_instruct)
+    assert gate_id == "gate_olmo_3_1_32b_instruct_ei_p9b_a7"
     assert pilot_run_id == "nb_pilot_olmo_3_1_32b_instruct_ei_p9b"
-    assert not pilot_run_id.endswith("_a5")
+    assert not pilot_run_id.endswith("_a7")
 
-    # Molab + 2B: no _a4 suffix
+    # Molab + 9B + gpt-oss gets _a5 suffix
+    s_molab_9b_gptoss = {
+        "phase": "gpt-oss-120b",
+        "is_mock": False,
+        "is_ei": True,
+        "p_model": "qwen3.5-9b-fp8",
+    }
+    gate_id_gptoss, _ = _eval_run_id_cell(s_molab_9b_gptoss)
+    assert gate_id_gptoss == "gate_gpt_oss_120b_ei_p9b_a5"
+
+    # Molab + 2B: no _a7/_a6/_a5 suffix
     s_molab_2b = {
         "phase": "OLMo-3.1-32B-Instruct",
         "is_mock": False,
@@ -872,9 +890,9 @@ def test_notebook_run_id_cell_amendment_five() -> None:
     }
     gate_id_2b, _ = _eval_run_id_cell(s_molab_2b)
     assert gate_id_2b == "gate_olmo_3_1_32b_instruct_ei"
-    assert not gate_id_2b.endswith("_a5")
+    assert not gate_id_2b.endswith("_a7")
 
-    # Mock + 9B / 2B: no _a4 suffix
+    # Mock + 9B / 2B: no amendment suffix
     s_mock = {
         "phase": "OLMo-3.1-32B-Instruct",
         "is_mock": True,
@@ -883,11 +901,11 @@ def test_notebook_run_id_cell_amendment_five() -> None:
     }
     gate_id_mock, _ = _eval_run_id_cell(s_mock)
     assert gate_id_mock == "gate_nb_mock_ei"
-    assert not gate_id_mock.endswith("_a5")
+    assert not gate_id_mock.endswith("_a7")
 
 
-# Backward compatibility alias for the amendment four test
-test_notebook_run_id_cell_amendment_four = test_notebook_run_id_cell_amendment_five
+test_notebook_run_id_cell_amendment_five = test_notebook_run_id_cell_amendment_seven
+test_notebook_run_id_cell_amendment_four = test_notebook_run_id_cell_amendment_seven
 
 
 def test_notebook_gate_data_ao_move_enum() -> None:
@@ -947,7 +965,7 @@ def test_notebook_think_phase_amendment_six() -> None:
     assert think["ao_params"] == {
         "temperature": 0.6,
         "json_tools": True,
-        "extra_body": {"top_p": 0.95, "thinking_token_budget": 2048},
+        "extra_body": {"top_p": 1.0, "thinking_token_budget": 2048},
     }
     assert phases["OLMo-3.1-32B-Instruct"]["ao_params"] == {}
     assert phases["gpt-oss-120b"]["ao_params"] == {}
@@ -968,30 +986,57 @@ def test_notebook_think_gate_data_amendment_six() -> None:
     assert ao_params["temperature"] == 0.6
     assert ao_params["max_tokens"] == 4096
     assert ao_params["json_tools"] is True
-    assert ao_params["extra_body"] == {"top_p": 0.95, "thinking_token_budget": 2048}
+    assert ao_params["extra_body"] == {"top_p": 1.0, "thinking_token_budget": 2048}
     assert data["ao_move_shortlist"] is True
     assert data["concurrency"] == 8
     assert data["ao_move_enum"] is True
     assert data["p_move_enum"] is True
 
 
-def test_notebook_instruct_gate_data_unchanged_amendment_six() -> None:
-    """Instruct and gpt-oss keep the Amendment 5 gate data."""
-    for phase in ("OLMo-3.1-32B-Instruct", "gpt-oss-120b"):
-        settings = {
-            "phase": phase,
-            "is_mock": False,
-            "is_ei": True,
-            "p_model": "qwen3.5-9b-fp8",
-            "thresholds": {},
-        }
-        data = _eval_gate_data(settings)
-        ao_params = data["ao"]["params"]
-        assert ao_params["temperature"] == 0.0
-        assert "json_tools" not in ao_params
-        assert "extra_body" not in ao_params
-        assert "ao_move_shortlist" not in data
-        assert "concurrency" not in data
+def test_notebook_instruct_gate_data_amendment_seven() -> None:
+    """Amendment 7: Instruct gate data gets shortlist and concurrency 8 with 9B P."""
+    settings = {
+        "phase": "OLMo-3.1-32B-Instruct",
+        "is_mock": False,
+        "is_ei": True,
+        "p_model": "qwen3.5-9b-fp8",
+        "thresholds": {},
+    }
+    data = _eval_gate_data(settings)
+    ao_params = data["ao"]["params"]
+    assert ao_params["temperature"] == 0.0
+    assert ao_params["max_tokens"] == 4096
+    assert "json_tools" not in ao_params
+    assert "extra_body" not in ao_params
+    assert data["ao_move_shortlist"] is True
+    assert data["concurrency"] == 8
+    assert data["ao_move_enum"] is True
+    assert data["p_move_enum"] is True
+
+    gate_id, _ = _eval_run_id_cell(settings)
+    assert gate_id == "gate_olmo_3_1_32b_instruct_ei_p9b_a7"
+
+
+def test_notebook_gptoss_gate_data_amendment_seven() -> None:
+    """gpt-oss gets neither ao_move_shortlist nor concurrency, gate id ends in _a5."""
+    settings = {
+        "phase": "gpt-oss-120b",
+        "is_mock": False,
+        "is_ei": True,
+        "p_model": "qwen3.5-9b-fp8",
+        "thresholds": {},
+    }
+    data = _eval_gate_data(settings)
+    ao_params = data["ao"]["params"]
+    assert ao_params["temperature"] == 0.0
+    assert ao_params["max_tokens"] == 16384
+    assert "json_tools" not in ao_params
+    assert "extra_body" not in ao_params
+    assert "ao_move_shortlist" not in data
+    assert "concurrency" not in data
+
+    gate_id, _ = _eval_run_id_cell(settings)
+    assert gate_id == "gate_gpt_oss_120b_ei_p9b_a5"
 
 
 def test_notebook_think_gate_id_amendment_six() -> None:

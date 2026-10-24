@@ -342,7 +342,8 @@ def _():
             "ao_params": {
                 "temperature": 0.6,
                 "json_tools": True,
-                "extra_body": {"top_p": 0.95, "thinking_token_budget": 2048},
+                # vLLM 0.32 emits token 0 in place of forced </think> when top-p < 1 (Amendment 7).
+                "extra_body": {"top_p": 1.0, "thinking_token_budget": 2048},
             },
         },
     }
@@ -367,9 +368,9 @@ def _(PHASES, Path, mo, os):
     _default_design_env = os.environ.get("CHESS_NB_DESIGN", "ei").strip().lower()
     _default_design = "v1" if _default_design_env == "v1" else "ei"
     _phase_choices = ["OLMo-3.1-32B-Instruct", "gpt-oss-120b", "OLMo-3.1-32B-Think"]
-    _default_phase = os.environ.get("CHESS_NB_PHASE", "OLMo-3.1-32B-Think").strip()
+    _default_phase = os.environ.get("CHESS_NB_PHASE", "OLMo-3.1-32B-Instruct").strip()
     if _default_phase not in PHASES:
-        _default_phase = "OLMo-3.1-32B-Think"
+        _default_phase = "OLMo-3.1-32B-Instruct"
 
     design_ui = mo.ui.dropdown(
         options=["engine-informed", "v1"],
@@ -604,8 +605,13 @@ def _(settings, slugify, work_dir):
     _suffix = ("_ei" if settings["is_ei"] else "") + ("_p9b" if _p9b else "")
     pilot_run_id = f"nb_pilot_mock{_suffix}" if _mock else f"nb_pilot_{_phase_slug}{_suffix}"
     belief_run_id = f"nb_belief_mock{_suffix}" if _mock else f"nb_belief_{_phase_slug}{_suffix}"
-    _think = settings["phase"] == "OLMo-3.1-32B-Think"
-    _gate_suffix = (f"{_suffix}_a6" if _think else f"{_suffix}_a5") if _p9b else _suffix
+    _phase = settings["phase"]
+    _amend = (
+        "_a7"
+        if _phase == "OLMo-3.1-32B-Instruct"
+        else ("_a6" if _phase == "OLMo-3.1-32B-Think" else "_a5")
+    )
+    _gate_suffix = f"{_suffix}{_amend}" if _p9b else _suffix
     gate_id = f"gate_nb_mock{_suffix}" if _mock else f"gate_{_phase_slug}{_gate_suffix}"
     pilot_config = work_dir / "configs" / f"{pilot_run_id}.yaml"
     belief_config = work_dir / "configs" / f"{belief_run_id}.yaml"
@@ -1006,7 +1012,7 @@ def _(
     if _p9b:
         _gate_data["ao_move_enum"] = True
         _gate_data["p_move_enum"] = True
-        if settings["phase"] == "OLMo-3.1-32B-Think":
+        if settings["phase"] in {"OLMo-3.1-32B-Think", "OLMo-3.1-32B-Instruct"}:
             _gate_data["ao_move_shortlist"] = True
             _gate_data["concurrency"] = 8
 
