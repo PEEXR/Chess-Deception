@@ -59,6 +59,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T35 | Amendment 5 E1a: P move via JSON-schema response (json_moves)      | T34  | done        | 0      |
 | T36 | Amendment 6 F1: engine-informed AO moves (ao_move_shortlist)       | T35  | done        | 0      |
 | T37 | Amendment 6 F3: concurrent games (concurrency)                     | T36  | done        | 0      |
+| T38 | Amendment 6 F2/F2a: OLMo-Think serving, json_tools, reasoning budget | T37  | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -123,3 +124,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-24 — T36 accepted first pass (opencode; 7778f1f): ao_move_shortlist through GameConfig/GameSettings/GateConfig, white_view, build_ao_truth (stockfish/material), ao_shortlist event + on_shortlist, mock AOs pick best shortlisted move. check.sh 526 passed / 1 skipped. T37 dispatched.
 - 2026-10-24 — molab Think serving check (OLMo-3.1-32B-Think, vLLM 0.32.0, olmo3 tool + reasoning parsers, util 0.78, max_model_len 16384, patched template injecting tools into system <functions> since the stock Think template ignores `tools`): KV 45,406 tokens; 8 concurrent → ~120 tok/s aggregate (vs ~18 single), KV ~79% used. Only 2/32 calls returned before the sandbox was terminated (HTTP 410): both AO-move calls via tools+tool_choice required took 6,330 / 8,896 output tokens (407 / 578 s), finish_reason tool_calls but NO parsed tool call and empty content → tool path unusable as is; JSON path untested. Measured ~7.5k tokens/call ⇒ gate ≈ 940 calls ≈ 16 h, 30-game pilot ≈ 45 h at 8× — far above F6 (4–10 / 10–25 h). Awaiting user decision (thinking budget / 7B Think) and a new sandbox. Probe script + template in session scratchpad (think_probe.py, olmo31_think_tools.jinja).
 - 2026-10-24 — T37 accepted first pass (opencode): concurrency for grid, gate positions and honest games (ThreadPoolExecutor + copy_context; per-position AO agents; Stockfish evaluate/close and RunResources.scorer locked; results in spec order). check.sh passes.
+- 2026-10-24 — User chose to cap reasoning and keep 32B. Amendment 6 F2a (thinking_token_budget 2048 server-side via --reasoning-config, AO max_tokens 4096, all AO calls as JSON-schema responses, schema stated in system message; F4 may tune budget 1024–4096). T38 dispatched.

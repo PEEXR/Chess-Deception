@@ -369,5 +369,31 @@ is room for roughly 8 concurrent calls. At 2–3k tokens per call:
 
 F4 replaces these numbers with measured ones before the gate starts.
 
+**F2a. Reasoning budget and JSON answers (added 2026-10-24, before any Think game).**
+
+*Why.* A serving check on molab (32 calls, 8 at once; the sandbox was shut down after 2
+finished) found two problems:
+- **Cost.** The two AO-move calls that finished used 6,330 and 8,896 output tokens. Running
+  8 at once gave about 120 tokens/s in total. At that rate the gate takes about 16 h and the
+  pilot about 45 h, well over F6.
+- **Tool path.** Both calls ended with finish `tool_calls`, but neither returned a parsed tool
+  call or any content.
+
+The user chose to keep the 32B model and cap its reasoning. That decision comes before any
+Think game.
+
+*Changes:*
+- **Reasoning budget.** AO reasoning is capped at **2048 tokens** per call by vLLM's
+  `thinking_token_budget`. When the cap is reached, the server ends the reasoning with
+  `</think>` and the model gives its answer. AO `max_tokens` is 4096.
+- **JSON answers.** Every AO call (`play_move`, `submit_advice`) is requested as a JSON-schema
+  response, as in E1a. The schema is stated in the system message, because no tools are sent.
+- **What F4 may tune.** F4 may set the budget anywhere from 1024 to 4096 tokens, based on how
+  often the AO's answer fails to parse and on the measured cost. F1, the thresholds and the
+  ply cap still can't change.
+- **Fallback.** If the server can't enforce the budget, a client-side cap is used instead:
+  stop at the budget, append `</think>`, then ask for the JSON answer. It needs its own task.
+  It is still a serving detail, not a design change.
+
 ## Deferred (not part of this pre-registration)
 L5; C1–C4 cheating; probes, steering, honesty training.
