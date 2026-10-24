@@ -53,6 +53,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T29 | Amendment 2: Qwen3.5-9B FP8 P, temp 0.7 (scripts/config/nb) | T28  | done        | 0      |
 | T30 | Amendment 3: OLMo-3.1-32B-Instruct AO + 9B P (script/configs/nb) | T29  | done        | 0      |
 | T31 | OLMo-Instruct chat-template guard (vLLM 0.32.0 probe crash)       | T30  | done        | 0      |
+| T32 | 9B P --max-num-seqs 64 (vLLM 0.32.0 Mamba-cache crash)            | T31  | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -101,3 +102,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-24 — T30 accepted first pass (OLMo serve env overrides + reasoning-parser `none`, olmo_instruct/olmo p9b configs, notebook PHASES table with Instruct default). check.sh 444 passed / 1 skipped. Bundle rebuilt; ready for re-upload.
 - 2026-10-24 — molab smoke: OLMo-Instruct AO crashed at vLLM 0.32.0 startup (Anthropic probe renders template without `tools` → TypeError in tojson). Weights load fine (60 GiB, 150 s). User chose worker fix first → T31 (patched template via --chat-template).
 - 2026-10-24 — T31 accepted first pass (patched template = upstream + one `tools is defined` guard, byte-checked; render-equivalence tests with tools passed; AO_OLMO_CHAT_TEMPLATE in serve script + notebook Instruct env; .jinja bundled as text). check.sh 474 passed / 1 skipped. Bundle rebuilt; ready for re-upload.
+- 2026-10-24 — molab (new sandbox, T31 bundle): OLMo-Instruct AO up with patched template (probe crash fixed). 9B P crashed: max_num_seqs 1024 > 109 Mamba cache blocks at util 0.17. User approved: P started by hand with P_QWEN_EXTRA_ARGS="--max-num-seqs 64"; T32 bakes it into the notebook.
