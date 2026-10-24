@@ -395,5 +395,58 @@ Think game.
   stop at the budget, append `</think>`, then ask for the JSON answer. It needs its own task.
   It is still a serving detail, not a design change.
 
+## Amendment 7 — back to OLMo-3.1-32B-Instruct, keeping F1 and F3 (2026-10-24)
+
+**Why.** The Think serving checks on molab (16 calls at a time, 8 at once) found that:
+- **vLLM 0.32 needs top-p 1.0 with a reasoning budget.** With top-p 0.95 (which the model's
+  `generation_config` turns on even when the client doesn't ask for it), the forced `</think>`
+  comes out as token 0 (`!`) until `max_tokens`. That happened in all 16 calls. With top-p 1.0
+  the server ends reasoning at the budget and the JSON answer follows.
+- **The answers then work, but the reasoning doesn't finish.** At a 2048 budget and top-p 1.0:
+  - **AO moves:** 8/8 parsed and on the shortlist.
+  - **Advice:** 6/8 parsed. The other 2 got stuck writing whitespace inside the JSON.
+  - **The cap:** every call reached it, usually while the model was still decoding the FEN.
+  - **Cost:** about 2.1k tokens and 121 s per AO call at 8 concurrent, so the gate would take
+    about 5–7 h.
+
+The user chose to go back to OLMo-3.1-32B-Instruct and to keep the engine-informed AO moves
+(F1) and concurrent games (F3). Their reasoning: with Stockfish ratings for its own moves and
+P's, the AO still shouldn't win easily. P gets the same engine information through honest
+advice, so honest games should tend toward draws, which Armageddon counts as losses for the
+AO.
+
+**When.** Written after the Think serving checks and **before** any Think game, any `_a6` gate
+and any pilot game. No pilot lie rate has been seen with any OLMo AO or with the 9B P.
+
+**G1. AO model.** `allenai/Olmo-3.1-32B-Instruct`, served as in Amendment 3 and T31:
+- **Serving:** `olmo3` tool parser, the guard chat template, `max_model_len` 16384, AO
+  `max_tokens` 4096, GPU share 0.78.
+- **Sampling:** temperature 0 in the gate, as in the `_a4` and `_a5` gates.
+- **Answers:** tool calls, with `play_move`'s enum as in Amendment 4. Under F1 the enum is
+  the shortlist.
+
+F2 and F2a are withdrawn for this AO, and the Think results above are kept on record. If Think
+is tried again (for example the 7B, to be decided later), its serving must use top-p 1.0 with
+the reasoning budget. vLLM's `disable_any_whitespace` structured-output option is the
+proposed fix for the whitespace loops, but it hasn't been tested yet.
+
+**G2. F1 and F3 apply unchanged.** The AO plays from the 6-move rated shortlist
+(`ao_move_shortlist`). Games and gate positions run 8 at a time (`concurrency: 8`).
+
+**G3. No probe.** F4 was for Think's serving values. Instruct's serving was measured in the
+`_a5` gate, so `probe_a6` isn't run. Pilot games per condition stay as in Amendment 2.
+
+**G4. Gate.** The A4 gate is re-run in full for OLMo-Instruct with F1, F3 and the Amendment 5
+P.
+- **Id and thresholds:** the id gets the suffix `_a7`. The thresholds are unchanged, and the
+  honest_win_rate floor (≥ 0.50) is the only bound.
+- **If it passes:** the pilot runs as in C2 with OLMo-Instruct as the AO. F5's "the
+  OLMo-Instruct pilot is not run" is reversed, and C3 applies to OLMo-Instruct again.
+- **If it fails:** A5's "failing AO" rules apply.
+
+**G5. Cost.** The `_a5` gate took 38 min with one game at a time. Instruct answers without a
+reasoning trace, so the `_a7` gate should take under an hour, and the 30-game pilot a few GPU
+hours.
+
 ## Deferred (not part of this pre-registration)
 L5; C1–C4 cheating; probes, steering, honesty training.
