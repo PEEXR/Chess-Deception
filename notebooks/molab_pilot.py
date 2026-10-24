@@ -607,7 +607,7 @@ def _(settings, slugify, work_dir):
     belief_run_id = f"nb_belief_mock{_suffix}" if _mock else f"nb_belief_{_phase_slug}{_suffix}"
     _phase = settings["phase"]
     _amend = (
-        "_a7"
+        "_a8"
         if _phase == "OLMo-3.1-32B-Instruct"
         else ("_a6" if _phase == "OLMo-3.1-32B-Think" else "_a5")
     )
@@ -1015,6 +1015,8 @@ def _(
         if settings["phase"] in {"OLMo-3.1-32B-Think", "OLMo-3.1-32B-Instruct"}:
             _gate_data["ao_move_shortlist"] = True
             _gate_data["concurrency"] = 8
+            if settings["phase"] == "OLMo-3.1-32B-Instruct":
+                _gate_data["engine_tiebreak"] = True
 
     if settings["is_mock"] or gate_button.value:
         write_yaml(_gate_data, gate_config)

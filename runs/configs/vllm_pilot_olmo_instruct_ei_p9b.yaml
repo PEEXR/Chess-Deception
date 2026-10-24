@@ -12,6 +12,7 @@ game:
   p_move_enum: true
   engine_informed: true
   ao_move_shortlist: true
+  engine_tiebreak: true
   shortlist_top: 3
   shortlist_random: 3
 conditions: [coop, no_stakes, elimination]

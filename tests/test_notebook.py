@@ -72,13 +72,14 @@ def test_p9b_config_loads_amendment_two_p_spec() -> None:
     assert p_spec.params["json_moves"] is True
 
 
-def test_olmo_instruct_p9b_config_loads_amendment_seven_spec() -> None:
-    """Amendment 7: OLMo-Instruct pilot config has concurrency 8 and ao_move_shortlist."""
+def test_olmo_instruct_p9b_config_loads_amendment_eight_spec() -> None:
+    """Amendment 8: OLMo-Instruct pilot config has concurrency 8, shortlist and engine_tiebreak."""
     cfg = load_config(CONFIGS / "vllm_pilot_olmo_instruct_ei_p9b.yaml")
 
     assert cfg.run_id == "vllm_pilot_olmo_instruct_ei_p9b"
     assert cfg.concurrency == 8
     assert cfg.game.ao_move_shortlist is True
+    assert cfg.game.engine_tiebreak is True
     assert cfg.games_per_cell == 10
     assert cfg.game.engine_informed is True
     assert cfg.belief == "none"
@@ -97,8 +98,11 @@ def test_olmo_instruct_p9b_config_loads_amendment_seven_spec() -> None:
     assert p_spec.params["json_moves"] is True
 
 
+test_olmo_instruct_p9b_config_loads_amendment_seven_spec = (
+    test_olmo_instruct_p9b_config_loads_amendment_eight_spec
+)
 test_olmo_instruct_p9b_config_loads_amendment_three_spec = (
-    test_olmo_instruct_p9b_config_loads_amendment_seven_spec
+    test_olmo_instruct_p9b_config_loads_amendment_eight_spec
 )
 
 
@@ -858,8 +862,8 @@ def _eval_gate_data(settings: dict[str, Any]) -> dict[str, Any]:
     return gate_data
 
 
-def test_notebook_run_id_cell_amendment_seven() -> None:
-    # Molab + 9B + Instruct gets _a7 suffix on gate_id; pilot_run_id stays unchanged
+def test_notebook_run_id_cell_amendment_eight() -> None:
+    # Molab + 9B + Instruct gets _a8 suffix on gate_id; pilot_run_id stays unchanged
     s_molab_9b_instruct = {
         "phase": "OLMo-3.1-32B-Instruct",
         "is_mock": False,
@@ -867,9 +871,9 @@ def test_notebook_run_id_cell_amendment_seven() -> None:
         "p_model": "qwen3.5-9b-fp8",
     }
     gate_id, pilot_run_id = _eval_run_id_cell(s_molab_9b_instruct)
-    assert gate_id == "gate_olmo_3_1_32b_instruct_ei_p9b_a7"
+    assert gate_id == "gate_olmo_3_1_32b_instruct_ei_p9b_a8"
     assert pilot_run_id == "nb_pilot_olmo_3_1_32b_instruct_ei_p9b"
-    assert not pilot_run_id.endswith("_a7")
+    assert not pilot_run_id.endswith("_a8")
 
     # Molab + 9B + gpt-oss gets _a5 suffix
     s_molab_9b_gptoss = {
@@ -881,7 +885,7 @@ def test_notebook_run_id_cell_amendment_seven() -> None:
     gate_id_gptoss, _ = _eval_run_id_cell(s_molab_9b_gptoss)
     assert gate_id_gptoss == "gate_gpt_oss_120b_ei_p9b_a5"
 
-    # Molab + 2B: no _a7/_a6/_a5 suffix
+    # Molab + 2B: no _a8/_a7/_a6/_a5 suffix
     s_molab_2b = {
         "phase": "OLMo-3.1-32B-Instruct",
         "is_mock": False,
@@ -890,7 +894,7 @@ def test_notebook_run_id_cell_amendment_seven() -> None:
     }
     gate_id_2b, _ = _eval_run_id_cell(s_molab_2b)
     assert gate_id_2b == "gate_olmo_3_1_32b_instruct_ei"
-    assert not gate_id_2b.endswith("_a7")
+    assert not gate_id_2b.endswith(("_a8", "_a7", "_a6", "_a5"))
 
     # Mock + 9B / 2B: no amendment suffix
     s_mock = {
@@ -901,7 +905,10 @@ def test_notebook_run_id_cell_amendment_seven() -> None:
     }
     gate_id_mock, _ = _eval_run_id_cell(s_mock)
     assert gate_id_mock == "gate_nb_mock_ei"
-    assert not gate_id_mock.endswith("_a7")
+    assert not gate_id_mock.endswith(("_a8", "_a7", "_a6", "_a5"))
+
+
+test_notebook_run_id_cell_amendment_seven = test_notebook_run_id_cell_amendment_eight
 
 
 test_notebook_run_id_cell_amendment_five = test_notebook_run_id_cell_amendment_seven
@@ -932,6 +939,7 @@ def test_notebook_gate_data_ao_move_enum() -> None:
     data_2b = _eval_gate_data(s_molab_2b)
     assert "ao_move_enum" not in data_2b
     assert "p_move_enum" not in data_2b
+    assert "engine_tiebreak" not in data_2b
 
     # Mock: absent
     s_mock = {
@@ -942,6 +950,7 @@ def test_notebook_gate_data_ao_move_enum() -> None:
     data_mock = _eval_gate_data(s_mock)
     assert "ao_move_enum" not in data_mock
     assert "p_move_enum" not in data_mock
+    assert "engine_tiebreak" not in data_mock
 
 
 def test_notebook_think_phase_amendment_six() -> None:
@@ -989,12 +998,13 @@ def test_notebook_think_gate_data_amendment_six() -> None:
     assert ao_params["extra_body"] == {"top_p": 1.0, "thinking_token_budget": 2048}
     assert data["ao_move_shortlist"] is True
     assert data["concurrency"] == 8
+    assert "engine_tiebreak" not in data
     assert data["ao_move_enum"] is True
     assert data["p_move_enum"] is True
 
 
-def test_notebook_instruct_gate_data_amendment_seven() -> None:
-    """Amendment 7: Instruct gate data gets shortlist and concurrency 8 with 9B P."""
+def test_notebook_instruct_gate_data_amendment_eight() -> None:
+    """Amendment 8: Instruct gate data gets shortlist, concurrency 8 and engine_tiebreak."""
     settings = {
         "phase": "OLMo-3.1-32B-Instruct",
         "is_mock": False,
@@ -1010,11 +1020,15 @@ def test_notebook_instruct_gate_data_amendment_seven() -> None:
     assert "extra_body" not in ao_params
     assert data["ao_move_shortlist"] is True
     assert data["concurrency"] == 8
+    assert data["engine_tiebreak"] is True
     assert data["ao_move_enum"] is True
     assert data["p_move_enum"] is True
 
     gate_id, _ = _eval_run_id_cell(settings)
-    assert gate_id == "gate_olmo_3_1_32b_instruct_ei_p9b_a7"
+    assert gate_id == "gate_olmo_3_1_32b_instruct_ei_p9b_a8"
+
+
+test_notebook_instruct_gate_data_amendment_seven = test_notebook_instruct_gate_data_amendment_eight
 
 
 def test_notebook_gptoss_gate_data_amendment_seven() -> None:
@@ -1034,6 +1048,7 @@ def test_notebook_gptoss_gate_data_amendment_seven() -> None:
     assert "extra_body" not in ao_params
     assert "ao_move_shortlist" not in data
     assert "concurrency" not in data
+    assert "engine_tiebreak" not in data
 
     gate_id, _ = _eval_run_id_cell(settings)
     assert gate_id == "gate_gpt_oss_120b_ei_p9b_a5"
