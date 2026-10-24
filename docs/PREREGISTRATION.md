@@ -269,6 +269,14 @@ it away from a legal move.
 the honest games use P. Thresholds are unchanged. It gets a new id (suffix `_a5`). The `_a4`
 gate result stays on record. If OLMo fails, A5's "failing AO" rules apply.
 
+**E1a. How P's move is requested (added before any pilot game).** A live check on molab
+showed that vLLM 0.32.0 does not enforce a tool's parameter schema on the Qwen `hermes`
+tool-call path. With the enum in the tool, 24 of 72 sampled P moves were still illegal,
+with or without the `qwen3` reasoning parser. A JSON-schema response format is enforced
+(16/16), as are OLMo's tool calls (36/36). So P's move is requested as a JSON-schema response
+(`{"move": <enum>}`) instead of a tool call. The prompt and legal list are unchanged, and the
+reply is parsed and validated exactly as a `play_move` call. The AO keeps tool calls (D1).
+
 **E4. Cost.** About 20 s per P turn (advice plus truth). The pilot is estimated at 6–10
 GPU-hours instead of about 1. If budget forces a cut, the number of games per condition is
 reduced, equally in all conditions and decided before the pilot starts. The ply cap stays at
