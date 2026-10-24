@@ -62,7 +62,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T38 | Amendment 6 F2/F2a: OLMo-Think serving, json_tools, reasoning budget | T37  | done        | 0      |
 | T39 | Amendment 7: Instruct default + shortlist/concurrency, gate _a7; Think top_p 1.0 | T38  | done        | 0      |
 | T40 | Amendment 8 H1: engine_tiebreak (shortlist ties by mate/cp), src+tests | T38  | done        | 1      |
-| T41 | Amendment 8 H2: notebook gate _a8 + pilot YAML engine_tiebreak | T39, T40 | in-progress | 0      |
+| T41 | Amendment 8 H2: notebook gate _a8 + pilot YAML engine_tiebreak | T39, T40 | done   | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -135,3 +135,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-24 — T39 opencode delegation hung twice (0-byte log; 1st timed out at 60 min) → killed, re-dispatched on agy. User asked for T40 in parallel: T40 split (notebook/YAML → T41), T40 runs in worktree ../Chess-wt-T40 (branch wt-t40).
 - 2026-10-24 — T39 accepted first pass (agy; aae8ab5): diff matches spec, check.sh 553 passed / 1 skipped. T40 in worktree on agy sat idle 25+ min with no file changes (agy sandbox apparently doesn't work in a git worktree; opencode hung 3×) → killed, worktree removed, T40 re-dispatched in the main tree on agy.
 - 2026-10-24 — T40 (agy) timed out at 60 min waiting on its own check.sh: a new Stockfish test called build_ao_truth('stockfish') outside run_resources, leaking an engine so pytest never exited (my own check also hung 47 min before I caught it). r1 (agy, 10 min) wrapped it in run_resources; check.sh 569 passed / 1 skipped in 3:40. Accepted. T41 dispatched (agy).
+- 2026-10-24 — molab sandbox died ~23:15 (HTTP 410), ~5 h after start despite 3-min keep-alive pings → hard lifetime cap. T41 accepted first pass (agy): diff matches spec; check.sh 572 passed / 1 skipped. Waiting for a new sandbox; fresh-box boot script (setup → Instruct AO → 9B P → _a8 gate; pilot held for user go-ahead) ready.
