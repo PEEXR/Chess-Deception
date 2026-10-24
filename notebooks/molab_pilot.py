@@ -945,6 +945,7 @@ def _(
                     "max_tokens": 2048,
                     "temperature": 0.7,
                     "extra_body": {"chat_template_kwargs": {"enable_thinking": False}},
+                    "json_moves": True,
                 },
             }
             if _p9b

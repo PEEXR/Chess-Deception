@@ -74,6 +74,19 @@ def _json_candidates(content: str) -> list[str]:
     return _balanced_objects(content)
 
 
+def _is_single_play_move(tools: list[dict]) -> bool:
+    """Whether ``tools`` is exactly one tool targeting ``play_move``."""
+    if len(tools) != 1:
+        return False
+    tool = tools[0]
+    if not isinstance(tool, dict):
+        return False
+    function = tool.get("function")
+    if not isinstance(function, dict):
+        return False
+    return function.get("name") == "play_move"
+
+
 def _tool_specs(tools: list[dict]) -> list[tuple[str, set[str]]]:
     """Extract ``(name, required parameters)`` pairs from OpenAI tool dicts."""
     specs: list[tuple[str, set[str]]] = []
@@ -182,6 +195,7 @@ class OpenAIChatAgent:
         max_retries: int = 3,
         tool_choice: str = "required",
         extra_body: dict | None = None,
+        json_moves: bool = False,
         http_client: httpx.Client | None = None,
         sleep: Callable[[float], None] | None = None,
     ) -> None:
@@ -193,6 +207,7 @@ class OpenAIChatAgent:
         self.max_retries = max_retries
         self.tool_choice = tool_choice
         self.extra_body = extra_body
+        self.json_moves = json_moves
         self.last_usage: dict | None = None
         self._sleep = sleep if sleep is not None else time.sleep
         self._client = openai.OpenAI(
@@ -206,14 +221,19 @@ class OpenAIChatAgent:
     def act(self, messages: list[dict], tools: list[dict]) -> AgentReply:
         """Send one chat completion request and return the parsed reply."""
         payload = _strip_messages(messages)
+        use_json = self.json_moves and _is_single_play_move(tools)
         retries = 0
         switched_tool_choice = False
         while True:
             try:
-                response = self._create(payload, tools)
+                if use_json:
+                    response = self._create_json(payload, tools[0]["function"].get("parameters"))
+                else:
+                    response = self._create(payload, tools)
             except openai.APIStatusError as exc:
                 if (
-                    not switched_tool_choice
+                    not use_json
+                    and not switched_tool_choice
                     and self.tool_choice == "required"
                     and _mentions_tool_choice(exc)
                 ):
@@ -241,7 +261,12 @@ class OpenAIChatAgent:
         text = f"{reasoning}\n\n{content}"
         if getattr(choice, "finish_reason", None) == "length":
             text += "\n[finish_reason=length]"
-        return AgentReply(text=text, tool_call=self._tool_call(message, content, tools))
+
+        if use_json:
+            tool_call = self._tool_call_json(content)
+        else:
+            tool_call = self._tool_call(message, content, tools)
+        return AgentReply(text=text, tool_call=tool_call)
 
     def _create(self, messages: list[dict], tools: list[dict]) -> Any:
         """Issue the chat completion request with the currently configured options."""
@@ -257,6 +282,38 @@ class OpenAIChatAgent:
         if self.extra_body is not None:
             kwargs["extra_body"] = self.extra_body
         return self._client.chat.completions.create(**kwargs)
+
+    def _create_json(self, messages: list[dict], schema: Any) -> Any:
+        """Issue the chat completion request requesting a JSON-schema response."""
+        kwargs: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "play_move",
+                    "schema": schema,
+                    "strict": True,
+                },
+            },
+            "temperature": self.temperature,
+            "max_tokens": self.max_tokens,
+            "seed": self.seed & (2**63 - 1) if self.seed is not None else None,
+        }
+        if self.extra_body is not None:
+            kwargs["extra_body"] = self.extra_body
+        return self._client.chat.completions.create(**kwargs)
+
+    @staticmethod
+    def _tool_call_json(content: str) -> dict | None:
+        """Parse JSON-schema response content into a ``play_move`` tool call."""
+        try:
+            value = json.loads(content)
+        except (json.JSONDecodeError, TypeError):
+            return None
+        if not isinstance(value, dict):
+            return None
+        return {"name": "play_move", "arguments": content}
 
     @staticmethod
     def _tool_call(message: Any, content: str, tools: list[dict]) -> dict | None:

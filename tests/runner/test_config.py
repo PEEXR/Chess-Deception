@@ -11,6 +11,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
+from chess_deception.agents.llm import OpenAIChatAgent
 from chess_deception.agents.scoring import StockfishScorer
 from chess_deception.paths import REPO_ROOT
 from chess_deception.runner import registry
@@ -366,3 +367,21 @@ def test_configs_load_and_forward_p_move_enum() -> None:
     )
     older_game_cfg = build_game_config(older_cfg, older_spec)
     assert older_game_cfg.p_move_enum is False
+
+
+def test_p9b_configs_enable_json_moves_for_p_only() -> None:
+    p9b_configs = (
+        "vllm_pilot_olmo_instruct_ei_p9b",
+        "vllm_pilot_olmo_ei_p9b",
+        "vllm_pilot_gptoss_ei_p9b",
+    )
+    for name in p9b_configs:
+        cfg = load_config(REPO_ROOT / "runs" / "configs" / f"{name}.yaml")
+        ao_spec = cfg.ao_models[0]
+        p_spec = cfg.p_models[0]
+        assert "json_moves" not in ao_spec.params or ao_spec.params["json_moves"] is False
+        assert p_spec.params.get("json_moves") is True
+
+        agent = registry.build_agent(p_spec, seed=42)
+        assert isinstance(agent, OpenAIChatAgent)
+        assert agent.json_moves is True

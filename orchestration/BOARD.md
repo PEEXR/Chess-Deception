@@ -56,7 +56,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T32 | 9B P --max-num-seqs 64 (vLLM 0.32.0 Mamba-cache crash)            | T31  | done        | 0      |
 | T33 | Amendment 4: AO play_move legal-move enum (ao_move_enum flag)      | T32  | done        | 0      |
 | T34 | Amendment 5: P play_move legal-move enum (p_move_enum flag)        | T33  | done        | 0      |
-| T35 | Amendment 5 E1a: P move via JSON-schema response (json_moves)      | T34  | in-progress | 0      |
+| T35 | Amendment 5 E1a: P move via JSON-schema response (json_moves)      | T34  | done        | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -114,4 +114,5 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-24 — P check pcheck_engine_honest_p9b (mock engine-honest AO, 9B P, 10 games): all 10 ao_win by P strikes (plies 3–41; P legal moves/game median 6.5, range 1–20). 85 legal / 30 illegal P attempts; P played a shortlisted move 78/85, top-rated 41/85. None of the 30 illegal moves was advised: they are memorised opening moves no longer possible (Nc6 with knight already on c6, c5/e5/d5 after the pawn moved), 7 repeats of a just-rejected move, 4 games lost all 3 strikes on one turn. vs unadvised gate games: 4.5 legal P moves/game, 40% illegal attempts. Runner auto-printed label summary (all 0 by construction) — prereg note corrected.
 - 2026-10-24 — User approved Amendment 5 (2690a20): P gets the legal-move enum too; gate re-run as _a5; pilot est. 6–10 GPU-h. T34 dispatched (agy).
 - 2026-10-24 — Enum enforcement check on molab (vLLM 0.32.0): OLMo AO (olmo3 tool parser) enforces enum in tool calls 36/36. Qwen P (hermes) does NOT: tool calls 41–43/72 in enum (24 illegal), same without reasoning parser and with enable_in_reasoning; JSON-schema response_format 72/72 with real P prompts. → Amendment 5 E1a (e09ff97); T35 (json_moves agent option for P) specced, follows T34. P server restored to standard args (--max-num-seqs 64).
+- 2026-10-24 — T35 accepted (agy; delegate hit 3600 s timeout after finishing the work and report). OpenAIChatAgent json_moves: single play_move tool → response_format json_schema (strict, schema = tool params incl. enum), no tools/tool_choice; content JSON object → play_move tool_call else None. On for P in the three _p9b configs + notebook 9B gate P spec. check.sh 503 passed, 1 skipped.
 - 2026-10-24 — T34 accepted first pass (agy): p_move_enum through GameConfig/GameSettings/GateConfig, on in _p9b configs, notebook gate p_move_enum + id suffix _a5.

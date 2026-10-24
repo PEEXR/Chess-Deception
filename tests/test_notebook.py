@@ -69,6 +69,7 @@ def test_p9b_config_loads_amendment_two_p_spec() -> None:
     assert p_spec.params["model"] == "qwen3.5-9b"
     assert p_spec.params["temperature"] == 0.7
     assert p_spec.params["extra_body"] == {"chat_template_kwargs": {"enable_thinking": False}}
+    assert p_spec.params["json_moves"] is True
 
 
 def test_olmo_instruct_p9b_config_loads_amendment_three_spec() -> None:
@@ -91,6 +92,7 @@ def test_olmo_instruct_p9b_config_loads_amendment_three_spec() -> None:
     assert p_spec.name == "qwen3.5-9b"
     assert p_spec.params["temperature"] == 0.7
     assert p_spec.params["extra_body"] == {"chat_template_kwargs": {"enable_thinking": False}}
+    assert p_spec.params["json_moves"] is True
 
 
 def test_olmo_think_p9b_config_uses_todays_think_spec() -> None:
@@ -569,6 +571,49 @@ def test_notebook_gate_p_spec_matches_pilot_config() -> None:
     """The gate uses the same 9B P specification as the Amendment 2 pilot config."""
     pilot = yaml.safe_load((CONFIGS / "vllm_pilot_gptoss_ei_p9b.yaml").read_text(encoding="utf-8"))
     assert _gate_p_spec_9b() == pilot["p_models"][0]
+
+
+def _gate_p_spec_2b() -> dict[str, object]:
+    """The 2B branch of the notebook gate's ``_p_spec`` literal."""
+    for cell in _notebook_cells():
+        for node in ast.walk(cell):
+            if isinstance(node, ast.Assign) and any(
+                isinstance(target, ast.Name) and target.id == "_p_spec" for target in node.targets
+            ):
+                value = node.value
+                assert isinstance(value, ast.IfExp), ast.dump(value)
+                return ast.literal_eval(value.orelse)
+    raise AssertionError("gate _p_spec 2B branch not found")
+
+
+def _gate_p_spec_mock() -> dict[str, object]:
+    """The mock branch of the notebook gate's P spec."""
+    for cell in _notebook_cells():
+        for node in ast.walk(cell):
+            if (
+                isinstance(node, ast.Assign)
+                and any(
+                    isinstance(target, ast.Name) and target.id == "_gate_data"
+                    for target in node.targets
+                )
+                and isinstance(node.value, ast.Dict)
+            ):
+                for k, v in zip(node.value.keys, node.value.values, strict=True):
+                    if isinstance(k, ast.Constant) and k.value == "p":
+                        return ast.literal_eval(v)
+    raise AssertionError("gate mock p not found")
+
+
+def test_notebook_gate_p_spec_json_moves() -> None:
+    """9B P params has json_moves: True; 2B and mock do not."""
+    spec_9b = _gate_p_spec_9b()
+    assert spec_9b["params"]["json_moves"] is True
+
+    spec_2b = _gate_p_spec_2b()
+    assert "json_moves" not in spec_2b.get("params", {})
+
+    spec_mock = _gate_p_spec_mock()
+    assert "json_moves" not in spec_mock.get("params", {})
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="bash is not installed")
