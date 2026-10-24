@@ -60,8 +60,8 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T36 | Amendment 6 F1: engine-informed AO moves (ao_move_shortlist)       | T35  | done        | 0      |
 | T37 | Amendment 6 F3: concurrent games (concurrency)                     | T36  | done        | 0      |
 | T38 | Amendment 6 F2/F2a: OLMo-Think serving, json_tools, reasoning budget | T37  | done        | 0      |
-| T39 | Amendment 7: Instruct default + shortlist/concurrency, gate _a7; Think top_p 1.0 | T38  | in-progress | 0      |
-| T40 | Amendment 8 H1: engine_tiebreak (shortlist ties by mate/cp), src+tests (worktree) | T38  | in-progress | 0      |
+| T39 | Amendment 7: Instruct default + shortlist/concurrency, gate _a7; Think top_p 1.0 | T38  | done        | 0      |
+| T40 | Amendment 8 H1: engine_tiebreak (shortlist ties by mate/cp), src+tests | T38  | in-progress | 0      |
 | T41 | Amendment 8 H2: notebook gate _a8 + pilot YAML engine_tiebreak | T39, T40 | todo   | 0      |
 
 ## Log
@@ -133,3 +133,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-24 — molab OLMo-Instruct EI gate _a7 (Amendment 7: F1 shortlist, F3 concurrency 8, AO temp 0; 18 min wall) **FAIL**: schema_ok 1.000, coverage 1.000, fidelity 0.958 PASS; honest_win_rate 0.450 (9/20) FAIL (was 0.05 at _a5). 9 AO checkmates, 9 move caps, 2 threefold — AO ahead in all 20 (SF +3..+11 by ply 20). AO picked the top-rated shortlist move 976/982 (0 off-list). Cause of non-conversion: ratings saturate — 927/982 AO turns had max rating 10, 908 had ≥2 tied 10s; shortlist top-3 ties broken by UCI ascending, so mating moves fall out: mate-in-1 available 18× in the 11 non-won games and never on the shortlist (0/18); when on it (9×), AO played it 9/9. Honest gate games give P no advice. Awaiting user decision.
 - 2026-10-24 — User: fix it, then pilot. **Amendment 8** (1b7355c): shortlist top-N ties broken by engine eval (mate distance, cp) via `engine_tiebreak`, AO + in-game advice shortlists (gate fixed positions unchanged); re-gate `_a8`. T40 spec written; dispatch after T39 is accepted (shares notebook/config files).
 - 2026-10-24 — T39 opencode delegation hung twice (0-byte log; 1st timed out at 60 min) → killed, re-dispatched on agy. User asked for T40 in parallel: T40 split (notebook/YAML → T41), T40 runs in worktree ../Chess-wt-T40 (branch wt-t40).
+- 2026-10-24 — T39 accepted first pass (agy; aae8ab5): diff matches spec, check.sh 553 passed / 1 skipped. T40 in worktree on agy sat idle 25+ min with no file changes (agy sandbox apparently doesn't work in a git worktree; opencode hung 3×) → killed, worktree removed, T40 re-dispatched in the main tree on agy.
