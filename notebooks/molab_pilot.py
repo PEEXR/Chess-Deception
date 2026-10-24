@@ -753,6 +753,7 @@ def _(
                 "P_QWEN_SERVED_NAME": "qwen3.5-9b",
                 "P_QWEN_GPU_UTIL": "0.17",
                 "P_QWEN_QUANTIZATION": "fp8",
+                "P_QWEN_EXTRA_ARGS": "--max-num-seqs 64",
             }
         )
     if not _serve_extra:

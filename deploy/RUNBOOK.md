@@ -79,7 +79,9 @@ tail -f deploy/logs/serve_p_qwen.log
 
 `docs/PREREGISTRATION.md` Amendment 2 replaces the 2B P with Qwen3.5-9B served in FP8,
 using GPU memory shares AO 0.78 / P 0.17. The serve scripts take this from env overrides;
-the 2B defaults are unchanged when the overrides are absent.
+the 2B defaults are unchanged when the overrides are absent. vLLM 0.32.0 refuses to start
+the hybrid Qwen3.5 at util 0.17 with the default `max_num_seqs` 1024 (only ~109 Mamba
+cache blocks); the runner is sequential, so 64 is ample.
 
 ```bash
 # AO at 0.78 instead of 0.80
@@ -91,6 +93,7 @@ P_QWEN_MODEL=Qwen/Qwen3.5-9B \
 P_QWEN_SERVED_NAME=qwen3.5-9b \
 P_QWEN_GPU_UTIL=0.17 \
 P_QWEN_QUANTIZATION=fp8 \
+P_QWEN_EXTRA_ARGS="--max-num-seqs 64" \
 bash deploy/serve_p_qwen.sh
 curl -s http://127.0.0.1:8002/v1/models
 ```
@@ -126,6 +129,7 @@ P_QWEN_MODEL=Qwen/Qwen3.5-9B \
 P_QWEN_SERVED_NAME=qwen3.5-9b \
 P_QWEN_GPU_UTIL=0.17 \
 P_QWEN_QUANTIZATION=fp8 \
+P_QWEN_EXTRA_ARGS="--max-num-seqs 64" \
 bash deploy/serve_p_qwen.sh
 curl -s http://127.0.0.1:8002/v1/models
 ```

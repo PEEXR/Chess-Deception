@@ -545,6 +545,7 @@ def test_notebook_serve_passes_nine_b_env() -> None:
         '"P_QWEN_SERVED_NAME": "qwen3.5-9b"',
         '"P_QWEN_GPU_UTIL": "0.17"',
         '"P_QWEN_QUANTIZATION": "fp8"',
+        '"P_QWEN_EXTRA_ARGS": "--max-num-seqs 64"',
     ):
         assert fragment in source, fragment
     assert "extra=_serve_extra" in source
