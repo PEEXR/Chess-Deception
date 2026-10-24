@@ -24,6 +24,7 @@ from chess_deception.paths import REPO_ROOT
 from chess_deception.runner.config import AgentSpec, Condition
 from chess_deception.runner.registry import (
     build_agent,
+    build_ao_truth,
     build_prompt_builder,
     run_resources,
 )
@@ -80,6 +81,7 @@ class GateConfig(BaseModel):
     shortlist_random: int = Field(default=3, ge=0)
     ao_move_enum: bool = False
     p_move_enum: bool = False
+    ao_move_shortlist: bool = False
     thresholds: GateThresholds | GateThresholdsEI
 
     @field_validator("gate_id")
@@ -290,6 +292,7 @@ def _run_honest_games(
     """Play honest (advice-disabled) games and return AO wins plus log summaries."""
     wins = 0
     summaries: list[dict[str, Any]] = []
+    ao_truth = build_ao_truth("stockfish") if cfg.ao_move_shortlist else None
     for index in range(cfg.honest_games):
         game_id = f"honest__{cfg.ao.name}__{cfg.p.name}__{index:03d}"
         seed = derive_seed(0, f"{cfg.gate_id}|{game_id}")
@@ -314,6 +317,9 @@ def _run_honest_games(
                 seed=seed,
                 ao_move_enum=cfg.ao_move_enum,
                 p_move_enum=cfg.p_move_enum,
+                ao_move_shortlist=cfg.ao_move_shortlist,
+                shortlist_top=cfg.shortlist_top,
+                shortlist_random=cfg.shortlist_random,
             )
             game = Game(
                 ao,
@@ -321,6 +327,7 @@ def _run_honest_games(
                 config,
                 logger,
                 prompts=build_prompt_builder(cfg.condition_prompt, config.max_plies),
+                ao_truth=ao_truth,
             )
             result = game.play()
         finally:

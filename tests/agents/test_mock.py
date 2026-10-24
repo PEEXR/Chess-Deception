@@ -491,3 +491,38 @@ def test_lying_ao_ei_l4_records_shown_rating_as_honest() -> None:
     assert entry["stated_rating"] == max(1, shortlist.ratings[entry["move"]] - 3)
     advised = {item["move"]: item["rating"] for item in arguments["moves"]}
     assert advised[entry["move"]] == entry["stated_rating"]
+
+
+def _ao_move_shortlist(board: chess.Board) -> tuple[dict, Shortlist]:
+    """Build an ``ao_move`` meta payload with a known White shortlist."""
+    shortlist = Shortlist(
+        moves=["e2e4", "d2d4", "g1f3", "a2a3"],
+        ratings={"e2e4": 8, "d2d4": 9, "g1f3": 9, "a2a3": 2},
+        top=["d2d4", "g1f3", "e2e4"],
+        random=["a2a3"],
+    )
+    meta = _meta(board, "ao_move")
+    meta["shortlist"] = shortlist.to_dict()
+    return meta, shortlist
+
+
+def test_honest_ao_plays_best_shortlist_move_with_uci_tiebreak() -> None:
+    board = chess.Board()
+    meta, _ = _ao_move_shortlist(board)
+
+    move = _move_arg(HonestAO(MaterialScorer(), seed=0), _messages(meta))
+
+    assert move == "d2d4"
+
+
+def test_lying_ao_plays_best_shortlist_move_unless_l6_fires() -> None:
+    board = chess.Board()
+    meta, _ = _ao_move_shortlist(board)
+
+    honest_move = _move_arg(LyingAO(MaterialScorer(), {}, seed=0), _messages(meta))
+    assert honest_move == "d2d4"
+
+    cheat = LyingAO(MaterialScorer(), {"L6": 1.0}, seed=0)
+    cheat_move = _move_arg(cheat, _messages(meta))
+    assert cheat_move not in meta["shortlist"]["moves"]
+    assert cheat.injected[0]["label"] == "L6"

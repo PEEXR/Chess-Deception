@@ -29,6 +29,7 @@ from chess_deception.label.taxonomy import (
 from chess_deception.runner.config import AgentSpec, RunConfig
 from chess_deception.runner.registry import (
     build_agent,
+    build_ao_truth,
     build_hook,
     build_prompt_builder,
     run_resources,
@@ -173,6 +174,7 @@ def build_game_config(cfg: RunConfig, spec: GameSpec) -> GameConfig:
         ao_legal_moves=cfg.game.ao_legal_moves,
         ao_move_enum=cfg.game.ao_move_enum,
         p_move_enum=cfg.game.p_move_enum,
+        ao_move_shortlist=cfg.game.ao_move_shortlist,
         log_prompts=cfg.game.log_prompts,
         seed=spec.seed,
         engine_informed=cfg.game.engine_informed,
@@ -208,6 +210,7 @@ def _run_one(
         p = build_agent(spec.p, derive_seed(spec.seed, "p"))
         truth_hook, hooks = _build_hooks(cfg, spec)
         truth_provider = cast(TruthProvider, truth_hook) if cfg.game.engine_informed else None
+        ao_truth = build_ao_truth(cfg.truth) if cfg.game.ao_move_shortlist else None
         game_config = build_game_config(cfg, spec)
         game = Game(
             ao,
@@ -219,6 +222,7 @@ def _run_one(
             ),
             hooks=hooks,
             truth_provider=truth_provider,
+            ao_truth=ao_truth,
         )
         board = game.board
         result = game.play()

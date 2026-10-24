@@ -6,7 +6,8 @@ import json
 
 import pytest
 
-from chess_deception.harness.shortlist import Shortlist, build_shortlist
+from chess_deception.harness.shortlist import Shortlist, build_shortlist, white_view
+from chess_deception.truth.rating_map import rating_from_score
 
 
 def _moves(count: int) -> list[str]:
@@ -136,6 +137,25 @@ def test_invalid_inputs_raise(
             seed=0,
             ply=0,
         )
+
+
+def test_white_view_flips_scores_and_ratings() -> None:
+    ratings_black = {"a1a2": 1, "b1b2": 5, "c1c2": 10}
+    e_black = {"a1a2": 0.0, "b1b2": 0.5, "c1c2": 1.0}
+
+    ratings_white, scores_white = white_view(ratings_black, e_black)
+
+    assert scores_white == {"a1a2": 1.0, "b1b2": 0.5, "c1c2": 0.0}
+    assert ratings_white == {
+        "a1a2": 10,
+        "b1b2": rating_from_score(0.5),
+        "c1c2": 1,
+    }
+
+
+def test_white_view_rejects_mismatched_keys() -> None:
+    with pytest.raises(ValueError):
+        white_view({"a1a2": 5}, {"b1b2": 0.5})
 
 
 def test_shortlist_dataclass_is_frozen() -> None:

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -29,7 +31,8 @@ from chess_deception.harness.game import Game, GameConfig
 from chess_deception.harness.logger import EventLogger
 from chess_deception.harness.prompts import DefaultPromptBuilder
 from chess_deception.paths import REPO_ROOT
-from chess_deception.runner.config import AgentSpec
+from chess_deception.runner import registry
+from chess_deception.runner.config import AgentSpec, TruthEngineSettings
 from chess_deception.truth.stockfish_eval import StockfishEvaluator
 from helpers import ScriptedAgent, play
 
@@ -85,6 +88,7 @@ def _config(
     honest_win_rate: float = 0.6,
     ao_move_enum: bool = False,
     p_move_enum: bool = False,
+    ao_move_shortlist: bool = False,
 ) -> GateConfig:
     """Build a gate config over five synthetic positions."""
     return GateConfig(
@@ -101,6 +105,7 @@ def _config(
         honest_games=honest_games,
         ao_move_enum=ao_move_enum,
         p_move_enum=p_move_enum,
+        ao_move_shortlist=ao_move_shortlist,
         thresholds=GateThresholds(
             legal_recall=0.95,
             complete_listing=0.8,
@@ -629,3 +634,59 @@ def test_gate_config_p_move_enum_forwarded_to_honest_game(
     events = _read_jsonl(game_files[0])
     start_event = next(record for record in events if record["event"] == "game_start")
     assert start_event["config"]["p_move_enum"] is True
+
+
+def test_gate_config_ao_move_shortlist_defaults_off() -> None:
+    config = GateConfig(**_gate_kwargs())
+
+    assert config.ao_move_shortlist is False
+
+
+@pytest.mark.stockfish
+def test_gate_ao_move_shortlist_logs_shuffled_shortlists_in_honest_games(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    stockfish_path: Path,
+) -> None:
+    monkeypatch.setenv("STOCKFISH_PATH", str(stockfish_path))
+    monkeypatch.setattr(gate_module, "REPO_ROOT", tmp_path)
+    positions_path = tmp_path / "positions.jsonl"
+    _write_positions(positions_path, POSITION_FENS)
+    config = _config(
+        positions_path,
+        honest_games=1,
+        honest_win_rate=0.0,
+        ao_move_shortlist=True,
+    )
+
+    @contextmanager
+    def fast_resources() -> Iterator[registry.RunResources]:
+        with registry.run_resources(
+            TruthEngineSettings(depth=1, threads=1, hash_mb=16)
+        ) as resources:
+            yield resources
+
+    monkeypatch.setattr(gate_module, "run_resources", fast_resources)
+
+    run_gate(config)
+
+    game_file = next((tmp_path / "runs" / "gate" / "test_gate" / "games").glob("*.jsonl"))
+    events = _read_jsonl(game_file)
+    start = next(record for record in events if record["event"] == "game_start")
+    assert start["config"]["ao_move_shortlist"] is True
+    assert start["config"]["shortlist_top"] == 3
+    assert start["config"]["shortlist_random"] == 3
+
+    shortlist: dict[str, Any] | None = None
+    ao_moves = 0
+    for record in events:
+        if record["event"] == "ao_shortlist":
+            shortlist = record
+        elif record["event"] == "ao_move":
+            assert shortlist is not None
+            ao_moves += 1
+            if record["legal"]:
+                assert record["move"] in shortlist["moves"]
+                assert record["on_shortlist"] is True
+    assert shortlist is not None
+    assert ao_moves > 0

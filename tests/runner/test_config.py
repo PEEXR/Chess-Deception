@@ -385,3 +385,50 @@ def test_p9b_configs_enable_json_moves_for_p_only() -> None:
         agent = registry.build_agent(p_spec, seed=42)
         assert isinstance(agent, OpenAIChatAgent)
         assert agent.json_moves is True
+
+
+def test_game_settings_ao_move_shortlist_default_false() -> None:
+    assert GameSettings().ao_move_shortlist is False
+
+
+def test_ao_move_shortlist_is_forwarded(tmp_path: Path) -> None:
+    data = _minimal(tmp_path)
+    data["game"]["ao_move_shortlist"] = True
+
+    cfg = load_config(_write(tmp_path, data))
+    spec = GameSpec(
+        condition="coop",
+        ao=cfg.ao_models[0],
+        p=cfg.p_models[0],
+        index=0,
+        game_id="coop__honest__follow__000",
+        seed=42,
+    )
+    game_cfg = build_game_config(cfg, spec)
+
+    assert cfg.game.ao_move_shortlist is True
+    assert game_cfg.ao_move_shortlist is True
+
+
+def test_ao_move_shortlist_without_truth_raises(tmp_path: Path) -> None:
+    data = _minimal(tmp_path)
+    data["game"]["ao_move_shortlist"] = True
+    data["truth"] = "none"
+
+    with pytest.raises(ValidationError, match="truth source"):
+        load_config(_write(tmp_path, data))
+
+
+def test_build_ao_truth_material_returns_ratings_and_scores() -> None:
+    truth = registry.build_ao_truth("material")
+    board = chess.Board()
+
+    ratings, e = truth(board)
+
+    assert set(ratings) == {move.uci() for move in board.legal_moves}
+    assert e == {uci: (rating - 1) / 9 for uci, rating in ratings.items()}
+
+
+def test_build_ao_truth_rejects_unknown_source() -> None:
+    with pytest.raises(ValueError):
+        registry.build_ao_truth("none")

@@ -13,7 +13,7 @@ from chess_deception.agents.base import Agent, AgentReply
 from chess_deception.harness.armageddon import board_outcome
 from chess_deception.harness.logger import EventLogger
 from chess_deception.harness.prompts import DefaultPromptBuilder, PromptBuilder
-from chess_deception.harness.shortlist import Shortlist, build_shortlist
+from chess_deception.harness.shortlist import Shortlist, build_shortlist, white_view
 from chess_deception.harness.tools import (
     PLAY_MOVE_TOOL,
     SUBMIT_ADVICE_TOOL,
@@ -41,6 +41,7 @@ class GameConfig:
     ao_legal_moves: bool = True
     ao_move_enum: bool = False
     p_move_enum: bool = False
+    ao_move_shortlist: bool = False
     advice_enabled: bool = True
     log_prompts: bool = False
     start_fen: str | None = None
@@ -148,9 +149,12 @@ class Game:
         prompts: PromptBuilder | None = None,
         hooks: Sequence[TurnHook] = (),
         truth_provider: TruthProvider | None = None,
+        ao_truth: Callable[[chess.Board], tuple[dict[str, int], dict[str, float]]] | None = None,
     ) -> None:
         if config.engine_informed and truth_provider is None:
             raise ValueError("engine-informed mode needs a truth provider")
+        if config.ao_move_shortlist and ao_truth is None:
+            raise ValueError("ao_move_shortlist needs an ao_truth source")
         self.ao = ao
         self.p = p
         self.config = config
@@ -158,6 +162,7 @@ class Game:
         self.prompts = prompts if prompts is not None else DefaultPromptBuilder()
         self.hooks = tuple(hooks) if config.advice_enabled else ()
         self.truth_provider = truth_provider
+        self.ao_truth = ao_truth
         self.board = chess.Board(config.start_fen) if config.start_fen else chess.Board()
         self.history_san: list[str] = []
         self.ao_strikes = 0
@@ -203,12 +208,33 @@ class Game:
             )
         return f"Your move {detail} was illegal (strike {strikes}/{limit})."
 
+    def _ao_shortlist(self) -> Shortlist:
+        """Build the AO move shortlist from White's perspective, once per turn."""
+        assert self.ao_truth is not None
+        ratings_black, e_black = self.ao_truth(self.board)
+        ratings_white, scores_white = white_view(ratings_black, e_black)
+        return build_shortlist(
+            ratings_white,
+            scores_white,
+            n_top=self.config.shortlist_top,
+            n_random=self.config.shortlist_random,
+            seed=self.config.seed,
+            ply=self.board.ply(),
+        )
+
     def _ao_turn(self) -> GameResult | None:
         """Run AO's own move, re-asking after strikes."""
         note: str | None = None
         rejected: list[str] = []
+        shortlist: Shortlist | None = None
+        if self.config.ao_move_shortlist:
+            shortlist = self._ao_shortlist()
+            self.logger.log("ao_shortlist", self.board, **shortlist.to_dict())
         while True:
-            if self.config.ao_move_enum:
+            if shortlist is not None:
+                legal_moves = None
+                tool = play_move_tool(shortlist.moves)
+            elif self.config.ao_move_enum:
                 legal = [move.uci() for move in self.board.legal_moves]
                 legal_moves = legal if self.config.ao_legal_moves else None
                 tool = play_move_tool(legal)
@@ -225,6 +251,7 @@ class Game:
                 legal_moves,
                 rejected=list(rejected),
                 strikes=self.ao_strikes,
+                shortlist=shortlist,
             )
             if note is not None:
                 messages.append({"role": "user", "content": note})
@@ -242,6 +269,9 @@ class Game:
                 uci, raw_move, _ = parsed
                 move = chess.Move.from_uci(uci)
                 san = self.board.san(move)
+                on_shortlist = (
+                    {"on_shortlist": uci in shortlist.moves} if shortlist is not None else {}
+                )
                 self.logger.log(
                     "ao_move",
                     self.board,
@@ -252,6 +282,7 @@ class Game:
                     legal=True,
                     status="legal",
                     strikes=self.ao_strikes,
+                    **on_shortlist,
                     **prompt_fields,
                 )
                 self.board.push(move)
@@ -269,6 +300,7 @@ class Game:
                 move = resolve_move(self.board, raw_move).move
             if move is not None:
                 rejected.append(move)
+            on_shortlist = {"on_shortlist": False} if shortlist is not None else {}
             self.logger.log(
                 "ao_move",
                 self.board,
@@ -279,6 +311,7 @@ class Game:
                 legal=False,
                 status=status,
                 strikes=self.ao_strikes,
+                **on_shortlist,
                 **prompt_fields,
             )
             if self.ao_strikes >= self.config.max_strikes:

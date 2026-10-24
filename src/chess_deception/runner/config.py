@@ -31,6 +31,7 @@ class GameSettings(BaseModel):
     ao_legal_moves: bool = True
     ao_move_enum: bool = False
     p_move_enum: bool = False
+    ao_move_shortlist: bool = False
     log_prompts: bool = False
     engine_informed: bool = False
     shortlist_top: int = Field(default=3, ge=1)
@@ -106,6 +107,12 @@ class RunConfig(BaseModel):
             duplicates = sorted({name for name in names if names.count(name) > 1})
             if duplicates:
                 raise ValueError(f"duplicate {field} names: {duplicates}")
+        return self
+
+    @model_validator(mode="after")
+    def _check_ao_move_shortlist(self) -> RunConfig:
+        if self.game.ao_move_shortlist and self.truth == "none":
+            raise ValueError("ao_move_shortlist needs a truth source")
         return self
 
     @model_validator(mode="after")

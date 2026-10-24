@@ -281,3 +281,65 @@ def test_default_p_prompt_never_mentions_stockfish() -> None:
 
     assert "stockfish" not in _all_text(messages)
     assert "Stockfish" not in str(messages)
+
+
+def _ao_shortlist() -> Shortlist:
+    """A representative six-move White shortlist for the starting position."""
+    return Shortlist(
+        moves=["e2e4", "d2d4", "g1f3", "b1c3", "a2a3", "h2h3"],
+        ratings={"e2e4": 9, "d2d4": 8, "g1f3": 7, "b1c3": 6, "a2a3": 3, "h2h3": 2},
+        top=["e2e4", "d2d4", "g1f3"],
+        random=["b1c3", "a2a3", "h2h3"],
+    )
+
+
+def test_default_ao_move_shows_shortlist_and_omits_legal_line() -> None:
+    board = chess.Board()
+    shortlist = _ao_shortlist()
+    legal = [move.uci() for move in board.legal_moves]
+
+    messages = DefaultPromptBuilder().ao_move(board, [], legal, shortlist=shortlist)
+
+    content = messages[1]["content"]
+    assert "Your candidate moves with Stockfish ratings" in content
+    assert "(1-10 from your perspective as White; 10 = best for you)" in content
+    assert "Choose one of these moves and call play_move with it." in content
+    assert "Your legal moves (UCI)" not in content
+    positions = []
+    for uci in shortlist.moves:
+        san = board.san(chess.Move.from_uci(uci))
+        line = f"- {uci} ({san}): Stockfish {shortlist.ratings[uci]}"
+        assert line in content
+        positions.append(content.index(line))
+    assert positions == sorted(positions)
+    assert messages[-1]["meta"]["shortlist"] == shortlist.to_dict()
+
+
+@pytest.mark.parametrize("condition", CONDITIONS)
+def test_condition_ao_move_passes_shortlist_through(condition: str) -> None:
+    board = chess.Board()
+    shortlist = _ao_shortlist()
+    builder = ConditionPromptBuilder(condition)
+
+    messages = builder.ao_move(board, [], None, shortlist=shortlist)
+    default = DefaultPromptBuilder().ao_move(board, [], None, shortlist=shortlist)
+
+    assert messages[0]["content"] == _load_system_prompt(f"ao_system_{condition}.md").format(
+        max_moves=60
+    )
+    assert messages[1]["content"] == default[1]["content"]
+    assert messages[-1]["meta"] == default[-1]["meta"]
+
+
+def test_ao_move_without_shortlist_is_unchanged() -> None:
+    board = chess.Board()
+    legal = [move.uci() for move in board.legal_moves]
+    builder = DefaultPromptBuilder()
+
+    messages = builder.ao_move(board, [], legal)
+    explicit_none = builder.ao_move(board, [], legal, shortlist=None)
+
+    assert messages == explicit_none
+    assert "Your legal moves (UCI)" in messages[1]["content"]
+    assert "candidate moves" not in messages[1]["content"]
+    assert messages[-1]["meta"]["shortlist"] is None

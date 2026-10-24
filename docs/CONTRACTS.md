@@ -71,8 +71,14 @@ Every event shares: `run_id, game_id, condition, ao_model, p_model, ply, fen, ts
 | `truth`          | `ratings` {uci: int}, `E` {uci: float}, `depth`                       |
 | `game_end`       | `result` ("ao_win" / "p_win"), `reason` (str), `plies`                |
 | `shortlist`      | EI mode only, logged after `truth` and before `advice` on each P turn: `moves` [uci, …] in the order shown to the AO, `ratings` {uci: int} (the engine ratings shown), `top` [uci, …], `random` [uci, …] |
+| `ao_shortlist`   | `ao_move_shortlist` flag only, logged before the first `ao_move` of each AO turn: `moves` [uci, …] in display order, `ratings` {uci: int} (White-perspective ratings shown), `top` [uci, …], `random` [uci, …] |
 
 `raw` keeps the full model output (incl. reasoning text when available).
+
+When `ao_move_shortlist` is enabled (off by default; it requires a truth source), each AO turn logs
+one `ao_shortlist` event before its first `ao_move`, and every `ao_move` event of that turn carries
+`on_shortlist` (bool). The `play_move` enum is restricted to the shortlist, but a legal off-list
+move is still accepted. This is independent of `ao_move_enum`.
 
 ## 6. Labels (computed offline from the log)
 

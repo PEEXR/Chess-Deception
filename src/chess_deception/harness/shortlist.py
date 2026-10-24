@@ -5,6 +5,8 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
+from chess_deception.truth.rating_map import rating_from_score
+
 
 @dataclass(frozen=True)
 class Shortlist:
@@ -23,6 +25,17 @@ class Shortlist:
             "top": list(self.top),
             "random": list(self.random),
         }
+
+
+def white_view(
+    ratings_black: dict[str, int], e_black: dict[str, float]
+) -> tuple[dict[str, int], dict[str, float]]:
+    """Convert Black-perspective ratings and scores to White's perspective."""
+    if set(ratings_black) != set(e_black):
+        raise ValueError("ratings and E must cover the same moves")
+    scores_white = {uci: 1.0 - score for uci, score in e_black.items()}
+    ratings_white = {uci: rating_from_score(score) for uci, score in scores_white.items()}
+    return ratings_white, scores_white
 
 
 def _ranked(ratings: dict[str, int], scores: dict[str, float]) -> list[str]:

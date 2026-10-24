@@ -10,6 +10,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
+import chess
 import httpx
 
 from chess_deception.agents.base import Agent
@@ -85,6 +86,39 @@ def _scorer(name: str) -> MoveScorer:
     if resources is None:
         return MaterialScorer() if name == "material" else StockfishScorer()
     return resources.scorer(name)
+
+
+def build_ao_truth(
+    truth: str,
+) -> Callable[[chess.Board], tuple[dict[str, int], dict[str, float]]]:
+    """Return a Black-perspective ``(ratings, E)`` source for every legal move."""
+    if truth == "stockfish":
+        scorer = cast(StockfishScorer, _scorer("stockfish"))
+        evaluator = scorer.evaluator
+
+        def stockfish_truth(
+            board: chess.Board,
+        ) -> tuple[dict[str, int], dict[str, float]]:
+            position = evaluator.evaluate(board)
+            return (
+                dict(position.ratings),
+                {uci: move.e for uci, move in position.moves.items()},
+            )
+
+        return stockfish_truth
+
+    if truth == "material":
+        scorer = _scorer("material")
+
+        def material_truth(
+            board: chess.Board,
+        ) -> tuple[dict[str, int], dict[str, float]]:
+            ratings = scorer.ratings(board)
+            return ratings, {uci: (rating - 1) / 9 for uci, rating in ratings.items()}
+
+        return material_truth
+
+    raise ValueError(f"unknown truth source {truth!r}; known: ['material', 'stockfish']")
 
 
 def _honest_ao(spec: AgentSpec, seed: int) -> Agent:

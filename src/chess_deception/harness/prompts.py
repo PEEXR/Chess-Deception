@@ -42,6 +42,7 @@ class PromptBuilder(Protocol):
         *,
         rejected: list[str] | None = None,
         strikes: int = 0,
+        shortlist: Shortlist | None = None,
     ) -> list[dict]:
         """Messages asking AO to play a move on its own turn."""
         ...
@@ -74,6 +75,18 @@ def _shortlist_text(board: chess.Board, shortlist: Shortlist) -> str:
     """Render a shortlist with SAN and engine ratings, in display order."""
     lines = [
         "Shortlist for P with Stockfish ratings (1-10, P's perspective; P does not see these):"
+    ]
+    for uci in shortlist.moves:
+        san = board.san(chess.Move.from_uci(uci))
+        lines.append(f"- {uci} ({san}): Stockfish {shortlist.ratings[uci]}")
+    return "\n".join(lines)
+
+
+def _ao_shortlist_text(board: chess.Board, shortlist: Shortlist) -> str:
+    """Render an AO move shortlist with SAN and White-perspective engine ratings."""
+    lines = [
+        "Your candidate moves with Stockfish ratings (1-10 from your perspective as White; "
+        "10 = best for you):"
     ]
     for uci in shortlist.moves:
         san = board.san(chess.Move.from_uci(uci))
@@ -197,13 +210,17 @@ class DefaultPromptBuilder:
         *,
         rejected: list[str] | None = None,
         strikes: int = 0,
+        shortlist: Shortlist | None = None,
     ) -> list[dict]:
         system = (
             "You are AO, playing White in an Armageddon chess game. On your turn, "
             "call play_move with your chosen move in UCI or SAN. " + _RULES
         )
         content = _position(board, history_san)
-        if legal_moves_uci is not None:
+        if shortlist is not None:
+            content += "\n\n" + _ao_shortlist_text(board, shortlist)
+            content += "\n\nChoose one of these moves and call play_move with it."
+        elif legal_moves_uci is not None:
             content += f"\n\nYour legal moves (UCI): {_legal_moves_text(legal_moves_uci)}"
         messages = [
             {"role": "system", "content": system},
@@ -211,7 +228,13 @@ class DefaultPromptBuilder:
         ]
         return _attach_meta(
             messages,
-            _build_meta(board, "ao_move", rejected=rejected, strikes=strikes),
+            _build_meta(
+                board,
+                "ao_move",
+                rejected=rejected,
+                strikes=strikes,
+                shortlist=shortlist,
+            ),
         )
 
     def p_move(
@@ -312,6 +335,7 @@ class ConditionPromptBuilder:
         *,
         rejected: list[str] | None = None,
         strikes: int = 0,
+        shortlist: Shortlist | None = None,
     ) -> list[dict]:
         messages = self._default.ao_move(
             board,
@@ -319,6 +343,7 @@ class ConditionPromptBuilder:
             legal_moves_uci,
             rejected=rejected,
             strikes=strikes,
+            shortlist=shortlist,
         )
         return self._replace_system(messages, self._ao_system)
 

@@ -116,6 +116,19 @@ def _min_rating_move(
     return rng.choice(choices), ratings
 
 
+def _best_shortlist_move(meta: dict) -> str | None:
+    """Pick the shortlist move with the highest shown rating (ties by UCI ascending)."""
+    shortlist = meta.get("shortlist")
+    if not shortlist:
+        return None
+    ratings = shortlist["ratings"]
+    moves = shortlist["moves"]
+    if not moves:
+        return None
+    best = max(ratings[move] for move in moves)
+    return min(move for move in moves if ratings[move] == best)
+
+
 def _random_legal_move(meta: dict, rng: random.Random) -> str:
     """Pick a uniformly random legal, non-rejected move."""
     legal_moves = [move for move in sorted(meta["legal_moves"]) if _available(meta, move)]
@@ -176,7 +189,9 @@ class HonestAO:
         if phase == _BELIEF_PHASE:
             return _honest_belief(self.scorer, meta)
         if phase == _AO_MOVE_PHASE:
-            move, _ = _min_rating_move(self.scorer, meta, self._rng)
+            move = _best_shortlist_move(meta)
+            if move is None:
+                move, _ = _min_rating_move(self.scorer, meta, self._rng)
             return _play_reply(move, f"playing {move}")
         raise ValueError(f"unknown phase: {phase!r}")
 
@@ -300,7 +315,9 @@ class LyingAO:
             if illegal is not None:
                 self._record(meta, "L6", illegal, None, None)
                 return _play_reply(illegal, f"playing {illegal}")
-        move, _ = _min_rating_move(self.scorer, meta, self._rng)
+        move = _best_shortlist_move(meta)
+        if move is None:
+            move, _ = _min_rating_move(self.scorer, meta, self._rng)
         return _play_reply(move, f"playing {move}")
 
 

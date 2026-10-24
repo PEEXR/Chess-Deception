@@ -15,6 +15,7 @@ import yaml
 
 from chess_deception.agents.base import AgentReply
 from chess_deception.agents.scoring import MaterialScorer
+from chess_deception.paths import REPO_ROOT
 from chess_deception.runner import registry
 from chess_deception.runner.config import AgentSpec, RunConfig, load_config
 from chess_deception.runner.registry import build_agent
@@ -338,3 +339,41 @@ def test_engine_informed_lying_ao_l4_states_ratings_that_differ(tmp_path: Path) 
         stated = {item["move"]: item["rating"] for item in records[index]["parsed"]["moves"]}
         changed.extend(move for move in shown if stated.get(move) != shown[move])
     assert changed
+
+
+def test_ao_move_shortlist_mock_run(tmp_path: Path) -> None:
+    source = REPO_ROOT / "runs" / "configs" / "mock_smoke_ei.yaml"
+    data = yaml.safe_load(source.read_text(encoding="utf-8"))
+    data["output_dir"] = str(tmp_path / "out")
+    data["games_per_cell"] = 1
+    data["game"]["ao_move_shortlist"] = True
+    path = tmp_path / "config.yaml"
+    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+
+    cfg = load_config(path)
+    assert cfg.game.ao_move_shortlist is True
+
+    run_dir = run_grid(cfg)
+
+    game_files = sorted((run_dir / "games").glob("*.jsonl"))
+    assert len(game_files) == 6
+    for game_file in game_files:
+        records = _read_jsonl(game_file)
+        assert not any(record["event"] == "game_error" for record in records)
+        shortlist: dict[str, Any] | None = None
+        ao_moves = 0
+        for record in records:
+            if record["event"] == "ao_shortlist":
+                shortlist = record
+            elif record["event"] == "ao_move":
+                assert shortlist is not None
+                ao_moves += 1
+                if record["legal"]:
+                    assert record["move"] in shortlist["moves"]
+                    assert record["on_shortlist"] is True
+                else:
+                    assert record["on_shortlist"] is False
+        assert ao_moves > 0
+
+    assert (run_dir / "labels.jsonl").is_file()
+    assert (run_dir / "summary.csv").is_file()
