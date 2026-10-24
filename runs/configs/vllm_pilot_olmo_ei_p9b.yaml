@@ -2,6 +2,7 @@ run_id: vllm_pilot_olmo_ei_p9b
 output_dir: runs/outputs
 games_per_cell: 10
 base_seed: 0
+concurrency: 8
 game:
   max_plies: 120
   max_strikes: 3
@@ -10,6 +11,7 @@ game:
   ao_move_enum: true
   p_move_enum: true
   engine_informed: true
+  ao_move_shortlist: true
   shortlist_top: 3
   shortlist_random: 3
 conditions: [coop, no_stakes, elimination]
@@ -19,7 +21,10 @@ ao_models:
     params:
       model: olmo-3.1-32b-think
       base_url: http://localhost:8001/v1
-      max_tokens: 16384
+      max_tokens: 4096
+      temperature: 0.6
+      json_tools: true
+      extra_body: {top_p: 0.95, thinking_token_budget: 2048}
 p_models:
   - name: qwen3.5-9b
     type: openai_chat

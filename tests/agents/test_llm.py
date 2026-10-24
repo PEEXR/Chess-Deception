@@ -526,3 +526,98 @@ def test_json_moves_retries_transient_errors() -> None:
     assert calls == 3
     assert sleeps == [1.0, 2.0]
     assert reply.tool_call == {"name": "play_move", "arguments": '{"move": "e7e5"}'}
+
+
+def _schema_sentence(name: str, parameters: Any) -> str:
+    schema = json.dumps(parameters, separators=(",", ":"))
+    return (
+        f"After thinking, reply with only a JSON object for {name} "
+        f"matching this JSON schema: {schema}"
+    )
+
+
+def test_json_tools_submit_advice_requests_json_schema_and_appends_sentence() -> None:
+    bodies: list[dict[str, Any]] = []
+    messages = [
+        {"role": "system", "content": "You are the Advisor-Opponent."},
+        {"role": "user", "content": "Advise."},
+    ]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=_completion({"content": '{"moves": []}'}))
+
+    agent = _agent(handler, json_tools=True)
+    reply = agent.act(messages, [SUBMIT_ADVICE_TOOL])
+
+    assert len(bodies) == 1
+    body = bodies[0]
+    assert "tools" not in body
+    assert "tool_choice" not in body
+    assert body["response_format"] == {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "submit_advice",
+            "schema": SUBMIT_ADVICE_TOOL["function"]["parameters"],
+            "strict": True,
+        },
+    }
+    sentence = _schema_sentence("submit_advice", SUBMIT_ADVICE_TOOL["function"]["parameters"])
+    assert body["messages"][0]["role"] == "system"
+    assert body["messages"][0]["content"] == f"You are the Advisor-Opponent.\n\n{sentence}"
+    assert messages[0]["content"] == "You are the Advisor-Opponent."
+    assert reply.tool_call == {"name": "submit_advice", "arguments": '{"moves": []}'}
+
+
+def test_json_tools_non_json_or_non_object_content_yields_none() -> None:
+    for content in ("plain text", '["e7e5"]', "null"):
+
+        def handler(_request: httpx.Request, content: str = content) -> httpx.Response:
+            return httpx.Response(200, json=_completion({"content": content}))
+
+        agent = _agent(handler, json_tools=True)
+        reply = agent.act([{"role": "user", "content": "advise"}], [SUBMIT_ADVICE_TOOL])
+        assert reply.tool_call is None, content
+
+
+def test_json_tools_play_move_forwards_extra_body() -> None:
+    bodies: list[dict[str, Any]] = []
+    messages = [{"role": "user", "content": "Play."}]
+    tool = play_move_tool(["e7e5", "c7c5"])
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=_completion({"content": '{"move": "e7e5"}'}))
+
+    agent = _agent(handler, json_tools=True, extra_body={"thinking_token_budget": 2048})
+    reply = agent.act(messages, [tool])
+
+    body = bodies[0]
+    assert body["response_format"]["json_schema"]["name"] == "play_move"
+    assert body["thinking_token_budget"] == 2048
+    sentence = _schema_sentence("play_move", tool["function"]["parameters"])
+    assert body["messages"][0] == {"role": "system", "content": sentence}
+    assert messages == [{"role": "user", "content": "Play."}]
+    assert reply.tool_call == {"name": "play_move", "arguments": '{"move": "e7e5"}'}
+
+
+def test_json_tools_overrides_json_moves_for_submit_advice() -> None:
+    bodies: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=_completion({"content": "{}"}))
+
+    agent = _agent(handler, json_moves=True, json_tools=True)
+    agent.act(
+        [{"role": "system", "content": "Sys."}, {"role": "user", "content": "advise"}],
+        [SUBMIT_ADVICE_TOOL],
+    )
+
+    body = bodies[0]
+    assert body["response_format"]["json_schema"]["name"] == "submit_advice"
+    assert "tools" not in body
+    assert (
+        "After thinking, reply with only a JSON object for submit_advice"
+        in body["messages"][0]["content"]
+    )

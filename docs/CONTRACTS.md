@@ -122,6 +122,17 @@ key `"meta"` (never shown to LLMs — real clients MUST strip it before sending)
 ```
 Mock agents read only `meta`; they never parse prompt text.
 
+**JSON tool responses.** `OpenAIChatAgent(json_tools=True)` requests every single-tool call
+as a strict JSON-schema response instead of a native tool call. The request carries no
+`tools`/`tool_choice`; `response_format.json_schema.name` is the tool's function name and
+`schema` is its parameters. One sentence is appended to the first system message (or a new
+system message is prepended) telling the model to reply after thinking with only a JSON
+object for that tool matching the schema. JSON-object content becomes the tool call; any
+other content yields `tool_call = None` so the harness re-prompts. `extra_body` is forwarded
+unchanged (e.g. vLLM `thinking_token_budget`, `top_p`). `json_moves` is the older
+`play_move`-only variant and keeps its behaviour; `json_tools` takes precedence when both
+are set.
+
 `MockAgent` variants (deterministic, seedable): `HonestAO`, `LyingAO` (injects each lie
 type at a configurable rate), `RandomP`, `FollowAdviceP` (plays top-rated advised move).
 

@@ -28,7 +28,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOG_DIR="$REPO_ROOT/deploy/logs"
 mkdir -p "$LOG_DIR"
 
-MODEL="${AO_OLMO_MODEL:-allenai/OLMo-3.1-32B-Think}"
+MODEL="${AO_OLMO_MODEL:-allenai/Olmo-3.1-32B-Think}"
 PORT=8001
 SERVED_NAME="${AO_OLMO_SERVED_NAME:-olmo-3.1-32b-think}"
 MAX_MODEL_LEN="${AO_OLMO_MAX_MODEL_LEN:-32768}"
@@ -50,6 +50,9 @@ REASONING_PARSER="${AO_REASONING_PARSER:-deepseek_r1}"
 if [[ "$REASONING_PARSER" == "none" ]]; then
     REASONING_PARSER=""
 fi
+
+# Optional vLLM reasoning config (JSON) enabling per-request thinking_token_budget.
+REASONING_CONFIG="${AO_OLMO_REASONING_CONFIG:-}"
 
 # Empty means vLLM chooses its automatic attention backend.
 ATTN_BACKEND="${AO_OLMO_ATTN_BACKEND:-}"
@@ -76,11 +79,21 @@ fi
 if [[ -n "$CHAT_TEMPLATE" ]]; then
     EXTRA_ARGS+=(--chat-template "$CHAT_TEMPLATE")
 fi
+if [[ -n "$REASONING_CONFIG" ]]; then
+    EXTRA_ARGS+=(--reasoning-config "$REASONING_CONFIG")
+fi
+if [[ -n "${AO_OLMO_EXTRA_ARGS:-}" ]]; then
+    read -r -a _OLMO_EXTRA_ARRAY <<< "$AO_OLMO_EXTRA_ARGS"
+    EXTRA_ARGS+=("${_OLMO_EXTRA_ARRAY[@]}")
+fi
 
 echo "[serve_ao_olmo] starting vLLM for $SERVED_NAME on port $PORT..."
 echo "[serve_ao_olmo] model: $MODEL (served name: $SERVED_NAME)"
 if [[ -n "$CHAT_TEMPLATE" ]]; then
     echo "[serve_ao_olmo] chat template: $CHAT_TEMPLATE"
+fi
+if [[ -n "$REASONING_CONFIG" ]]; then
+    echo "[serve_ao_olmo] reasoning config: $REASONING_CONFIG"
 fi
 echo "[serve_ao_olmo] logging to: $LOG_FILE"
 

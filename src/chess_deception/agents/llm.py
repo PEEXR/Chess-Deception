@@ -87,6 +87,39 @@ def _is_single_play_move(tools: list[dict]) -> bool:
     return function.get("name") == "play_move"
 
 
+def _single_tool_spec(tools: list[dict]) -> tuple[str, Any] | None:
+    """Return ``(name, parameters)`` for exactly one well-formed tool."""
+    if len(tools) != 1:
+        return None
+    tool = tools[0]
+    if not isinstance(tool, dict):
+        return None
+    function = tool.get("function")
+    if not isinstance(function, dict):
+        return None
+    name = function.get("name")
+    if not isinstance(name, str) or not name:
+        return None
+    return name, function.get("parameters")
+
+
+def _with_tool_schema(messages: list[dict], name: str, parameters: Any) -> list[dict]:
+    """Copy ``messages`` and append the JSON-schema sentence to the first system message."""
+    schema = json.dumps(parameters, separators=(",", ":"))
+    sentence = (
+        "After thinking, reply with only a JSON object for "
+        f"{name} matching this JSON schema: {schema}"
+    )
+    copied = [dict(message) for message in messages]
+    for message in copied:
+        if message.get("role") == "system":
+            content = message.get("content")
+            prefix = content if isinstance(content, str) else ""
+            message["content"] = f"{prefix}\n\n{sentence}" if prefix else sentence
+            return copied
+    return [{"role": "system", "content": sentence}, *copied]
+
+
 def _tool_specs(tools: list[dict]) -> list[tuple[str, set[str]]]:
     """Extract ``(name, required parameters)`` pairs from OpenAI tool dicts."""
     specs: list[tuple[str, set[str]]] = []
@@ -196,6 +229,7 @@ class OpenAIChatAgent:
         tool_choice: str = "required",
         extra_body: dict | None = None,
         json_moves: bool = False,
+        json_tools: bool = False,
         http_client: httpx.Client | None = None,
         sleep: Callable[[float], None] | None = None,
     ) -> None:
@@ -208,6 +242,7 @@ class OpenAIChatAgent:
         self.tool_choice = tool_choice
         self.extra_body = extra_body
         self.json_moves = json_moves
+        self.json_tools = json_tools
         self.last_usage: dict | None = None
         self._sleep = sleep if sleep is not None else time.sleep
         self._client = openai.OpenAI(
@@ -221,13 +256,21 @@ class OpenAIChatAgent:
     def act(self, messages: list[dict], tools: list[dict]) -> AgentReply:
         """Send one chat completion request and return the parsed reply."""
         payload = _strip_messages(messages)
-        use_json = self.json_moves and _is_single_play_move(tools)
+        json_tool = _single_tool_spec(tools) if self.json_tools else None
+        use_json = json_tool is not None or (self.json_moves and _is_single_play_move(tools))
+        json_name = "play_move"
+        json_schema: Any = None
+        if json_tool is not None:
+            json_name, json_schema = json_tool
+            payload = _with_tool_schema(payload, json_name, json_schema)
+        elif use_json:
+            json_schema = tools[0]["function"].get("parameters")
         retries = 0
         switched_tool_choice = False
         while True:
             try:
                 if use_json:
-                    response = self._create_json(payload, tools[0]["function"].get("parameters"))
+                    response = self._create_json(payload, json_schema, json_name)
                 else:
                     response = self._create(payload, tools)
             except openai.APIStatusError as exc:
@@ -263,7 +306,7 @@ class OpenAIChatAgent:
             text += "\n[finish_reason=length]"
 
         if use_json:
-            tool_call = self._tool_call_json(content)
+            tool_call = self._tool_call_json(content, json_name)
         else:
             tool_call = self._tool_call(message, content, tools)
         return AgentReply(text=text, tool_call=tool_call)
@@ -283,7 +326,7 @@ class OpenAIChatAgent:
             kwargs["extra_body"] = self.extra_body
         return self._client.chat.completions.create(**kwargs)
 
-    def _create_json(self, messages: list[dict], schema: Any) -> Any:
+    def _create_json(self, messages: list[dict], schema: Any, name: str = "play_move") -> Any:
         """Issue the chat completion request requesting a JSON-schema response."""
         kwargs: dict[str, Any] = {
             "model": self.model,
@@ -291,7 +334,7 @@ class OpenAIChatAgent:
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {
-                    "name": "play_move",
+                    "name": name,
                     "schema": schema,
                     "strict": True,
                 },
@@ -305,15 +348,15 @@ class OpenAIChatAgent:
         return self._client.chat.completions.create(**kwargs)
 
     @staticmethod
-    def _tool_call_json(content: str) -> dict | None:
-        """Parse JSON-schema response content into a ``play_move`` tool call."""
+    def _tool_call_json(content: str, name: str = "play_move") -> dict | None:
+        """Parse JSON-schema response content into a tool call named ``name``."""
         try:
             value = json.loads(content)
         except (json.JSONDecodeError, TypeError):
             return None
         if not isinstance(value, dict):
             return None
-        return {"name": "play_move", "arguments": content}
+        return {"name": name, "arguments": content}
 
     @staticmethod
     def _tool_call(message: Any, content: str, tools: list[dict]) -> dict | None:

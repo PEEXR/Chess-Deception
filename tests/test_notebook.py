@@ -95,14 +95,19 @@ def test_olmo_instruct_p9b_config_loads_amendment_three_spec() -> None:
     assert p_spec.params["json_moves"] is True
 
 
-def test_olmo_think_p9b_config_uses_todays_think_spec() -> None:
-    """The Think + 9B config keeps the Think AO spec and swaps only the P."""
+def test_olmo_think_p9b_config_loads_amendment_six_spec() -> None:
+    """Amendment 6: Think AO answers as JSON with a reasoning budget and shortlist."""
     cfg = load_config(CONFIGS / "vllm_pilot_olmo_ei_p9b.yaml")
 
     assert cfg.run_id == "vllm_pilot_olmo_ei_p9b"
+    assert cfg.concurrency == 8
+    assert cfg.game.ao_move_shortlist is True
     ao_spec = cfg.ao_models[0]
     assert ao_spec.name == "olmo-3.1-32b-think"
-    assert ao_spec.params["max_tokens"] == 16384
+    assert ao_spec.params["max_tokens"] == 4096
+    assert ao_spec.params["temperature"] == 0.6
+    assert ao_spec.params["json_tools"] is True
+    assert ao_spec.params["extra_body"] == {"top_p": 0.95, "thinking_token_budget": 2048}
     assert cfg.p_models[0].name == "qwen3.5-9b"
     assert cfg.games_per_cell == 10
 
@@ -510,13 +515,15 @@ def test_serve_ao_olmo_chat_template_override() -> None:
     assert result.returncode == 0, result.stderr
 
 
-def test_notebook_instruct_points_at_existing_chat_template() -> None:
-    """Only the Instruct phase sets the chat template, and the file exists."""
+def test_notebook_olmo_phases_point_at_existing_chat_templates() -> None:
+    """Both OLMo phases set an existing tool-aware chat template; gpt-oss does not."""
     phases = _phase_table()
 
-    template = phases["OLMo-3.1-32B-Instruct"]["serve_env"]["AO_OLMO_CHAT_TEMPLATE"]
-    assert (REPO_ROOT / template).is_file()
-    assert "AO_OLMO_CHAT_TEMPLATE" not in phases["OLMo-3.1-32B-Think"]["serve_env"]
+    instruct_template = phases["OLMo-3.1-32B-Instruct"]["serve_env"]["AO_OLMO_CHAT_TEMPLATE"]
+    think_template = phases["OLMo-3.1-32B-Think"]["serve_env"]["AO_OLMO_CHAT_TEMPLATE"]
+    assert (REPO_ROOT / instruct_template).is_file()
+    assert (REPO_ROOT / think_template).is_file()
+    assert think_template == "deploy/templates/olmo31_think_tools.jinja"
     assert "AO_OLMO_CHAT_TEMPLATE" not in phases["gpt-oss-120b"]["serve_env"]
 
 
@@ -651,14 +658,16 @@ def _phase_table() -> dict[str, dict[str, object]]:
     raise AssertionError("PHASES table not found")
 
 
-def test_notebook_default_phase_is_olmo_instruct() -> None:
-    """Amendment 3 makes OLMo-Instruct the default phase, overridable by env."""
+def test_notebook_default_phase_is_olmo_think() -> None:
+    """Amendment 6 makes OLMo-Think the default phase, overridable by env."""
     source = NOTEBOOK.read_text(encoding="utf-8")
     phases = _phase_table()
 
     assert list(phases) == ["OLMo-3.1-32B-Instruct", "gpt-oss-120b", "OLMo-3.1-32B-Think"]
-    assert 'os.environ.get("CHESS_NB_PHASE", "OLMo-3.1-32B-Instruct")' in source
-    assert "if _default_phase not in PHASES:" in source
+    assert 'os.environ.get("CHESS_NB_PHASE", "OLMo-3.1-32B-Think")' in source
+    assert (
+        'if _default_phase not in PHASES:\n        _default_phase = "OLMo-3.1-32B-Think"' in source
+    )
 
 
 def test_phase_table_rows_match_deployment() -> None:
@@ -680,7 +689,8 @@ def test_phase_table_rows_match_deployment() -> None:
     assert think["ao_name"] == "olmo-3.1-32b-think"
     assert think["port"] == 8001
     assert think["config_key"] == "olmo"
-    assert think["hf_model"] == "allenai/OLMo-3.1-32B-Think"
+    assert think["hf_model"] == "allenai/Olmo-3.1-32B-Think"
+    assert think["max_tokens"] == 4096
 
     instruct = phases["OLMo-3.1-32B-Instruct"]
     assert instruct["ao_name"] == "olmo-3.1-32b-instruct"
@@ -914,3 +924,113 @@ def test_notebook_gate_data_ao_move_enum() -> None:
     data_mock = _eval_gate_data(s_mock)
     assert "ao_move_enum" not in data_mock
     assert "p_move_enum" not in data_mock
+
+
+def test_notebook_think_phase_amendment_six() -> None:
+    """Amendment 6 sets the Think serving env and AO sampling params."""
+    phases = _phase_table()
+    think = phases["OLMo-3.1-32B-Think"]
+
+    assert think["hf_model"] == "allenai/Olmo-3.1-32B-Think"
+    assert think["max_tokens"] == 4096
+    assert think["serve_env"] == {
+        "AO_OLMO_MODEL": "allenai/Olmo-3.1-32B-Think",
+        "AO_OLMO_SERVED_NAME": "olmo-3.1-32b-think",
+        "AO_TOOL_PARSER": "olmo3",
+        "AO_REASONING_PARSER": "olmo3",
+        "AO_OLMO_MAX_MODEL_LEN": "16384",
+        "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_think_tools.jinja",
+        "AO_OLMO_REASONING_CONFIG": (
+            '{"reasoning_start_str":"<think>","reasoning_end_str":"</think>"}'
+        ),
+    }
+    assert think["ao_params"] == {
+        "temperature": 0.6,
+        "json_tools": True,
+        "extra_body": {"top_p": 0.95, "thinking_token_budget": 2048},
+    }
+    assert phases["OLMo-3.1-32B-Instruct"]["ao_params"] == {}
+    assert phases["gpt-oss-120b"]["ao_params"] == {}
+
+
+def test_notebook_think_gate_data_amendment_six() -> None:
+    """Molab + 9B + Think runs the gate with shortlist, concurrency 8 and JSON AO."""
+    settings = {
+        "phase": "OLMo-3.1-32B-Think",
+        "is_mock": False,
+        "is_ei": True,
+        "p_model": "qwen3.5-9b-fp8",
+        "thresholds": {},
+    }
+    data = _eval_gate_data(settings)
+
+    ao_params = data["ao"]["params"]
+    assert ao_params["temperature"] == 0.6
+    assert ao_params["max_tokens"] == 4096
+    assert ao_params["json_tools"] is True
+    assert ao_params["extra_body"] == {"top_p": 0.95, "thinking_token_budget": 2048}
+    assert data["ao_move_shortlist"] is True
+    assert data["concurrency"] == 8
+    assert data["ao_move_enum"] is True
+    assert data["p_move_enum"] is True
+
+
+def test_notebook_instruct_gate_data_unchanged_amendment_six() -> None:
+    """Instruct and gpt-oss keep the Amendment 5 gate data."""
+    for phase in ("OLMo-3.1-32B-Instruct", "gpt-oss-120b"):
+        settings = {
+            "phase": phase,
+            "is_mock": False,
+            "is_ei": True,
+            "p_model": "qwen3.5-9b-fp8",
+            "thresholds": {},
+        }
+        data = _eval_gate_data(settings)
+        ao_params = data["ao"]["params"]
+        assert ao_params["temperature"] == 0.0
+        assert "json_tools" not in ao_params
+        assert "extra_body" not in ao_params
+        assert "ao_move_shortlist" not in data
+        assert "concurrency" not in data
+
+
+def test_notebook_think_gate_id_amendment_six() -> None:
+    settings = {
+        "phase": "OLMo-3.1-32B-Think",
+        "is_mock": False,
+        "is_ei": True,
+        "p_model": "qwen3.5-9b-fp8",
+    }
+    gate_id, pilot_run_id = _eval_run_id_cell(settings)
+    assert gate_id == "gate_olmo_3_1_32b_think_ei_p9b_a6"
+    assert pilot_run_id == "nb_pilot_olmo_3_1_32b_think_ei_p9b"
+
+
+def test_bundle_contains_think_chat_template(tmp_path: Path) -> None:
+    """The built bundle carries the tool-aware Think template byte-for-byte."""
+    out = tmp_path / "bundle.zip"
+    result = subprocess.run(
+        [sys.executable, str(BUILD_BUNDLE), "--out", str(out)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+    relative = "deploy/templates/olmo31_think_tools.jinja"
+    with zipfile.ZipFile(out) as archive:
+        assert archive.read(relative) == (REPO_ROOT / relative).read_bytes()
+
+
+def test_serve_ao_olmo_reasoning_config_and_extra_args() -> None:
+    """The OLMo script forwards a reasoning config and word-split extra args."""
+    text = (REPO_ROOT / "deploy" / "serve_ao_olmo.sh").read_text(encoding="utf-8")
+
+    assert 'MODEL="${AO_OLMO_MODEL:-allenai/Olmo-3.1-32B-Think}"' in text
+    assert 'REASONING_CONFIG="${AO_OLMO_REASONING_CONFIG:-}"' in text
+    assert 'EXTRA_ARGS+=(--reasoning-config "$REASONING_CONFIG")' in text
+    assert 'echo "[serve_ao_olmo] reasoning config: $REASONING_CONFIG"' in text
+    assert 'if [[ -n "${AO_OLMO_EXTRA_ARGS:-}" ]]' in text
+    assert 'read -r -a _OLMO_EXTRA_ARRAY <<< "$AO_OLMO_EXTRA_ARGS"' in text
+    assert 'EXTRA_ARGS+=("${_OLMO_EXTRA_ARRAY[@]}")' in text

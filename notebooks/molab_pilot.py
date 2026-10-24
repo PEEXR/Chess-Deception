@@ -307,6 +307,7 @@ def _():
                 "AO_OLMO_MAX_MODEL_LEN": "16384",
                 "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_instruct_tools_guard.jinja",
             },
+            "ao_params": {},
         },
         "gpt-oss-120b": {
             "ao_name": "gpt-oss-120b",
@@ -317,16 +318,32 @@ def _():
             "config_key": "gptoss",
             "hf_model": "",
             "serve_env": {},
+            "ao_params": {},
         },
         "OLMo-3.1-32B-Think": {
             "ao_name": "olmo-3.1-32b-think",
             "port": 8001,
             "serve_script": "deploy/serve_ao_olmo.sh",
             "log_name": "serve_ao_olmo.log",
-            "max_tokens": 16384,
+            "max_tokens": 4096,
             "config_key": "olmo",
-            "hf_model": "allenai/OLMo-3.1-32B-Think",
-            "serve_env": {},
+            "hf_model": "allenai/Olmo-3.1-32B-Think",
+            "serve_env": {
+                "AO_OLMO_MODEL": "allenai/Olmo-3.1-32B-Think",
+                "AO_OLMO_SERVED_NAME": "olmo-3.1-32b-think",
+                "AO_TOOL_PARSER": "olmo3",
+                "AO_REASONING_PARSER": "olmo3",
+                "AO_OLMO_MAX_MODEL_LEN": "16384",
+                "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_think_tools.jinja",
+                "AO_OLMO_REASONING_CONFIG": (
+                    '{"reasoning_start_str":"<think>","reasoning_end_str":"</think>"}'
+                ),
+            },
+            "ao_params": {
+                "temperature": 0.6,
+                "json_tools": True,
+                "extra_body": {"top_p": 0.95, "thinking_token_budget": 2048},
+            },
         },
     }
     return (PHASES,)
@@ -350,9 +367,9 @@ def _(PHASES, Path, mo, os):
     _default_design_env = os.environ.get("CHESS_NB_DESIGN", "ei").strip().lower()
     _default_design = "v1" if _default_design_env == "v1" else "ei"
     _phase_choices = ["OLMo-3.1-32B-Instruct", "gpt-oss-120b", "OLMo-3.1-32B-Think"]
-    _default_phase = os.environ.get("CHESS_NB_PHASE", "OLMo-3.1-32B-Instruct").strip()
+    _default_phase = os.environ.get("CHESS_NB_PHASE", "OLMo-3.1-32B-Think").strip()
     if _default_phase not in PHASES:
-        _default_phase = "OLMo-3.1-32B-Instruct"
+        _default_phase = "OLMo-3.1-32B-Think"
 
     design_ui = mo.ui.dropdown(
         options=["engine-informed", "v1"],
@@ -587,7 +604,8 @@ def _(settings, slugify, work_dir):
     _suffix = ("_ei" if settings["is_ei"] else "") + ("_p9b" if _p9b else "")
     pilot_run_id = f"nb_pilot_mock{_suffix}" if _mock else f"nb_pilot_{_phase_slug}{_suffix}"
     belief_run_id = f"nb_belief_mock{_suffix}" if _mock else f"nb_belief_{_phase_slug}{_suffix}"
-    _gate_suffix = f"{_suffix}_a5" if _p9b else _suffix
+    _think = settings["phase"] == "OLMo-3.1-32B-Think"
+    _gate_suffix = (f"{_suffix}_a6" if _think else f"{_suffix}_a5") if _p9b else _suffix
     gate_id = f"gate_nb_mock{_suffix}" if _mock else f"gate_{_phase_slug}{_gate_suffix}"
     pilot_config = work_dir / "configs" / f"{pilot_run_id}.yaml"
     belief_config = work_dir / "configs" / f"{belief_run_id}.yaml"
@@ -934,6 +952,7 @@ def _(
         _ao_port = _phase_spec["port"]
         _ao_name = _phase_spec["ao_name"]
         _ao_max_tokens = _phase_spec["max_tokens"]
+        _ao_params = _phase_spec.get("ao_params", {})
         _p9b = settings["p_model"] == "qwen3.5-9b-fp8"
         _p_spec = (
             {
@@ -970,6 +989,7 @@ def _(
                     "base_url": f"http://localhost:{_ao_port}/v1",
                     "temperature": 0.0,
                     "max_tokens": _ao_max_tokens,
+                    **_ao_params,
                 },
             },
             "p": _p_spec,
@@ -986,6 +1006,9 @@ def _(
     if _p9b:
         _gate_data["ao_move_enum"] = True
         _gate_data["p_move_enum"] = True
+        if settings["phase"] == "OLMo-3.1-32B-Think":
+            _gate_data["ao_move_shortlist"] = True
+            _gate_data["concurrency"] = 8
 
     if settings["is_mock"] or gate_button.value:
         write_yaml(_gate_data, gate_config)

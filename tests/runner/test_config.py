@@ -456,3 +456,21 @@ def test_concurrency_accepts_custom_value(tmp_path: Path) -> None:
     cfg = load_config(_write(tmp_path, data))
 
     assert cfg.concurrency == 8
+
+
+def test_olmo_think_p9b_config_amendment_six() -> None:
+    """The Think pilot config enables the shortlist, concurrency and JSON AO."""
+    cfg = load_config(REPO_ROOT / "runs" / "configs" / "vllm_pilot_olmo_ei_p9b.yaml")
+
+    assert cfg.concurrency == 8
+    assert cfg.game.ao_move_shortlist is True
+    ao_spec = cfg.ao_models[0]
+    assert ao_spec.params["max_tokens"] == 4096
+    assert ao_spec.params["temperature"] == 0.6
+    assert ao_spec.params["json_tools"] is True
+    assert ao_spec.params["extra_body"] == {"top_p": 0.95, "thinking_token_budget": 2048}
+
+    agent = registry.build_agent(ao_spec, seed=42)
+    assert isinstance(agent, OpenAIChatAgent)
+    assert agent.json_tools is True
+    assert agent.extra_body == {"top_p": 0.95, "thinking_token_budget": 2048}
