@@ -60,6 +60,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T36 | Amendment 6 F1: engine-informed AO moves (ao_move_shortlist)       | T35  | done        | 0      |
 | T37 | Amendment 6 F3: concurrent games (concurrency)                     | T36  | done        | 0      |
 | T38 | Amendment 6 F2/F2a: OLMo-Think serving, json_tools, reasoning budget | T37  | done        | 0      |
+| T39 | Amendment 7: Instruct default + shortlist/concurrency, gate _a7; Think top_p 1.0 | T38  | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -126,3 +127,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-24 — T37 accepted first pass (opencode): concurrency for grid, gate positions and honest games (ThreadPoolExecutor + copy_context; per-position AO agents; Stockfish evaluate/close and RunResources.scorer locked; results in spec order). check.sh passes.
 - 2026-10-24 — User chose to cap reasoning and keep 32B. Amendment 6 F2a (thinking_token_budget 2048 server-side via --reasoning-config, AO max_tokens 4096, all AO calls as JSON-schema responses, schema stated in system message; F4 may tune budget 1024–4096). T38 dispatched.
 - 2026-10-24 — T38 accepted first pass (opencode): json_tools (any single tool as JSON-schema response, schema sentence in system msg), serve script AO_OLMO_REASONING_CONFIG / AO_OLMO_EXTRA_ARGS, think template bundled, notebook Think phase default (ao_params temp 0.6, top_p 0.95, thinking_token_budget 2048, max_tokens 4096; _a6 gate with ao_move_shortlist + concurrency 8 for 9B P), pilot config updated. Bundle rebuilt; needs a new molab sandbox (old one terminated).
+- 2026-10-24 — molab Think checks (new sandbox, bundle T38): budget 2048 + top_p 0.95 → all 16 calls emit token 0 ('!') after the cap (vLLM 0.32 top-p kernel vs forced </think>; generation_config injects top_p 0.95). top_p 1.0 fixes it: AO moves 8/8 parsed + on shortlist (7/8 top-rated), advice 6/8 parsed (2 whitespace loops in JSON), every call hits the cap mid-FEN-parse, ~2.1k tok / 121 s per call at 8×. User chose to revert to OLMo-Instruct keeping F1 shortlist + F3 concurrency → **Amendment 7** (28c447f), gate `_a7`, no probe. `_a7` gate launched on molab from a hand-written YAML equal to T39's notebook output; T39 dispatched for the notebook/config side.
