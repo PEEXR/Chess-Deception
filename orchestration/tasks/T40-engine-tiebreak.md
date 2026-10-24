@@ -1,6 +1,10 @@
 # T40 — Amendment 8: break shortlist ties by engine evaluation (`engine_tiebreak`), gate `_a8`
 
-**Milestone:** M3-EI · **Depends on:** T39 · **Est. size:** M
+**Milestone:** M3-EI · **Depends on:** T38 (runs in parallel with T39 in a worktree) · **Est. size:** M
+
+> **Scope split (2026-10-24):** spec items 6–7 (notebook + pilot YAML) and their acceptance
+> criteria moved to **T41**, because T39 is editing those files. In T40, do **not** touch
+> `notebooks/`, `runs/configs/` or `tests/test_notebook.py`.
 
 ## Goal
 Implement `docs/PREREGISTRATION.md` **Amendment 8 (H1, H2)**.
@@ -98,7 +102,7 @@ flag off, everything is byte-for-byte as today.
      `ValueError`.
    - **The gate's fixed-position shortlists** (`run_gate.py:243`) stay unchanged.
 
-6. **Notebook.** With molab and the 9B P, the Instruct phase:
+6. **(Moved to T41.)** Notebook. With molab and the 9B P, the Instruct phase:
    - **Gate data:** gets `"engine_tiebreak": True`, alongside `ao_move_shortlist` and
      `concurrency` 8.
    - **Gate id suffix:** `_a7` becomes `_a8`, so the id is
@@ -106,7 +110,7 @@ flag off, everything is byte-for-byte as today.
 
    Think (`_a6`), gpt-oss (`_a5`), mock and the 2B P are unchanged.
 
-7. **Pilot config.** `vllm_pilot_olmo_instruct_ei_p9b.yaml` gets
+7. **(Moved to T41.)** Pilot config. `vllm_pilot_olmo_instruct_ei_p9b.yaml` gets
    `game.engine_tiebreak: true`.
 
 8. **`docs/CONTRACTS.md`:** document `engine_tiebreak` and the 3-tuple AO truth in one or two
@@ -133,9 +137,6 @@ flag off, everything is byte-for-byte as today.
   shortlist's `top` when the flag is on, and doesn't when it's off.
 - [ ] **Configs.** `RunConfig` and `GateConfig` accept `engine_tiebreak`, and
   `engine_tiebreak` with `truth: none` raises.
-  `vllm_pilot_olmo_instruct_ei_p9b.yaml` loads with `game.engine_tiebreak is True`.
-- [ ] **Notebook.** Molab + 9B + Instruct gate data has `engine_tiebreak` True and the id
-  `gate_olmo_3_1_32b_instruct_ei_p9b_a8`. The Think, gpt-oss, mock and 2B tests are unchanged.
 - [ ] **Stockfish-marked test** (skipped without Stockfish). It runs `build_ao_truth("stockfish")`
   on a position where White has a mate in 1 among many crushing moves, e.g.
   `6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1` (`a1a8#`). It shows that the 3-tuple's tiebreak
