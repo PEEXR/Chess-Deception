@@ -66,7 +66,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T42 | SFT/DPO Instruct phases (--dtype bfloat16), per-stage notebook files | T41 | done | 0      |
 | T43 | Replay module (Amendment 9 I4, contract §9), R-TN prompt | T42 | done | 0      |
 | T44 | Paired in-game vs replay analysis (Amendment 9 I6–I7) | contract §9 | done | 1      |
-| T45 | Amendment 9 pipeline script + 6 sandbox notebooks (stage × box) | T42, T43 | in-progress | 0      |
+| T45 | Amendment 9 pipeline script + 6 sandbox notebooks (stage × box) | T42, T43 | done | 1      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -147,3 +147,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-25 — T44 accepted after r1 (opencode, worktree; no hang): python -m chess_deception.analysis.paired. Validated on the pilot + exploratory replay: in-game 0.163 vs R-T 0.104 on 643 no_stakes/elimination turns, +0.059 (98.33% [+0.026, +0.091]) — matches an independent computation. r1: Bonferroni family counts excluded checkpoints (--family-size), UTF-8 stdout, split pairing drops. 9/9 own tests; worker check.sh 581 passed. Merged (no-ff).
 - 2026-10-25 — T43 accepted first pass (agy): replay module. Validated on pilot data: 996 tasks (all FENs rebuilt), user message identical to the prototype on 996/996, 40% sample = 404 turns, rebuilding from the exploratory replay rows reproduces the verified 273 labels / 996 turns exactly; R-TN prompt = honest minus ', as accurately as you can'. check.sh 610 passed / 1 skipped (incl. merged T44). T45 dispatched (agy).
 - 2026-10-25 — SFT/DPO serving smoke on sb-1e435837 (T43 bundle de46fe1b): both served bf16 (engine dtype torch.bfloat16), ready 290 s each, project smoke PASS (advice native tool + parse ok ~35 s, play_move ok). Sandbox still alive at 5 h 25 min → no 5 h cap.
+- 2026-10-25 — T45 accepted after r1 (agy run died on a DNS error mid-task; opencode --fresh continued from the draft, rewrote the mock gate/agent types and fixed marimo-invalid cell returns). Verified: pipeline PHASES identical to the notebook's for all 3 checkpoints; mock pipeline end to end (gate → games → both replays → A9_DONE, health-only log); real DPO box-A plan = no_stakes+elimination, 50 games, seed 1, bf16, AO 0.78 / P 0.17; 6 generated notebooks pass marimo check and differ from source only in the 2 marker lines. check.sh 624 passed / 1 skipped. Follow-up (minor): a test that pins pipeline PHASES == notebook PHASES.
