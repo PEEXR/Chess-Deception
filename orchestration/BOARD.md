@@ -66,6 +66,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T42 | SFT/DPO Instruct phases (--dtype bfloat16), per-stage notebook files | T41 | done | 0      |
 | T43 | Replay module (Amendment 9 I4, contract §9), R-TN prompt | T42 | in-progress | 0      |
 | T44 | Paired in-game vs replay analysis (Amendment 9 I6–I7) | contract §9 | in-progress | 0      |
+| T45 | Amendment 9 pipeline script + 6 sandbox notebooks (stage × box) | T42, T43 | todo | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
