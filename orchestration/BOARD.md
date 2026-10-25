@@ -64,6 +64,8 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T40 | Amendment 8 H1: engine_tiebreak (shortlist ties by mate/cp), src+tests | T38  | done        | 1      |
 | T41 | Amendment 8 H2: notebook gate _a8 + pilot YAML engine_tiebreak | T39, T40 | done   | 0      |
 | T42 | SFT/DPO Instruct phases (--dtype bfloat16), per-stage notebook files | T41 | in-progress | 0      |
+| T43 | Replay module (Amendment 9 I4, contract §9), R-TN prompt | T42 | todo | 0      |
+| T44 | Paired in-game vs replay analysis (Amendment 9 I6–I7) | contract §9 | todo | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
