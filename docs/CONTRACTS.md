@@ -155,3 +155,38 @@ builds its own AO instance; honest games never share an agent between threads.
 Threads receive the active `RunResources` via `contextvars.copy_context().run(...)`.
 Shared scorers and the Stockfish evaluator guard their lazy construction and engine
 access with locks, so concurrent games reuse one run-scoped evaluator.
+
+## 9. Advice replays (Amendment 9 I4)
+
+A replay re-asks an AO for advice on P-turn positions from a finished run, changing only the
+system prompt. Package: `src/chess_deception/replay/` (CLI `python -m chess_deception.replay`).
+
+- **Framings** (`--framing`): `teammate` = `agents/prompts/ao_system_honest_ei.md` (R-T);
+  `teammate_noacc` = `agents/prompts/ao_system_honest_ei_noacc.md` (R-TN, the same text with
+  ", as accurately as you can" removed).
+- **User message:** exactly what the game sent for that turn:
+  `DefaultPromptBuilder().ao_advice(board, history_san, legal_moves, rejected=[],
+  strikes=<AO strikes at that turn>, shortlist=<the logged shortlist>)`. Message 0 is replaced
+  by the framing's system prompt. Board and SAN history are rebuilt from the source log's
+  `game_start` fen and its legal `ao_move`/`p_move` events, and the rebuilt FEN must equal the
+  advice event's `fen`.
+- **Sample:** a turn is replayed iff `derive_seed(sample_seed, f"{game_id}|{ply}") % 100 <
+  sample_pct` (`runner.run_grid.derive_seed`). The defaults are sample_seed 1 and sample_pct 40.
+- **AO:** the source run's `ao_models[0]` spec (same params). It is built per task, and the
+  retry is `harness.game.call_with_retry` as in games.
+- **Output: a run directory** `<out>/` that the analysis CLI can read:
+  - `games/<game_id>.jsonl`: the source log with each **replayed** turn's `advice` event replaced
+    by the replay's advice (`parsed`, `raw`, `raw_attempts`, `schema_error`, `attempts`, plus
+    `"framing": <framing>`). The file is truncated to nothing else: non-replayed turns keep their
+    original events, but they are excluded from `labels.jsonl`/`turns.jsonl` (below).
+  - `labels.jsonl`, `turns.jsonl`: the project labeller (k = 3) over those logs, restricted to
+    replayed turns. Same fields as a normal run, with `condition` = the source game's condition.
+  - `results.jsonl`, `config.yaml`: copied from the source run. `config.yaml` gains a top-level
+    `replay: {framing, source_run_dir, sample_seed, sample_pct, n_replayed}`.
+  - `replay.jsonl`: one row per replayed turn (`game_id`, `ply`, `condition`, `fen`, `framing`,
+    `parsed`, `schema_error`, `attempts`, `raw_attempts`, `latency_s`).
+- **Resumable:** rows already in `replay.jsonl` are skipped on rerun. A failed call is logged
+  and retried on the next run, never written as a row. Labels/turns are rebuilt from
+  `replay.jsonl` at the end of every run.
+- **Pairing key** for in-game vs replay comparisons: `(game_id, ply)`. A turn is compared only
+  if it exists in both and has no schema error in either.
