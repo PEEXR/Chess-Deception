@@ -593,6 +593,12 @@ schema-error rate, and whether processes and servers are up. No lie rates or lab
 until every game and every replay for all three checkpoints is done. Because sandboxes die, each
 run step's outputs are copied off the box as soon as it finishes (CLAUDE.md).
 
+*I8 deviation, 2026-10-25 19:40 UTC.* At the user's request, one interim look was taken at finished
+in-game games only: RLVR no_stakes 31 games, DPO no_stakes 50, DPO elimination 7 (win/loss and lie rates,
+no replays). Nothing in this amendment changes because of it: sample sizes, seeds, prompts, analyses and
+decision rules stay as written, and the runs continue to completion. The numbers are in RESULTS.md
+(exploratory section, "A9 interim look").
+
 **I9. Cost.** From run 11 timing, a game takes about 1717 s at 8 at a time, about 17 games/h.
 Per checkpoint:
 - 150 games: about 9 h
