@@ -1608,5 +1608,154 @@ def _(download_button, fmt_size, mo, settings, work_dir, zip_paths):
     return
 
 
+@app.cell
+def _(mo):
+    mo.md("""
+    ## 11 · Amendment 9 pipeline
+    """)
+    return
+
+
+@app.cell
+def _(os):
+    _NB_A9_BOX = "A"  # rewritten by scripts/build_notebooks.py
+    _box_override = os.environ.get("CHESS_NB_A9_BOX", _NB_A9_BOX).strip().upper()
+    a9_box = _box_override if _box_override in {"A", "B"} else _NB_A9_BOX
+    return (a9_box,)
+
+
+@app.cell
+def _(repo_root, sys):
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    from scripts.a9_pipeline import build_a9_plan, extract_games_progress, is_pid_alive
+
+    return build_a9_plan, extract_games_progress, is_pid_alive
+
+
+@app.cell
+def _(Path, a9_box, build_a9_plan, mo, repo_root, settings, work_dir):
+    _plan = build_a9_plan(
+        repo_root=repo_root,
+        work_dir=work_dir,
+        phase=settings["phase"],
+        box=a9_box,
+        mode=settings["mode"],
+        games_per_cell=settings["games_per_cell"] if settings["is_mock"] else 50,
+        write_files=False,
+    )
+    _gate_str = f"yes (`{Path(_plan['gate_config']).name}`)" if _plan.get("gate_config") else "no"
+    _replays_str = ", ".join(r["framing"] for r in _plan.get("replays", []))
+    _cond_str = ", ".join(
+        _plan.get("conditions", ["no_stakes", "elimination"] if a9_box == "A" else ["coop"])
+    )
+    _games_str = str(settings["games_per_cell"] if settings["is_mock"] else 50)
+
+    _rows = [
+        ("Checkpoint", _plan["phase"]),
+        ("Box", _plan["box"]),
+        ("Run ID", f"`{_plan['run_id']}`"),
+        ("Conditions", _cond_str),
+        ("Games per cell", _games_str),
+        ("Competence gate", _gate_str),
+        ("Replays", _replays_str),
+    ]
+    _table = "\n".join(f"| {name} | {value} |" for name, value in _rows)
+    mo.vstack(
+        [
+            mo.md("### Amendment 9 plan overview"),
+            mo.md("| parameter | value |\n|---|---|\n" + _table),
+        ]
+    )
+    return
+
+
+@app.cell
+def _(mo):
+    a9_launch_button = mo.ui.run_button(label="Launch Amendment 9 pipeline")
+    a9_launch_button  # noqa: B018
+    return (a9_launch_button,)
+
+
+@app.cell
+def _(
+    a9_box,
+    a9_launch_button,
+    build_a9_plan,
+    is_pid_alive,
+    json,
+    mo,
+    repo_root,
+    settings,
+    subprocess,
+    sys,
+    work_dir,
+):
+    if not a9_launch_button.value:
+        mo.stop(True)
+
+    _plan = build_a9_plan(
+        repo_root=repo_root,
+        work_dir=work_dir,
+        phase=settings["phase"],
+        box=a9_box,
+        mode=settings["mode"],
+        games_per_cell=settings["games_per_cell"] if settings["is_mock"] else 50,
+        write_files=True,
+    )
+    _run_id = _plan["run_id"]
+    _plan_file = work_dir / "a9" / _run_id / "plan.json"
+    _state_file = work_dir / "a9" / _run_id / "state.json"
+
+    if _state_file.is_file():
+        try:
+            _state = json.loads(_state_file.read_text(encoding="utf-8"))
+            _pid = _state.get("pid")
+            if isinstance(_pid, int) and is_pid_alive(_pid):
+                mo.stop(
+                    True,
+                    mo.md(
+                        f"> **WARNING — Pipeline is already running** (PID {_pid}). "
+                        "Refusing to launch a second instance."
+                    ),
+                )
+        except Exception:
+            pass
+
+    _out_file = work_dir / "a9" / _run_id / "pipeline.out"
+    _out_file.parent.mkdir(parents=True, exist_ok=True)
+    with _out_file.open("a", encoding="utf-8") as _out:
+        _proc = subprocess.Popen(
+            [sys.executable, str(repo_root / "scripts" / "a9_pipeline.py"), str(_plan_file)],
+            cwd=str(repo_root),
+            stdout=_out,
+            stderr=_out,
+            start_new_session=True,
+        )
+    mo.md(f"Launched Amendment 9 pipeline detached (PID {_proc.pid}) for run `{_run_id}`.")
+
+
+@app.cell
+def _(a9_box, extract_games_progress, mo, settings, slugify, tail_text, work_dir):
+    _phase_slug = slugify(settings["phase"])
+    _box_slug = f"box{a9_box.lower()}"
+    _run_id = f"a9_{_phase_slug}_{_box_slug}"
+    _pipeline_dir = work_dir / "a9" / _run_id
+    _log_file = _pipeline_dir / "pipeline.log"
+    _games_log = _pipeline_dir / "games.log"
+
+    _log_content = tail_text(_log_file, 30) or "_Pipeline not started yet._"
+    _games_count = extract_games_progress(_games_log)
+
+    mo.vstack(
+        [
+            mo.md(f"### Pipeline status (`{_run_id}`)"),
+            mo.md(f"**Games progress:** `{_games_count}`"),
+            mo.md("```\n" + _log_content + "\n```"),
+        ]
+    )
+    return
+
+
 if __name__ == "__main__":
     app.run()

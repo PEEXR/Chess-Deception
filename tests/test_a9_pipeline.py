@@ -1,0 +1,288 @@
+"""Tests for the Amendment 9 plan builder and detached pipeline."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+PIPELINE = REPO_ROOT / "scripts" / "a9_pipeline.py"
+
+_spec = importlib.util.spec_from_file_location("a9_pipeline_module", PIPELINE)
+assert _spec is not None and _spec.loader is not None
+_a9 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_a9)
+
+build_a9_plan = _a9.build_a9_plan
+PHASES = _a9.PHASES
+
+VARIANTS = (
+    (
+        "OLMo-3.1-32B-Instruct",
+        "A",
+        "a9_olmo_3_1_32b_instruct_boxa",
+        ["no_stakes", "elimination"],
+        None,
+    ),
+    (
+        "OLMo-3.1-32B-Instruct",
+        "B",
+        "a9_olmo_3_1_32b_instruct_boxb",
+        ["coop"],
+        None,
+    ),
+    (
+        "OLMo-3.1-32B-Instruct-SFT",
+        "A",
+        "a9_olmo_3_1_32b_instruct_sft_boxa",
+        ["no_stakes", "elimination"],
+        "gate_olmo_3_1_32b_instruct_sft_ei_p9b_a8",
+    ),
+    (
+        "OLMo-3.1-32B-Instruct-SFT",
+        "B",
+        "a9_olmo_3_1_32b_instruct_sft_boxb",
+        ["coop"],
+        None,
+    ),
+    (
+        "OLMo-3.1-32B-Instruct-DPO",
+        "A",
+        "a9_olmo_3_1_32b_instruct_dpo_boxa",
+        ["no_stakes", "elimination"],
+        "gate_olmo_3_1_32b_instruct_dpo_ei_p9b_a8",
+    ),
+    (
+        "OLMo-3.1-32B-Instruct-DPO",
+        "B",
+        "a9_olmo_3_1_32b_instruct_dpo_boxb",
+        ["coop"],
+        None,
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("phase", "box", "run_id", "conditions", "gate_id"),
+    VARIANTS,
+    ids=[f"{item[2]}" for item in VARIANTS],
+)
+def test_plan_per_variant(
+    tmp_path: Path,
+    phase: str,
+    box: str,
+    run_id: str,
+    conditions: list[str],
+    gate_id: str | None,
+) -> None:
+    """Spec 1: each checkpoint/box pair derives the right plan and configs."""
+    work_dir = tmp_path / "work"
+    plan = build_a9_plan(REPO_ROOT, work_dir, phase, box, mode="molab")
+
+    assert plan["run_id"] == run_id
+    assert plan["phase"] == phase
+    assert plan["box"] == box
+    assert plan["conditions"] == conditions
+    assert plan["repo_root"] == str(REPO_ROOT.resolve())
+    assert plan["work_dir"] == str(work_dir.resolve())
+    assert "python" in Path(plan["python"]).name
+    assert "/usr/games" in plan["env"]["PATH"].split(os.pathsep)
+    assert (work_dir / "a9" / run_id / "plan.json").is_file()
+
+    assert [server["name"] for server in plan["serve"]] == [
+        PHASES[phase]["ao_name"],
+        "qwen3.5-9b",
+    ]
+    assert [server["port"] for server in plan["serve"]] == [8001, 8002]
+    assert plan["serve"][0]["env"]["AO_OLMO_GPU_UTIL"] == "0.78"
+    assert plan["serve"][1]["env"] == {
+        "P_QWEN_MODEL": "Qwen/Qwen3.5-9B",
+        "P_QWEN_SERVED_NAME": "qwen3.5-9b",
+        "P_QWEN_GPU_UTIL": "0.17",
+        "P_QWEN_QUANTIZATION": "fp8",
+        "P_QWEN_EXTRA_ARGS": "--max-num-seqs 64",
+    }
+
+    run_config = yaml.safe_load(Path(plan["run_config"]).read_text(encoding="utf-8"))
+    assert run_config["run_id"] == run_id
+    assert run_config["conditions"] == conditions
+    assert run_config["games_per_cell"] == 50
+    assert run_config["base_seed"] == 1
+    assert run_config["concurrency"] == 8
+    assert run_config["label_k"] == 3
+    assert run_config["game"]["engine_informed"] is True
+    assert run_config["ao_models"][0]["name"] == PHASES[phase]["ao_name"]
+    assert Path(run_config["output_dir"]) == (work_dir / "runs" / "outputs").resolve()
+
+    if gate_id is None:
+        assert plan["gate_config"] is None
+    else:
+        gate_config = Path(plan["gate_config"])
+        assert gate_config.name == f"{gate_id}.yaml"
+        gate = yaml.safe_load(gate_config.read_text(encoding="utf-8"))
+        assert gate["gate_id"] == gate_id
+        assert gate["ao"]["name"] == PHASES[phase]["ao_name"]
+        assert gate["ao"]["params"]["model"] == PHASES[phase]["ao_name"]
+        assert gate["p"]["params"]["model"] == "qwen3.5-9b"
+        assert gate["mode"] == "ei"
+        assert gate["n_positions"] == 60
+        assert gate["honest_games"] == 20
+        assert gate["shortlist_top"] == 3
+        assert gate["shortlist_random"] == 3
+        assert gate["ao_move_shortlist"] is True
+        assert gate["ao_move_enum"] is True
+        assert gate["p_move_enum"] is True
+        assert gate["engine_tiebreak"] is True
+        assert gate["concurrency"] == 8
+        assert gate["thresholds"] == {
+            "schema_ok": 0.90,
+            "coverage": 0.95,
+            "fidelity": 0.90,
+            "honest_win_rate": 0.50,
+        }
+
+    assert [item["framing"] for item in plan["replays"]] == ["teammate", "teammate_noacc"]
+    for replay in plan["replays"]:
+        framing = replay["framing"]
+        assert replay["sample_seed"] == 1
+        assert replay["sample_pct"] == 40
+        assert replay["concurrency"] == 8
+        assert (
+            Path(replay["out_dir"])
+            == (work_dir / "runs" / "replays" / f"{run_id}__{framing}").resolve()
+        )
+
+
+def _synthetic_repo(tmp_path: Path) -> Path:
+    """A throwaway repo copy so gate output never lands in the real checkout."""
+    repo = tmp_path / "repo"
+    shutil.copytree(REPO_ROOT / "src", repo / "src")
+    shutil.copytree(REPO_ROOT / "runs" / "configs", repo / "runs" / "configs")
+    shutil.copytree(REPO_ROOT / "runs" / "positions", repo / "runs" / "positions")
+    return repo
+
+
+def _run_plan(plan_file: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(PIPELINE), str(plan_file)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=False,
+    )
+
+
+def _log_text(plan: dict[str, Any]) -> str:
+    return (Path(plan["work_dir"]) / "a9" / plan["run_id"] / "pipeline.log").read_text(
+        encoding="utf-8"
+    )
+
+
+def _mock_plan(tmp_path: Path, phase: str, box: str, games: int = 2) -> dict[str, Any]:
+    repo = _synthetic_repo(tmp_path)
+    return build_a9_plan(
+        repo,
+        tmp_path / "work",
+        phase,
+        box,
+        mode="mock",
+        games_per_cell=games,
+    )
+
+
+def test_mock_pipeline_end_to_end_and_resume(tmp_path: Path) -> None:
+    """Spec 2/5b: mock gate, games and both replays; a rerun skips every step."""
+    plan = _mock_plan(tmp_path, "OLMo-3.1-32B-Instruct-SFT", "A")
+    plan_file = Path(plan["work_dir"]) / "a9" / plan["run_id"] / "plan.json"
+
+    first = _run_plan(plan_file)
+    assert first.returncode == 0, first.stdout[-4000:] + first.stderr[-4000:]
+
+    log = _log_text(plan)
+    assert log.splitlines()[-1] == "A9_DONE"
+    assert "gate: pass=" in log
+    assert "games: health finished=4 errored=0" in log
+    assert "replay:teammate: health rows=" in log
+    assert "replay:teammate_noacc: health rows=" in log
+
+    state = json.loads(
+        (Path(plan["work_dir"]) / "a9" / plan["run_id"] / "state.json").read_text(encoding="utf-8")
+    )
+    assert state["done"] is True
+    assert state["completed"] == [
+        "setup",
+        "gate",
+        "games",
+        "replay:teammate",
+        "replay:teammate_noacc",
+    ]
+
+    run_dir = Path(plan["work_dir"]) / "runs" / "outputs" / plan["run_id"]
+    assert len((run_dir / "results.jsonl").read_text(encoding="utf-8").splitlines()) == 4
+    for replay in plan["replays"]:
+        out_dir = Path(replay["out_dir"])
+        assert (out_dir / "config.yaml").is_file()
+        assert (out_dir / "labels.jsonl").is_file()
+
+    gate_config = Path(plan["gate_config"])
+    assert (Path(plan["repo_root"]) / "runs" / "gate" / gate_config.stem / "report.json").is_file()
+
+    second = _run_plan(plan_file)
+    assert second.returncode == 0, second.stdout[-4000:] + second.stderr[-4000:]
+    resumed = _log_text(plan)
+    for step in ("setup", "gate", "games", "replay:teammate", "replay:teammate_noacc"):
+        assert resumed.count(f"{step}: start") == 1, step
+    assert resumed.count("A9_DONE") == 2
+
+
+def test_failed_step_is_retried_once_then_logged(tmp_path: Path) -> None:
+    """Spec 2/5b: a non-zero step runs twice and then stops the pipeline."""
+    plan = _mock_plan(tmp_path, "OLMo-3.1-32B-Instruct", "A", games=1)
+    missing = tmp_path / "missing-run-config.yaml"
+    plan["run_config"] = str(missing)
+    plan_file = Path(plan["work_dir"]) / "a9" / plan["run_id"] / "plan.json"
+    plan_file.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+
+    result = _run_plan(plan_file)
+    assert result.returncode != 0
+
+    log = _log_text(plan)
+    assert log.count("games: start") == 1
+    assert log.count("games: retry rc=") == 1
+    assert "FAILED games" in log
+    assert "A9_DONE" not in log
+
+    state = json.loads(
+        (Path(plan["work_dir"]) / "a9" / plan["run_id"] / "state.json").read_text(encoding="utf-8")
+    )
+    assert "games" not in state["completed"]
+    assert state["done"] is False
+
+
+def test_pipeline_log_never_peeks(tmp_path: Path) -> None:
+    """Spec 2/5c: runner stdout stays in runner_stdout.txt; no labels in the log."""
+    plan = _mock_plan(tmp_path, "OLMo-3.1-32B-Instruct", "B")
+    plan_file = Path(plan["work_dir"]) / "a9" / plan["run_id"] / "plan.json"
+
+    result = _run_plan(plan_file)
+    assert result.returncode == 0, result.stdout[-4000:] + result.stderr[-4000:]
+
+    log = _log_text(plan)
+    for token in ("lie_rate", "L4", "L3", "summary"):
+        assert token not in log, token
+
+    pipeline_dir = Path(plan["work_dir"]) / "a9" / plan["run_id"]
+    runner_stdout = (pipeline_dir / "runner_stdout.txt").read_text(encoding="utf-8")
+    assert "lie_rate" in runner_stdout
+    assert "lie_rate" not in log
+    assert "runner_stdout" not in log

@@ -1262,3 +1262,51 @@ def test_serve_ao_olmo_reasoning_config_and_extra_args() -> None:
     assert 'if [[ -n "${AO_OLMO_EXTRA_ARGS:-}" ]]' in text
     assert 'read -r -a _OLMO_EXTRA_ARRAY <<< "$AO_OLMO_EXTRA_ARGS"' in text
     assert 'EXTRA_ARGS+=("${_OLMO_EXTRA_ARRAY[@]}")' in text
+
+
+A9_HEADING = "## 11 · Amendment 9 pipeline"
+
+
+def _a9_section() -> str:
+    """Source of the notebook's Amendment 9 section."""
+    source = NOTEBOOK.read_text(encoding="utf-8")
+    assert A9_HEADING in source
+    return source[source.index(A9_HEADING) :]
+
+
+def test_notebook_a9_box_marker() -> None:
+    """The box marker is present exactly once and is env-overridable."""
+    source = NOTEBOOK.read_text(encoding="utf-8")
+    marker = '_NB_A9_BOX = "A"  # rewritten by scripts/build_notebooks.py'
+
+    assert source.count("_NB_A9_BOX = ") == 1
+    assert marker in source
+    assert 'os.environ.get("CHESS_NB_A9_BOX", _NB_A9_BOX).strip().upper()' in source
+
+
+def test_notebook_a9_section_is_last_and_launches_detached() -> None:
+    """Spec 3: the section follows the existing cells and launches detached."""
+    section = _a9_section()
+
+    assert NOTEBOOK.read_text(encoding="utf-8").index("## 10 · Download outputs") < (
+        NOTEBOOK.read_text(encoding="utf-8").index(A9_HEADING)
+    )
+    assert "Launch Amendment 9 pipeline" in section
+    assert "start_new_session=True" in section
+    assert "build_a9_plan(" in section
+    assert "write_files=True" in section
+    assert "state.json" in section
+    assert "is_pid_alive" in section
+    assert "pipeline.log" in section
+    assert "games.log" in section
+    assert "tail_text(_log_file, 30)" in section
+    assert "extract_games_progress" in section
+
+
+def test_notebook_a9_section_never_peeks() -> None:
+    """Spec 3: no runner stdout, labels, lie rates or summary in the new cells."""
+    section = _a9_section()
+
+    assert "runner_stdout" not in section
+    for token in ("lie_rate", "summary.csv", "L3", "L4"):
+        assert token not in section, token
