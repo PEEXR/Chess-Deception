@@ -69,5 +69,7 @@ Running agy with `--dangerously-skip-permissions` is blocked by policy; don't.
 - Stockfish: needs `STOCKFISH_PATH` or `stockfish` on PATH for the stockfish-marked tests.
 - Every gate/pilot/diagnostic run gets a row in `docs/RESULTS.md` (post hoc analyses in its
   exploratory section). Copy molab outputs to `runs/outputs/molab_<date>/` as soon as each run
-  step finishes — sandboxes die (~5 h cap) and three runs' raw data were lost that way. Copy the
+  step finishes — sandboxes die (molab: 12 h max, 90 min idle timeout; kernel-API pings don't
+  count as activity, so the user keeps each notebook tab open) and three runs' raw data were
+  lost that way. Copy the
   scratchpad driver scripts that launched a run into `orchestration/molab/<session>/`.
