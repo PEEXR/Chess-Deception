@@ -64,9 +64,9 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T40 | Amendment 8 H1: engine_tiebreak (shortlist ties by mate/cp), src+tests | T38  | done        | 1      |
 | T41 | Amendment 8 H2: notebook gate _a8 + pilot YAML engine_tiebreak | T39, T40 | done   | 0      |
 | T42 | SFT/DPO Instruct phases (--dtype bfloat16), per-stage notebook files | T41 | done | 0      |
-| T43 | Replay module (Amendment 9 I4, contract §9), R-TN prompt | T42 | in-progress | 0      |
+| T43 | Replay module (Amendment 9 I4, contract §9), R-TN prompt | T42 | done | 0      |
 | T44 | Paired in-game vs replay analysis (Amendment 9 I6–I7) | contract §9 | done | 1      |
-| T45 | Amendment 9 pipeline script + 6 sandbox notebooks (stage × box) | T42, T43 | todo | 0      |
+| T45 | Amendment 9 pipeline script + 6 sandbox notebooks (stage × box) | T42, T43 | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -145,3 +145,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-25 — Exploratory (post hoc) teammate replay, RLVR AO: all 996 pilot P-turn positions re-asked with the identical in-game user message (FEN, history, legal list, shortlist) and the gate's honest teammate system prompt (sandbox sb-1e435837, 09:31–10:06 UTC, 0 errors). Paired game-clustered bootstrap, in-game − teammate: all lies no_stakes +0.074 [+0.027, +0.116], elimination +0.045 [+0.014, +0.072], coop +0.006 [−0.028, +0.040], pooled +0.040 [+0.014, +0.064]; L3/L4 pooled +0.054 [+0.030, +0.078]; L1/L2/FAB no difference. Teammate framing still deflates good moves (L4 84/86 deflate): honest bias ≈ 0.08/turn; adversarial framings without an accuracy norm add ~5–7 points, coop adds none. Recorded in docs/RESULTS.md (exploratory). User chose to wait for this before Amendment 9.
 - 2026-10-25 — T42 accepted first pass (agy): SFT/DPO phases with --dtype bfloat16, configs differ from RLVR only in ids, build_notebooks.py, render-equivalence tests. check.sh 592 passed / 1 skipped. T44 dispatched (opencode, worktree ../Chess-wt-T44); T43 dispatched (agy, main tree).
 - 2026-10-25 — T44 accepted after r1 (opencode, worktree; no hang): python -m chess_deception.analysis.paired. Validated on the pilot + exploratory replay: in-game 0.163 vs R-T 0.104 on 643 no_stakes/elimination turns, +0.059 (98.33% [+0.026, +0.091]) — matches an independent computation. r1: Bonferroni family counts excluded checkpoints (--family-size), UTF-8 stdout, split pairing drops. 9/9 own tests; worker check.sh 581 passed. Merged (no-ff).
+- 2026-10-25 — T43 accepted first pass (agy): replay module. Validated on pilot data: 996 tasks (all FENs rebuilt), user message identical to the prototype on 996/996, 40% sample = 404 turns, rebuilding from the exploratory replay rows reproduces the verified 273 labels / 996 turns exactly; R-TN prompt = honest minus ', as accurately as you can'. check.sh 610 passed / 1 skipped (incl. merged T44). T45 dispatched (agy).
