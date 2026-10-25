@@ -18,3 +18,4 @@ runs/activations/
 bin/stockfish*
 runs/gate/
 molab.txt
+molab_a9.txt
