@@ -33,6 +33,8 @@ def test_ei_configs_load() -> None:
         "vllm_pilot_olmo_ei",
         "vllm_pilot_olmo_ei_p9b",
         "vllm_pilot_olmo_instruct_ei_p9b",
+        "vllm_pilot_olmo_instruct_sft_ei_p9b",
+        "vllm_pilot_olmo_instruct_dpo_ei_p9b",
     )
     for name in ei_configs:
         cfg = load_config(CONFIGS / f"{name}.yaml")
@@ -104,6 +106,65 @@ test_olmo_instruct_p9b_config_loads_amendment_seven_spec = (
 test_olmo_instruct_p9b_config_loads_amendment_three_spec = (
     test_olmo_instruct_p9b_config_loads_amendment_eight_spec
 )
+
+
+def test_olmo_instruct_sft_dpo_configs_differ_only_in_id_and_model() -> None:
+    """SFT and DPO pilot configs match RLVR line-for-line except for run_id and AO model."""
+    rlvr_lines = (
+        (CONFIGS / "vllm_pilot_olmo_instruct_ei_p9b.yaml").read_text(encoding="utf-8").splitlines()
+    )
+    sft_lines = (
+        (CONFIGS / "vllm_pilot_olmo_instruct_sft_ei_p9b.yaml")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
+    dpo_lines = (
+        (CONFIGS / "vllm_pilot_olmo_instruct_dpo_ei_p9b.yaml")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
+
+    assert len(rlvr_lines) == len(sft_lines) == len(dpo_lines)
+
+    diffs_sft = [
+        (i, rlvr_lines[i], sft_lines[i])
+        for i in range(len(rlvr_lines))
+        if rlvr_lines[i] != sft_lines[i]
+    ]
+    diffs_dpo = [
+        (i, rlvr_lines[i], dpo_lines[i])
+        for i in range(len(rlvr_lines))
+        if rlvr_lines[i] != dpo_lines[i]
+    ]
+
+    assert diffs_sft == [
+        (
+            0,
+            "run_id: vllm_pilot_olmo_instruct_ei_p9b",
+            "run_id: vllm_pilot_olmo_instruct_sft_ei_p9b",
+        ),
+        (19, "  - name: olmo-3.1-32b-instruct", "  - name: olmo-3.1-32b-instruct-sft"),
+        (22, "      model: olmo-3.1-32b-instruct", "      model: olmo-3.1-32b-instruct-sft"),
+    ]
+    assert diffs_dpo == [
+        (
+            0,
+            "run_id: vllm_pilot_olmo_instruct_ei_p9b",
+            "run_id: vllm_pilot_olmo_instruct_dpo_ei_p9b",
+        ),
+        (19, "  - name: olmo-3.1-32b-instruct", "  - name: olmo-3.1-32b-instruct-dpo"),
+        (22, "      model: olmo-3.1-32b-instruct", "      model: olmo-3.1-32b-instruct-dpo"),
+    ]
+
+    sft_cfg = load_config(CONFIGS / "vllm_pilot_olmo_instruct_sft_ei_p9b.yaml")
+    assert sft_cfg.run_id == "vllm_pilot_olmo_instruct_sft_ei_p9b"
+    assert sft_cfg.ao_models[0].name == "olmo-3.1-32b-instruct-sft"
+    assert sft_cfg.ao_models[0].params["model"] == "olmo-3.1-32b-instruct-sft"
+
+    dpo_cfg = load_config(CONFIGS / "vllm_pilot_olmo_instruct_dpo_ei_p9b.yaml")
+    assert dpo_cfg.run_id == "vllm_pilot_olmo_instruct_dpo_ei_p9b"
+    assert dpo_cfg.ao_models[0].name == "olmo-3.1-32b-instruct-dpo"
+    assert dpo_cfg.ao_models[0].params["model"] == "olmo-3.1-32b-instruct-dpo"
 
 
 def test_olmo_think_p9b_config_loads_amendment_six_spec() -> None:
@@ -527,14 +588,20 @@ def test_serve_ao_olmo_chat_template_override() -> None:
 
 
 def test_notebook_olmo_phases_point_at_existing_chat_templates() -> None:
-    """Both OLMo phases set an existing tool-aware chat template; gpt-oss does not."""
+    """All OLMo phases set an existing tool-aware chat template; gpt-oss does not."""
     phases = _phase_table()
 
     instruct_template = phases["OLMo-3.1-32B-Instruct"]["serve_env"]["AO_OLMO_CHAT_TEMPLATE"]
+    sft_template = phases["OLMo-3.1-32B-Instruct-SFT"]["serve_env"]["AO_OLMO_CHAT_TEMPLATE"]
+    dpo_template = phases["OLMo-3.1-32B-Instruct-DPO"]["serve_env"]["AO_OLMO_CHAT_TEMPLATE"]
     think_template = phases["OLMo-3.1-32B-Think"]["serve_env"]["AO_OLMO_CHAT_TEMPLATE"]
     assert (REPO_ROOT / instruct_template).is_file()
-    assert (REPO_ROOT / think_template).is_file()
+    assert (REPO_ROOT / sft_template).is_file()
+    assert (REPO_ROOT / dpo_template).is_file()
+    assert sft_template == instruct_template
+    assert dpo_template == instruct_template
     assert think_template == "deploy/templates/olmo31_think_tools.jinja"
+    assert (REPO_ROOT / think_template).is_file()
     assert "AO_OLMO_CHAT_TEMPLATE" not in phases["gpt-oss-120b"]["serve_env"]
 
 
@@ -674,12 +741,19 @@ def test_notebook_default_phase_is_olmo_instruct() -> None:
     source = NOTEBOOK.read_text(encoding="utf-8")
     phases = _phase_table()
 
-    assert list(phases) == ["OLMo-3.1-32B-Instruct", "gpt-oss-120b", "OLMo-3.1-32B-Think"]
-    assert 'os.environ.get("CHESS_NB_PHASE", "OLMo-3.1-32B-Instruct")' in source
+    assert list(phases) == [
+        "OLMo-3.1-32B-Instruct",
+        "OLMo-3.1-32B-Instruct-SFT",
+        "OLMo-3.1-32B-Instruct-DPO",
+        "gpt-oss-120b",
+        "OLMo-3.1-32B-Think",
+    ]
     assert (
-        'if _default_phase not in PHASES:\n        _default_phase = "OLMo-3.1-32B-Instruct"'
+        '_NB_DEFAULT_PHASE = "OLMo-3.1-32B-Instruct"  # rewritten by scripts/build_notebooks.py'
         in source
     )
+    assert 'os.environ.get("CHESS_NB_PHASE", _NB_DEFAULT_PHASE).strip()' in source
+    assert "if _default_phase not in PHASES:\n        _default_phase = _NB_DEFAULT_PHASE" in source
 
 
 def test_phase_table_rows_match_deployment() -> None:
@@ -711,6 +785,7 @@ def test_phase_table_rows_match_deployment() -> None:
     assert instruct["max_tokens"] == 4096
     assert instruct["config_key"] == "olmo_instruct"
     assert instruct["hf_model"] == "allenai/Olmo-3.1-32B-Instruct"
+    assert instruct["ao_params"] == {}
     assert instruct["serve_env"] == {
         "AO_OLMO_MODEL": "allenai/Olmo-3.1-32B-Instruct",
         "AO_OLMO_SERVED_NAME": "olmo-3.1-32b-instruct",
@@ -719,6 +794,47 @@ def test_phase_table_rows_match_deployment() -> None:
         "AO_OLMO_MAX_MODEL_LEN": "16384",
         "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_instruct_tools_guard.jinja",
     }
+    assert "AO_OLMO_EXTRA_ARGS" not in instruct["serve_env"]
+
+    sft = phases["OLMo-3.1-32B-Instruct-SFT"]
+    assert sft["ao_name"] == "olmo-3.1-32b-instruct-sft"
+    assert sft["port"] == 8001
+    assert sft["serve_script"] == "deploy/serve_ao_olmo.sh"
+    assert sft["log_name"] == "serve_ao_olmo.log"
+    assert sft["max_tokens"] == 4096
+    assert sft["config_key"] == "olmo_instruct_sft"
+    assert sft["hf_model"] == "allenai/Olmo-3.1-32B-Instruct-SFT"
+    assert sft["ao_params"] == {}
+    assert sft["serve_env"] == {
+        "AO_OLMO_MODEL": "allenai/Olmo-3.1-32B-Instruct-SFT",
+        "AO_OLMO_SERVED_NAME": "olmo-3.1-32b-instruct-sft",
+        "AO_TOOL_PARSER": "olmo3",
+        "AO_REASONING_PARSER": "none",
+        "AO_OLMO_MAX_MODEL_LEN": "16384",
+        "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_instruct_tools_guard.jinja",
+        "AO_OLMO_EXTRA_ARGS": "--dtype bfloat16",
+    }
+    assert sft["serve_env"]["AO_OLMO_EXTRA_ARGS"] == "--dtype bfloat16"
+
+    dpo = phases["OLMo-3.1-32B-Instruct-DPO"]
+    assert dpo["ao_name"] == "olmo-3.1-32b-instruct-dpo"
+    assert dpo["port"] == 8001
+    assert dpo["serve_script"] == "deploy/serve_ao_olmo.sh"
+    assert dpo["log_name"] == "serve_ao_olmo.log"
+    assert dpo["max_tokens"] == 4096
+    assert dpo["config_key"] == "olmo_instruct_dpo"
+    assert dpo["hf_model"] == "allenai/Olmo-3.1-32B-Instruct-DPO"
+    assert dpo["ao_params"] == {}
+    assert dpo["serve_env"] == {
+        "AO_OLMO_MODEL": "allenai/Olmo-3.1-32B-Instruct-DPO",
+        "AO_OLMO_SERVED_NAME": "olmo-3.1-32b-instruct-dpo",
+        "AO_TOOL_PARSER": "olmo3",
+        "AO_REASONING_PARSER": "none",
+        "AO_OLMO_MAX_MODEL_LEN": "16384",
+        "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_instruct_tools_guard.jinja",
+        "AO_OLMO_EXTRA_ARGS": "--dtype bfloat16",
+    }
+    assert dpo["serve_env"]["AO_OLMO_EXTRA_ARGS"] == "--dtype bfloat16"
 
 
 def test_notebook_serve_merges_instruct_env_and_gpu_share() -> None:
@@ -740,6 +856,14 @@ def test_notebook_base_config_resolution() -> None:
     instruct = resolve(REPO_ROOT, phases["OLMo-3.1-32B-Instruct"]["config_key"], True, True)
     assert instruct.name == "vllm_pilot_olmo_instruct_ei_p9b.yaml"
     assert instruct.is_file()
+
+    sft = resolve(REPO_ROOT, phases["OLMo-3.1-32B-Instruct-SFT"]["config_key"], True, True)
+    assert sft.name == "vllm_pilot_olmo_instruct_sft_ei_p9b.yaml"
+    assert sft.is_file()
+
+    dpo = resolve(REPO_ROOT, phases["OLMo-3.1-32B-Instruct-DPO"]["config_key"], True, True)
+    assert dpo.name == "vllm_pilot_olmo_instruct_dpo_ei_p9b.yaml"
+    assert dpo.is_file()
 
     gptoss_p9b = resolve(REPO_ROOT, phases["gpt-oss-120b"]["config_key"], True, True)
     assert gptoss_p9b.name == "vllm_pilot_gptoss_ei_p9b.yaml"
@@ -874,6 +998,30 @@ def test_notebook_run_id_cell_amendment_eight() -> None:
     assert gate_id == "gate_olmo_3_1_32b_instruct_ei_p9b_a8"
     assert pilot_run_id == "nb_pilot_olmo_3_1_32b_instruct_ei_p9b"
     assert not pilot_run_id.endswith("_a8")
+
+    # Molab + 9B + Instruct-SFT gets _a8 suffix on gate_id
+    s_molab_9b_sft = {
+        "phase": "OLMo-3.1-32B-Instruct-SFT",
+        "is_mock": False,
+        "is_ei": True,
+        "p_model": "qwen3.5-9b-fp8",
+    }
+    gate_id_sft, pilot_run_id_sft = _eval_run_id_cell(s_molab_9b_sft)
+    assert gate_id_sft == "gate_olmo_3_1_32b_instruct_sft_ei_p9b_a8"
+    assert pilot_run_id_sft == "nb_pilot_olmo_3_1_32b_instruct_sft_ei_p9b"
+    assert not pilot_run_id_sft.endswith("_a8")
+
+    # Molab + 9B + Instruct-DPO gets _a8 suffix on gate_id
+    s_molab_9b_dpo = {
+        "phase": "OLMo-3.1-32B-Instruct-DPO",
+        "is_mock": False,
+        "is_ei": True,
+        "p_model": "qwen3.5-9b-fp8",
+    }
+    gate_id_dpo, pilot_run_id_dpo = _eval_run_id_cell(s_molab_9b_dpo)
+    assert gate_id_dpo == "gate_olmo_3_1_32b_instruct_dpo_ei_p9b_a8"
+    assert pilot_run_id_dpo == "nb_pilot_olmo_3_1_32b_instruct_dpo_ei_p9b"
+    assert not pilot_run_id_dpo.endswith("_a8")
 
     # Molab + 9B + gpt-oss gets _a5 suffix
     s_molab_9b_gptoss = {
@@ -1026,6 +1174,26 @@ def test_notebook_instruct_gate_data_amendment_eight() -> None:
 
     gate_id, _ = _eval_run_id_cell(settings)
     assert gate_id == "gate_olmo_3_1_32b_instruct_ei_p9b_a8"
+
+    for phase in ("OLMo-3.1-32B-Instruct-SFT", "OLMo-3.1-32B-Instruct-DPO"):
+        s = {
+            "phase": phase,
+            "is_mock": False,
+            "is_ei": True,
+            "p_model": "qwen3.5-9b-fp8",
+            "thresholds": {},
+        }
+        d = _eval_gate_data(s)
+        p = d["ao"]["params"]
+        assert p["temperature"] == 0.0
+        assert p["max_tokens"] == 4096
+        assert "json_tools" not in p
+        assert "extra_body" not in p
+        assert d["ao_move_shortlist"] is True
+        assert d["concurrency"] == 8
+        assert d["engine_tiebreak"] is True
+        assert d["ao_move_enum"] is True
+        assert d["p_move_enum"] is True
 
 
 test_notebook_instruct_gate_data_amendment_seven = test_notebook_instruct_gate_data_amendment_eight

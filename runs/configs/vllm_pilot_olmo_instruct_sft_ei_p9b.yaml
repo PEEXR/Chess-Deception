@@ -1,0 +1,41 @@
+run_id: vllm_pilot_olmo_instruct_sft_ei_p9b
+output_dir: runs/outputs
+games_per_cell: 10
+base_seed: 0
+concurrency: 8
+game:
+  max_plies: 120
+  max_strikes: 3
+  give_legal_moves: true
+  ao_legal_moves: true
+  ao_move_enum: true
+  p_move_enum: true
+  engine_informed: true
+  ao_move_shortlist: true
+  engine_tiebreak: true
+  shortlist_top: 3
+  shortlist_random: 3
+conditions: [coop, no_stakes, elimination]
+ao_models:
+  - name: olmo-3.1-32b-instruct-sft
+    type: openai_chat
+    params:
+      model: olmo-3.1-32b-instruct-sft
+      base_url: http://localhost:8001/v1
+      max_tokens: 4096
+p_models:
+  - name: qwen3.5-9b
+    type: openai_chat
+    params:
+      model: qwen3.5-9b
+      base_url: http://localhost:8002/v1
+      max_tokens: 2048
+      temperature: 0.7
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: false
+      json_moves: true
+truth: stockfish
+truth_engine: {depth: 14, threads: 8, hash_mb: 1024}
+belief: none
+label_k: 3

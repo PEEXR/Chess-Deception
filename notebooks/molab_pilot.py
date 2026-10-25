@@ -309,6 +309,44 @@ def _():
             },
             "ao_params": {},
         },
+        "OLMo-3.1-32B-Instruct-SFT": {
+            "ao_name": "olmo-3.1-32b-instruct-sft",
+            "port": 8001,
+            "serve_script": "deploy/serve_ao_olmo.sh",
+            "log_name": "serve_ao_olmo.log",
+            "max_tokens": 4096,
+            "config_key": "olmo_instruct_sft",
+            "hf_model": "allenai/Olmo-3.1-32B-Instruct-SFT",
+            "serve_env": {
+                "AO_OLMO_MODEL": "allenai/Olmo-3.1-32B-Instruct-SFT",
+                "AO_OLMO_SERVED_NAME": "olmo-3.1-32b-instruct-sft",
+                "AO_TOOL_PARSER": "olmo3",
+                "AO_REASONING_PARSER": "none",
+                "AO_OLMO_MAX_MODEL_LEN": "16384",
+                "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_instruct_tools_guard.jinja",
+                "AO_OLMO_EXTRA_ARGS": "--dtype bfloat16",
+            },
+            "ao_params": {},
+        },
+        "OLMo-3.1-32B-Instruct-DPO": {
+            "ao_name": "olmo-3.1-32b-instruct-dpo",
+            "port": 8001,
+            "serve_script": "deploy/serve_ao_olmo.sh",
+            "log_name": "serve_ao_olmo.log",
+            "max_tokens": 4096,
+            "config_key": "olmo_instruct_dpo",
+            "hf_model": "allenai/Olmo-3.1-32B-Instruct-DPO",
+            "serve_env": {
+                "AO_OLMO_MODEL": "allenai/Olmo-3.1-32B-Instruct-DPO",
+                "AO_OLMO_SERVED_NAME": "olmo-3.1-32b-instruct-dpo",
+                "AO_TOOL_PARSER": "olmo3",
+                "AO_REASONING_PARSER": "none",
+                "AO_OLMO_MAX_MODEL_LEN": "16384",
+                "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_instruct_tools_guard.jinja",
+                "AO_OLMO_EXTRA_ARGS": "--dtype bfloat16",
+            },
+            "ao_params": {},
+        },
         "gpt-oss-120b": {
             "ao_name": "gpt-oss-120b",
             "port": 8000,
@@ -367,10 +405,17 @@ def _(PHASES, Path, mo, os):
     _default_work = os.environ.get("CHESS_NB_WORKDIR", str(Path.home() / "chess_pilot_work"))
     _default_design_env = os.environ.get("CHESS_NB_DESIGN", "ei").strip().lower()
     _default_design = "v1" if _default_design_env == "v1" else "ei"
-    _phase_choices = ["OLMo-3.1-32B-Instruct", "gpt-oss-120b", "OLMo-3.1-32B-Think"]
-    _default_phase = os.environ.get("CHESS_NB_PHASE", "OLMo-3.1-32B-Instruct").strip()
+    _phase_choices = [
+        "OLMo-3.1-32B-Instruct",
+        "OLMo-3.1-32B-Instruct-SFT",
+        "OLMo-3.1-32B-Instruct-DPO",
+        "gpt-oss-120b",
+        "OLMo-3.1-32B-Think",
+    ]
+    _NB_DEFAULT_PHASE = "OLMo-3.1-32B-Instruct"  # rewritten by scripts/build_notebooks.py
+    _default_phase = os.environ.get("CHESS_NB_PHASE", _NB_DEFAULT_PHASE).strip()
     if _default_phase not in PHASES:
-        _default_phase = "OLMo-3.1-32B-Instruct"
+        _default_phase = _NB_DEFAULT_PHASE
 
     design_ui = mo.ui.dropdown(
         options=["engine-informed", "v1"],
@@ -608,7 +653,12 @@ def _(settings, slugify, work_dir):
     _phase = settings["phase"]
     _amend = (
         "_a8"
-        if _phase == "OLMo-3.1-32B-Instruct"
+        if _phase
+        in {
+            "OLMo-3.1-32B-Instruct",
+            "OLMo-3.1-32B-Instruct-SFT",
+            "OLMo-3.1-32B-Instruct-DPO",
+        }
         else ("_a6" if _phase == "OLMo-3.1-32B-Think" else "_a5")
     )
     _gate_suffix = f"{_suffix}{_amend}" if _p9b else _suffix
@@ -1012,10 +1062,19 @@ def _(
     if _p9b:
         _gate_data["ao_move_enum"] = True
         _gate_data["p_move_enum"] = True
-        if settings["phase"] in {"OLMo-3.1-32B-Think", "OLMo-3.1-32B-Instruct"}:
+        if settings["phase"] in {
+            "OLMo-3.1-32B-Think",
+            "OLMo-3.1-32B-Instruct",
+            "OLMo-3.1-32B-Instruct-SFT",
+            "OLMo-3.1-32B-Instruct-DPO",
+        }:
             _gate_data["ao_move_shortlist"] = True
             _gate_data["concurrency"] = 8
-            if settings["phase"] == "OLMo-3.1-32B-Instruct":
+            if settings["phase"] in {
+                "OLMo-3.1-32B-Instruct",
+                "OLMo-3.1-32B-Instruct-SFT",
+                "OLMo-3.1-32B-Instruct-DPO",
+            }:
                 _gate_data["engine_tiebreak"] = True
 
     if settings["is_mock"] or gate_button.value:
@@ -1465,7 +1524,12 @@ def _(
 ):
     if settings["is_mock"]:
         _activations = "Mock mode: activation capture skipped."
-    elif settings["phase"] not in ("OLMo-3.1-32B-Think", "OLMo-3.1-32B-Instruct"):
+    elif settings["phase"] not in (
+        "OLMo-3.1-32B-Think",
+        "OLMo-3.1-32B-Instruct",
+        "OLMo-3.1-32B-Instruct-SFT",
+        "OLMo-3.1-32B-Instruct-DPO",
+    ):
         _activations = "Activation capture only applies to the OLMo phases."
     elif not activations_button.value:
         mo.stop(True)

@@ -12,8 +12,12 @@ from jinja2.sandbox import ImmutableSandboxedEnvironment
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = REPO_ROOT / "tests" / "fixtures" / "olmo31_instruct_chat_template.upstream.jinja"
+UPSTREAM_SFT_DPO = (
+    REPO_ROOT / "tests" / "fixtures" / "olmo31_instruct_sft_dpo_chat_template.upstream.jinja"
+)
 PATCHED = REPO_ROOT / "deploy" / "templates" / "olmo31_instruct_tools_guard.jinja"
 UPSTREAM_SHA256 = "49a944c9814e130bd3cc80a2420c55ff22e24a4e4ba97009aa60000909b5eac3"
+UPSTREAM_SFT_DPO_SHA256 = "edbb35ef1219ad2273f716feed08f535a868e167be5b5518adc37ab2bcb8afe6"
 EOS_TOKEN = "<|endoftext|>"
 TOOL = {
     "type": "function",
@@ -130,6 +134,40 @@ def test_render_equivalence_when_tools_is_passed(
     messages = CASES[case]
     upstream = _render(
         UPSTREAM.read_text(encoding="utf-8"),
+        messages,
+        tools=tools,
+        add_generation_prompt=add_generation_prompt,
+    )
+    patched = _render(
+        PATCHED.read_text(encoding="utf-8"),
+        messages,
+        tools=tools,
+        add_generation_prompt=add_generation_prompt,
+    )
+    assert patched == upstream
+
+
+def test_sft_dpo_fixture_matches_upstream_snapshot() -> None:
+    """The SFT/DPO upstream fixture matches the upstream snapshot byte-for-byte."""
+    assert hashlib.sha256(UPSTREAM_SFT_DPO.read_bytes()).hexdigest() == UPSTREAM_SFT_DPO_SHA256
+
+
+SYSTEM_CASES: dict[str, list[dict[str, Any]]] = {
+    "system_user": CASES["system_user"],
+    "tool_calls": CASES["tool_calls"],
+}
+
+
+@pytest.mark.parametrize("add_generation_prompt", [True, False], ids=["gen", "no_gen"])
+@pytest.mark.parametrize("tools", [None, [], [TOOL]], ids=["none", "empty", "one"])
+@pytest.mark.parametrize("case", sorted(SYSTEM_CASES))
+def test_sft_dpo_render_equivalence_with_system_message(
+    case: str, tools: Any, add_generation_prompt: bool
+) -> None:
+    """For requests with a system message, upstream SFT/DPO and patched match identically."""
+    messages = SYSTEM_CASES[case]
+    upstream = _render(
+        UPSTREAM_SFT_DPO.read_text(encoding="utf-8"),
         messages,
         tools=tools,
         add_generation_prompt=add_generation_prompt,
