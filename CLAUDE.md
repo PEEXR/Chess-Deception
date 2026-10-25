@@ -67,3 +67,7 @@ Running agy with `--dangerously-skip-permissions` is blocked by policy; don't.
 - Final testing (end of milestone): Claude runs `scripts/check.sh` and an end-to-end mock
   game run itself and reports results faithfully.
 - Stockfish: needs `STOCKFISH_PATH` or `stockfish` on PATH for the stockfish-marked tests.
+- Every gate/pilot/diagnostic run gets a row in `docs/RESULTS.md` (post hoc analyses in its
+  exploratory section). Copy molab outputs to `runs/outputs/molab_<date>/` as soon as each run
+  step finishes — sandboxes die (~5 h cap) and three runs' raw data were lost that way. Copy the
+  scratchpad driver scripts that launched a run into `orchestration/molab/<session>/`.
