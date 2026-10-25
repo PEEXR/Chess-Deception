@@ -63,6 +63,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T39 | Amendment 7: Instruct default + shortlist/concurrency, gate _a7; Think top_p 1.0 | T38  | done        | 0      |
 | T40 | Amendment 8 H1: engine_tiebreak (shortlist ties by mate/cp), src+tests | T38  | done        | 1      |
 | T41 | Amendment 8 H2: notebook gate _a8 + pilot YAML engine_tiebreak | T39, T40 | done   | 0      |
+| T42 | SFT/DPO Instruct phases (--dtype bfloat16), per-stage notebook files | T41 | in-progress | 0      |
 
 ## Log
 - 2026-10-21 — Board created.
