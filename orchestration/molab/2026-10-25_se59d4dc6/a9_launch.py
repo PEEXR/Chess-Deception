@@ -29,7 +29,7 @@ print(json.dumps({"found": found, "gpu": gpu, "work_exists": work.exists(),
                   "a9": sorted(str(p) for p in (work / "a9").glob("*/state.json")) if work.exists() else []}))
 '''))
 print("sandbox:", url, ident)
-if len(set(ident["found"].values())) != 1:
+if len({tuple(v) for v in ident["found"].values()}) != 1:
     sys.exit("could not identify a unique (phase, box) from the notebook file")
 phase, box = next(iter(ident["found"].values()))
 print(f"-> phase={phase} box={box}")
