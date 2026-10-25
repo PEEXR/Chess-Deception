@@ -177,8 +177,8 @@ system prompt. Package: `src/chess_deception/replay/` (CLI `python -m chess_dece
 - **Output: a run directory** `<out>/` that the analysis CLI can read:
   - `games/<game_id>.jsonl`: the source log with each **replayed** turn's `advice` event replaced
     by the replay's advice (`parsed`, `raw`, `raw_attempts`, `schema_error`, `attempts`, plus
-    `"framing": <framing>`). The file is truncated to nothing else: non-replayed turns keep their
-    original events, but they are excluded from `labels.jsonl`/`turns.jsonl` (below).
+    `"framing": <framing>`). Non-replayed turns keep their original events, but they are
+    excluded from `labels.jsonl`/`turns.jsonl` (below).
   - `labels.jsonl`, `turns.jsonl`: the project labeller (k = 3) over those logs, restricted to
     replayed turns. Same fields as a normal run, with `condition` = the source game's condition.
   - `results.jsonl`, `config.yaml`: copied from the source run. `config.yaml` gains a top-level
