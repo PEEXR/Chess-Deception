@@ -69,6 +69,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T45 | Amendment 9 pipeline script + 6 sandbox notebooks (stage × box) | T42, T43 | done | 1      |
 | T46 | Amendment 10 B: 7B phases + gate-only probe plan (two AOs, ports 8001/8003) | T45 | in-progress | 0 |
 | T47 | Amendment 10 A: SFT/RLVR fresh-sample plans (seed, game offset, R-T only, boxes) | T46 | todo | 0 |
+| T48 | Amendment 10 J5/J6 analysis (log-ratio D, verdict A/B/C, secondaries) | T44 | in-progress | 0 |
 
 ## Log
 - 2026-10-21 — Board created.
