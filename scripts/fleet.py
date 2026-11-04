@@ -113,8 +113,8 @@ class Box:
                     raise
                 last = str(exc)
             time.sleep(3 * (attempt + 1))
-        if last.startswith("unreachable"):
-            raise BoxGone(last)
+        # Unreachable (DNS / connection errors) is usually our own network, not the box:
+        # only HTTP 404/410 from molab means the sandbox is gone.
         raise RuntimeError(last)
 
 
