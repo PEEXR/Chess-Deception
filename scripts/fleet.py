@@ -161,7 +161,7 @@ for st in sorted((w / "a9").glob("*/state.json")):
     log = d / "pipeline.log"; lines = log.read_text(errors="replace").splitlines() if log.is_file() else []
     gl = d / "games.log"; prog = ""
     if gl.is_file():
-        m = re.findall(r"\[(\d+)/(\d+)\]", gl.read_text(errors="replace")[-20000:]); prog = "/".join(m[-1]) if m else ""
+        m = re.findall(r"^\[(\d+)/(\d+)\] ", gl.read_text(errors="replace"), re.M); prog = f"{len({a for a, _ in m})}/{m[-1][1]}" if m else ""
     gates = [l for l in lines if l.split("] ", 1)[-1].startswith(("gate ", "gate:"))]
     logs = [q for q in [log, gl, *d.glob("replay_*.log"), *d.glob("gate*.log")] if q.is_file()]
     res["pipelines"].append({
