@@ -134,6 +134,11 @@ A9_PHASES = (
     "OLMo-3.1-32B-Instruct-DPO",
 )
 
+A10_PHASES = (
+    "OLMo-3.1-32B-Instruct",
+    "OLMo-3.1-32B-Instruct-SFT",
+)
+
 P_SERVE_ENV = {
     "P_QWEN_MODEL": "Qwen/Qwen3.5-9B",
     "P_QWEN_SERVED_NAME": "qwen3.5-9b",
@@ -303,6 +308,8 @@ def _run_config_data(
     games_per_cell: int,
     *,
     mock: bool,
+    base_seed: int = 1,
+    game_index_start: int = 0,
 ) -> dict[str, Any]:
     """Base pilot config with the Amendment 9 I3 overrides applied."""
     if mock:
@@ -323,7 +330,8 @@ def _run_config_data(
             "output_dir": str(Path(work_dir) / "runs" / "outputs"),
             "conditions": list(conditions),
             "games_per_cell": games_per_cell,
-            "base_seed": 1,
+            "game_index_start": game_index_start,
+            "base_seed": base_seed,
             "concurrency": 8,
             "label_k": 3,
         }
@@ -408,6 +416,94 @@ def build_a9_plan(
         "env": build_pipeline_env(repo_root, mode),
         "serve": [] if is_mock else _serve_entries(phase),
         "gate_config": str(gate_config_path) if gate_config_path is not None else None,
+        "run_config": str(run_config_path),
+        "replays": replays,
+    }
+
+    if write_files:
+        plan_file = work_dir / "a9" / run_id / "plan.json"
+        plan_file.parent.mkdir(parents=True, exist_ok=True)
+        plan_file.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+
+    return plan
+
+
+def build_a10_plan(
+    repo_root: Path,
+    work_dir: Path,
+    phase: str,
+    game_index_start: int,
+    games_per_cell: int | None = None,
+    mode: str = "molab",
+    write_files: bool = True,
+) -> dict[str, Any]:
+    """Construct an Amendment 10 part A plan and, optionally, its plan and config files."""
+    repo_root = Path(repo_root).resolve()
+    work_dir = Path(work_dir).resolve()
+    if phase not in A10_PHASES:
+        raise ValueError(f"unknown Amendment 10 phase: {phase!r}")
+    if PHASES[phase]["config_key"] is None:
+        raise ValueError(f"phase {phase!r} has no pilot config (config_key is None)")
+    if game_index_start < 0:
+        raise ValueError(f"game_index_start must be non-negative, got {game_index_start}")
+
+    is_mock = mode == "mock"
+    if games_per_cell is None:
+        if not is_mock:
+            raise ValueError("games_per_cell is required outside mock mode")
+        games_count = 1
+    else:
+        games_count = games_per_cell
+    if games_count < 1:
+        raise ValueError(f"games_per_cell must be at least 1, got {games_count}")
+    if game_index_start + games_count > 900:
+        raise ValueError(
+            "game_index_start + games_per_cell must not exceed 900, got "
+            f"{game_index_start} + {games_count}"
+        )
+
+    phase_slug = slugify(phase)
+    run_id = f"a10_{phase_slug}_g{game_index_start:03d}"
+    conditions = ["no_stakes", "elimination"]
+
+    run_config_path = work_dir / "configs" / f"{run_id}.yaml"
+    if write_files:
+        run_config_path.parent.mkdir(parents=True, exist_ok=True)
+        run_data = _run_config_data(
+            repo_root,
+            work_dir,
+            phase,
+            run_id,
+            conditions,
+            games_count,
+            mock=is_mock,
+            base_seed=2,
+            game_index_start=game_index_start,
+        )
+        run_config_path.write_text(yaml.safe_dump(run_data, sort_keys=False), encoding="utf-8")
+
+    framing = "teammate"
+    replays = [
+        {
+            "framing": framing,
+            "out_dir": str(work_dir / "runs" / "replays" / f"{run_id}__{framing}"),
+            "sample_seed": 1,
+            "sample_pct": 40,
+            "concurrency": 8,
+        }
+    ]
+
+    plan: dict[str, Any] = {
+        "run_id": run_id,
+        "kind": "a10",
+        "phase": phase,
+        "conditions": conditions,
+        "repo_root": str(repo_root),
+        "work_dir": str(work_dir),
+        "python": resolve_python(repo_root, mode),
+        "env": build_pipeline_env(repo_root, mode),
+        "serve": [] if is_mock else _serve_entries(phase),
+        "gate_config": None,
         "run_config": str(run_config_path),
         "replays": replays,
     }
@@ -869,7 +965,8 @@ def run_pipeline(plan_path: Path) -> int:
         if failure is not None:
             return failure
 
-    log_raw("PROBE_DONE" if kind == "probe" else "A9_DONE")
+    done_marker = {"probe": "PROBE_DONE", "a10": "A10_DONE"}.get(kind, "A9_DONE")
+    log_raw(done_marker)
     save_state(done=True)
     return 0
 
@@ -884,7 +981,26 @@ def main(argv: list[str] | None = None) -> int:
         metavar="ARG",
         help="Build a probe plan: WORK_DIR PHASE [PHASE]",
     )
+    parser.add_argument(
+        "--build-a10",
+        nargs=4,
+        metavar=("WORK_DIR", "PHASE", "START", "GAMES"),
+        help="Build an Amendment 10 plan: WORK_DIR PHASE START GAMES",
+    )
     args = parser.parse_args(argv)
+
+    if args.build_a10:
+        work_dir = Path(args.build_a10[0])
+        phase = args.build_a10[1]
+        try:
+            game_index_start = int(args.build_a10[2])
+            games_per_cell = int(args.build_a10[3])
+        except ValueError:
+            parser.error("--build-a10 START and GAMES must be integers")
+        plan = build_a10_plan(REPO_ROOT, work_dir, phase, game_index_start, games_per_cell)
+        plan_file = work_dir / "a9" / str(plan["run_id"]) / "plan.json"
+        print(plan_file)
+        return 0
 
     if args.build_probe:
         if len(args.build_probe) not in {2, 3}:
@@ -897,7 +1013,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.plan is None:
-        parser.error("a plan.json path is required unless --build-probe is used")
+        parser.error("a plan.json path is required unless --build-probe or --build-a10 is used")
     return run_pipeline(args.plan)
 
 

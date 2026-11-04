@@ -83,6 +83,7 @@ class RunConfig(BaseModel):
     run_id: str
     output_dir: Path = Path("runs/outputs")
     games_per_cell: int = Field(default=1, ge=1)
+    game_index_start: int = Field(default=0, ge=0, le=899)
     concurrency: int = Field(default=1, ge=1, le=64)
     base_seed: int = 0
     game: GameSettings = Field(default_factory=GameSettings)

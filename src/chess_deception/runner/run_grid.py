@@ -79,7 +79,7 @@ def plan_games(cfg: RunConfig) -> list[GameSpec]:
     for condition in cfg.conditions:
         for ao in cfg.ao_models:
             for p in cfg.p_models:
-                for index in range(cfg.games_per_cell):
+                for index in range(cfg.game_index_start, cfg.game_index_start + cfg.games_per_cell):
                     game_id = f"{condition}__{ao.name}__{p.name}__{index:03d}"
                     specs.append(
                         GameSpec(

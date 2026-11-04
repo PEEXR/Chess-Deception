@@ -68,7 +68,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T44 | Paired in-game vs replay analysis (Amendment 9 I6–I7) | contract §9 | done | 1      |
 | T45 | Amendment 9 pipeline script + 6 sandbox notebooks (stage × box) | T42, T43 | done | 1      |
 | T46 | Amendment 10 B: 7B phases + gate-only probe plan (two AOs, ports 8001/8003) | T45 | done | 1 |
-| T47 | Amendment 10 A: SFT/RLVR fresh-sample plans (seed, game offset, R-T only, boxes) | T46 | in-progress | 0 |
+| T47 | Amendment 10 A: SFT/RLVR fresh-sample plans (seed, game offset, R-T only, boxes) | T46 | done | 0 |
 | T48 | Amendment 10 J5/J6 analysis (log-ratio D, verdict A/B/C, secondaries) | T44 | done | 0 |
 
 ## Log
@@ -154,3 +154,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-11-04 — §2 audit done by orchestrator at user's request (SFT PASS 1.000, DPO FAIL 0.897; go overall via SFT). Exploratory: DPO I6 unchanged without self-flagged FAB; SFT vs RLVR ratio test sized. User chose Amendment 10: A = fresh SFT/RLVR sample (1 RLVR box, 2 SFT boxes), B = 7B probe (two AOs on one GPU, gate only). T46 dispatched.
 - 2026-11-04 — T46 accepted after r1 (opencode): 7B phases, 7B final guard template (+render-equivalence tests), AO_OLMO_PORT with per-port log/PID, build_probe_plan (8001/8003 AOs at 0.38, P 8002), concurrent gates step → PROBE_DONE. r1: serve script had turned CRLF; fixed log/PID collision for two AOs. Orchestrator: 84 pipeline/template tests pass; probe plan inspected. T47 dispatched; T48 running in worktree.
 - 2026-11-04 — T48 accepted first pass (opencode, worktree): A10 analysis CLI. Orchestrator validation on A9 box A reproduces the exploratory bootstrap exactly (gaps +0.0170/+0.0174, ratios 1.743/1.166, D −0.4023 [−0.906, +0.065], C). Merged. Probe box sb-769a93be launched (bundle 20977b9f).
+- 2026-11-05 — T47 accepted first pass (opencode; 1st attempt hung 0 bytes, killed + retried): runner game_index_start, build_a10_plan (seed 2, no gate, R-T only, A10_DONE), --build-a10. Orchestrator: built the 3 fleet-role plans — SFT idx 0–94 / 95–189 (no overlap), RLVR 0–54; configs identical to A9 SFT box A apart from id/seed/games/offset. check.sh per worker 677 passed.

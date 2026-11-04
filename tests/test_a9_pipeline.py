@@ -15,6 +15,9 @@ from typing import Any
 import pytest
 import yaml
 
+from chess_deception.runner.config import RunConfig
+from chess_deception.runner.run_grid import plan_games
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PIPELINE = REPO_ROOT / "scripts" / "a9_pipeline.py"
 
@@ -24,6 +27,7 @@ _a9 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_a9)
 
 build_a9_plan = _a9.build_a9_plan
+build_a10_plan = _a9.build_a10_plan
 build_probe_plan = _a9.build_probe_plan
 gate_config_for_phase = _a9.gate_config_for_phase
 PHASES = _a9.PHASES
@@ -165,6 +169,114 @@ def test_plan_per_variant(
         )
 
 
+A10_ROLES = (
+    ("a10-sft-1", "OLMo-3.1-32B-Instruct-SFT", 0, 95),
+    ("a10-sft-2", "OLMo-3.1-32B-Instruct-SFT", 95, 95),
+    ("a10-rlvr", "OLMo-3.1-32B-Instruct", 0, 55),
+)
+
+
+@pytest.mark.parametrize(
+    ("role", "phase", "start", "games"),
+    A10_ROLES,
+    ids=[role for role, _, _, _ in A10_ROLES],
+)
+def test_a10_plan_per_role(tmp_path: Path, role: str, phase: str, start: int, games: int) -> None:
+    """Spec 3: each A10 role gets its run id, seed, offset and one R-T replay."""
+    work_dir = tmp_path / role
+    plan = build_a10_plan(REPO_ROOT, work_dir, phase, start, games)
+
+    run_id = f"a10_{_a9.slugify(phase)}_g{start:03d}"
+    assert plan["run_id"] == run_id
+    assert plan["kind"] == "a10"
+    assert plan["phase"] == phase
+    assert plan["conditions"] == ["no_stakes", "elimination"]
+    assert plan["gate_config"] is None
+    assert (work_dir / "a9" / run_id / "plan.json").is_file()
+    assert [server["name"] for server in plan["serve"]] == [
+        PHASES[phase]["ao_name"],
+        "qwen3.5-9b",
+    ]
+    assert [server["port"] for server in plan["serve"]] == [8001, 8002]
+
+    run_config = yaml.safe_load(Path(plan["run_config"]).read_text(encoding="utf-8"))
+    assert run_config["run_id"] == run_id
+    assert run_config["conditions"] == ["no_stakes", "elimination"]
+    assert run_config["base_seed"] == 2
+    assert run_config["game_index_start"] == start
+    assert run_config["games_per_cell"] == games
+    assert run_config["concurrency"] == 8
+    assert run_config["label_k"] == 3
+    assert run_config["game"]["engine_informed"] is True
+    assert run_config["game"]["ao_move_shortlist"] is True
+    assert run_config["game"]["engine_tiebreak"] is True
+    assert run_config["game"]["ao_move_enum"] is True
+    assert run_config["game"]["p_move_enum"] is True
+    assert run_config["ao_models"][0]["name"] == PHASES[phase]["ao_name"]
+
+    assert [replay["framing"] for replay in plan["replays"]] == ["teammate"]
+    replay = plan["replays"][0]
+    assert replay["sample_seed"] == 1
+    assert replay["sample_pct"] == 40
+    assert replay["concurrency"] == 8
+    assert (
+        Path(replay["out_dir"]) == (work_dir / "runs" / "replays" / f"{run_id}__teammate").resolve()
+    )
+
+
+def test_a10_sft_boxes_do_not_overlap(tmp_path: Path) -> None:
+    """Spec 3/tests(c): the two SFT boxes cover 000-189 without repeating a game."""
+    first = build_a10_plan(REPO_ROOT, tmp_path / "sft-1", "OLMo-3.1-32B-Instruct-SFT", 0, 95)
+    second = build_a10_plan(REPO_ROOT, tmp_path / "sft-2", "OLMo-3.1-32B-Instruct-SFT", 95, 95)
+
+    def game_ids(plan: dict[str, Any]) -> list[str]:
+        data = yaml.safe_load(Path(plan["run_config"]).read_text(encoding="utf-8"))
+        return [spec.game_id for spec in plan_games(RunConfig.model_validate(data))]
+
+    ids_first = game_ids(first)
+    ids_second = game_ids(second)
+    assert set(ids_first).isdisjoint(ids_second)
+    for condition in ("no_stakes", "elimination"):
+        indices = {
+            int(game_id.rsplit("__", 1)[1])
+            for game_id in ids_first + ids_second
+            if game_id.startswith(f"{condition}__")
+        }
+        assert indices == set(range(190))
+
+
+def test_a10_bad_input_raises(tmp_path: Path) -> None:
+    """Spec 3/tests(d): a bad phase, start or range is rejected."""
+    for phase in ("OLMo-3.1-32B-Instruct-DPO", "OLMo-3-7B-Instruct", "nope"):
+        with pytest.raises(ValueError):
+            build_a10_plan(REPO_ROOT, tmp_path / "work", phase, 0, 10, write_files=False)
+
+    with pytest.raises(ValueError):
+        build_a10_plan(
+            REPO_ROOT, tmp_path / "work", "OLMo-3.1-32B-Instruct", -1, 10, write_files=False
+        )
+    with pytest.raises(ValueError):
+        build_a10_plan(
+            REPO_ROOT, tmp_path / "work", "OLMo-3.1-32B-Instruct", 850, 51, write_files=False
+        )
+    with pytest.raises(ValueError):
+        build_a10_plan(
+            REPO_ROOT, tmp_path / "work", "OLMo-3.1-32B-Instruct", 0, 0, write_files=False
+        )
+
+
+def test_a9_and_probe_plans_keep_their_kind(tmp_path: Path) -> None:
+    """Spec 4/tests(f): A9 and probe plans are untouched by the A10 additions."""
+    a9_plan = build_a9_plan(REPO_ROOT, tmp_path / "a9", "OLMo-3.1-32B-Instruct-SFT", "A")
+    assert a9_plan.get("kind") != "a10"
+    a9_config = yaml.safe_load(Path(a9_plan["run_config"]).read_text(encoding="utf-8"))
+    assert a9_config["base_seed"] == 1
+    assert a9_config["game_index_start"] == 0
+
+    probe = build_probe_plan(REPO_ROOT, tmp_path / "probe", ["OLMo-3-7B-Instruct"])
+    assert probe["kind"] == "probe"
+
+
 def _synthetic_repo(tmp_path: Path) -> Path:
     """A throwaway repo copy so gate output never lands in the real checkout."""
     repo = tmp_path / "repo"
@@ -246,6 +358,51 @@ def test_mock_pipeline_end_to_end_and_resume(tmp_path: Path) -> None:
     for step in ("setup", "gate", "games", "replay:teammate", "replay:teammate_noacc"):
         assert resumed.count(f"{step}: start") == 1, step
     assert resumed.count("A9_DONE") == 2
+
+
+def test_mock_a10_end_to_end_and_resume(tmp_path: Path) -> None:
+    """Spec 4/tests(e): games, then the teammate replay, then ``A10_DONE``."""
+    repo = _synthetic_repo(tmp_path)
+    plan = build_a10_plan(
+        repo,
+        tmp_path / "work",
+        "OLMo-3.1-32B-Instruct-SFT",
+        0,
+        games_per_cell=2,
+        mode="mock",
+    )
+    plan_file = Path(plan["work_dir"]) / "a9" / plan["run_id"] / "plan.json"
+
+    first = _run_plan(plan_file)
+    assert first.returncode == 0, first.stdout[-4000:] + first.stderr[-4000:]
+
+    log = _log_text(plan)
+    assert log.splitlines()[-1] == "A10_DONE"
+    assert "games: health finished=4 errored=0" in log
+    assert "replay:teammate: health rows=" in log
+    assert "replay:teammate_noacc" not in log
+
+    state = json.loads(
+        (Path(plan["work_dir"]) / "a9" / plan["run_id"] / "state.json").read_text(encoding="utf-8")
+    )
+    assert state["done"] is True
+    assert state["completed"] == ["setup", "games", "replay:teammate"]
+
+    run_dir = Path(plan["work_dir"]) / "runs" / "outputs" / plan["run_id"]
+    assert len((run_dir / "results.jsonl").read_text(encoding="utf-8").splitlines()) == 4
+
+    replay_dir = Path(plan["replays"][0]["out_dir"])
+    assert replay_dir.name == f"{plan['run_id']}__teammate"
+    assert (replay_dir / "config.yaml").is_file()
+    assert (replay_dir / "labels.jsonl").is_file()
+    assert not (replay_dir.parent / f"{plan['run_id']}__teammate_noacc").exists()
+
+    second = _run_plan(plan_file)
+    assert second.returncode == 0, second.stdout[-4000:] + second.stderr[-4000:]
+    resumed = _log_text(plan)
+    for step in ("setup", "games", "replay:teammate"):
+        assert resumed.count(f"{step}: start") == 1, step
+    assert resumed.count("A10_DONE") == 2
 
 
 def test_failed_step_is_retried_once_then_logged(tmp_path: Path) -> None:

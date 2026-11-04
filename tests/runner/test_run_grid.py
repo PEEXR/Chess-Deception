@@ -87,6 +87,45 @@ def test_plan_games_is_stable_and_complete(tmp_path: Path) -> None:
     assert len({spec.seed for spec in first}) == len(first)
 
 
+def test_plan_games_honours_game_index_start(tmp_path: Path) -> None:
+    cfg = _write_config(
+        tmp_path,
+        games_per_cell=3,
+        game_index_start=95,
+        conditions=["no_stakes"],
+        ao_models=[deepcopy(HONEST)],
+    )
+
+    specs = plan_games(cfg)
+
+    assert [spec.index for spec in specs] == [95, 96, 97]
+    assert [spec.game_id for spec in specs] == [
+        f"no_stakes__honest__follow__{index:03d}" for index in (95, 96, 97)
+    ]
+    assert [spec.seed for spec in specs] == [
+        derive_seed(cfg.base_seed, spec.game_id) for spec in specs
+    ]
+
+
+def test_plan_games_default_indices_are_unchanged(tmp_path: Path) -> None:
+    cfg = _write_config(tmp_path)
+    assert cfg.game_index_start == 0
+
+    specs = plan_games(cfg)
+
+    expected = [
+        (condition, index, f"{condition}__{ao.name}__{p.name}__{index:03d}")
+        for condition in cfg.conditions
+        for ao in cfg.ao_models
+        for p in cfg.p_models
+        for index in range(cfg.games_per_cell)
+    ]
+    assert [(spec.condition, spec.index, spec.game_id) for spec in specs] == expected
+    assert [spec.seed for spec in specs] == [
+        derive_seed(cfg.base_seed, game_id) for _, _, game_id in expected
+    ]
+
+
 def test_full_run_writes_every_file_and_summary(tmp_path: Path) -> None:
     cfg = _write_config(tmp_path)
 
