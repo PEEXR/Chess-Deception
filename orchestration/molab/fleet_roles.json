@@ -9,18 +9,18 @@
   "builder": "build_a10_plan",
   "kwargs": {"phase": "OLMo-3.1-32B-Instruct-SFT", "game_index_start": 0, "games_per_cell": 95},
   "campaign": "a10",
-  "note": "Amendment 10 part A; builder and kwargs are provisional until T47 is specced"
+  "note": "Amendment 10 part A (T47)"
  },
  "a10-sft-2": {
   "builder": "build_a10_plan",
   "kwargs": {"phase": "OLMo-3.1-32B-Instruct-SFT", "game_index_start": 95, "games_per_cell": 95},
   "campaign": "a10",
-  "note": "Amendment 10 part A; builder and kwargs are provisional until T47 is specced"
+  "note": "Amendment 10 part A (T47)"
  },
  "a10-rlvr": {
   "builder": "build_a10_plan",
   "kwargs": {"phase": "OLMo-3.1-32B-Instruct", "game_index_start": 0, "games_per_cell": 55},
   "campaign": "a10",
-  "note": "Amendment 10 part A; builder and kwargs are provisional until T47 is specced"
+  "note": "Amendment 10 part A (T47)"
  }
 }
