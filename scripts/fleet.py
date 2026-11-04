@@ -164,8 +164,9 @@ for st in sorted((w / "a9").glob("*/state.json")):
         m = re.findall(r"\[(\d+)/(\d+)\]", gl.read_text(errors="replace")[-20000:]); prog = "/".join(m[-1]) if m else ""
     gates = [l for l in lines if l.split("] ", 1)[-1].startswith(("gate ", "gate:"))]
     res["pipelines"].append({
-        "run": d.name, "done": bool(s.get("done")), "failed": s.get("failed"), "completed": s.get("completed", []),
+        "run": d.name, "done": bool(s.get("done")), "failed": s.get("failed") or None, "completed": s.get("completed", []),
         "step": s.get("step"), "alive": alive(s.get("pid", 0)), "games": prog, "gates": gates[-2:],
+        "failed_log": next((l.split("FAILED ", 1)[1] for l in reversed(lines[-3:]) if "] FAILED " in l), None),
         "last": lines[-1] if lines else "", "log_age_s": int(time.time() - log.stat().st_mtime) if log.is_file() else None,
         "finished": any(l.endswith(("A9_DONE", "A10_DONE", "PROBE_DONE")) for l in lines[-3:]),
     })
@@ -197,7 +198,10 @@ z.close(); d = out.read_bytes(); print(len(d), hashlib.md5(d).hexdigest(), n)
 
 def health(box: Box) -> dict:
     try:
-        return {"ok": True, **json.loads(box.exec(HEALTH, timeout=60))}
+        res = json.loads(box.exec(HEALTH, timeout=60))
+        for p in res["pipelines"]:
+            p["failed"] = p.get("failed") or p.get("failed_log")
+        return {"ok": True, **res}
     except BoxGone as exc:
         return {"ok": False, "gone": True, "error": str(exc)}
     except Exception as exc:  # noqa: BLE001
@@ -394,7 +398,7 @@ def cmd_watch(a) -> None:
                 warned.add((box.role, "age")); events.append(f"{box.role}: uptime {up_h:.1f} h, near the {MAX_UPTIME_H:.0f} h cap")
         for e in events:
             print(f"{now} EVENT {e}", flush=True)
-        finished = all((not h["ok"]) or (h["pipelines"] and all(p["done"] or p["finished"] or p["failed"] for p in h["pipelines"]))
+        finished = all(h.get("gone") or (h["ok"] and h["pipelines"] and all(p["done"] or p["finished"] or p["failed"] for p in h["pipelines"]))
                        for _, h in rows)
         if (events and a.exit_on_event) or finished:
             if finished:
