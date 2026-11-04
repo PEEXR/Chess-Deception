@@ -167,7 +167,7 @@ for st in sorted((w / "a9").glob("*/state.json")):
         "run": d.name, "done": bool(s.get("done")), "failed": s.get("failed"), "completed": s.get("completed", []),
         "step": s.get("step"), "alive": alive(s.get("pid", 0)), "games": prog, "gates": gates[-2:],
         "last": lines[-1] if lines else "", "log_age_s": int(time.time() - log.stat().st_mtime) if log.is_file() else None,
-        "finished": any(l.endswith(("A9_DONE", "PROBE_DONE")) for l in lines[-3:]),
+        "finished": any(l.endswith(("A9_DONE", "A10_DONE", "PROBE_DONE")) for l in lines[-3:]),
     })
 sh = lambda c: subprocess.run(c, shell=True, capture_output=True, text=True).stdout.strip()
 res["gpu"] = sh("nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader")
