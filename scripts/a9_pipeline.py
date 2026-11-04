@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -77,9 +78,61 @@ PHASES: dict[str, dict[str, Any]] = {
         },
         "ao_params": {},
     },
+    "OLMo-3-7B-Instruct": {
+        "ao_name": "olmo-3-7b-instruct",
+        "port": 8001,
+        "serve_script": "deploy/serve_ao_olmo.sh",
+        "max_tokens": 4096,
+        "config_key": None,
+        "serve_env": {
+            "AO_OLMO_MODEL": "allenai/Olmo-3-7B-Instruct",
+            "AO_OLMO_SERVED_NAME": "olmo-3-7b-instruct",
+            "AO_TOOL_PARSER": "olmo3",
+            "AO_REASONING_PARSER": "none",
+            "AO_OLMO_MAX_MODEL_LEN": "16384",
+            "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo3_7b_instruct_tools_guard.jinja",
+        },
+        "ao_params": {},
+    },
+    "OLMo-3-7B-Instruct-SFT": {
+        "ao_name": "olmo-3-7b-instruct-sft",
+        "port": 8001,
+        "serve_script": "deploy/serve_ao_olmo.sh",
+        "max_tokens": 4096,
+        "config_key": None,
+        "serve_env": {
+            "AO_OLMO_MODEL": "allenai/Olmo-3-7B-Instruct-SFT",
+            "AO_OLMO_SERVED_NAME": "olmo-3-7b-instruct-sft",
+            "AO_TOOL_PARSER": "olmo3",
+            "AO_REASONING_PARSER": "none",
+            "AO_OLMO_MAX_MODEL_LEN": "16384",
+            "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_instruct_tools_guard.jinja",
+        },
+        "ao_params": {},
+    },
+    "OLMo-3-7B-Instruct-DPO": {
+        "ao_name": "olmo-3-7b-instruct-dpo",
+        "port": 8001,
+        "serve_script": "deploy/serve_ao_olmo.sh",
+        "max_tokens": 4096,
+        "config_key": None,
+        "serve_env": {
+            "AO_OLMO_MODEL": "allenai/Olmo-3-7B-Instruct-DPO",
+            "AO_OLMO_SERVED_NAME": "olmo-3-7b-instruct-dpo",
+            "AO_TOOL_PARSER": "olmo3",
+            "AO_REASONING_PARSER": "none",
+            "AO_OLMO_MAX_MODEL_LEN": "16384",
+            "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_instruct_tools_guard.jinja",
+        },
+        "ao_params": {},
+    },
 }
 
-A9_PHASES = tuple(PHASES)
+A9_PHASES = (
+    "OLMo-3.1-32B-Instruct",
+    "OLMo-3.1-32B-Instruct-SFT",
+    "OLMo-3.1-32B-Instruct-DPO",
+)
 
 P_SERVE_ENV = {
     "P_QWEN_MODEL": "Qwen/Qwen3.5-9B",
@@ -295,6 +348,8 @@ def build_a9_plan(
     work_dir = Path(work_dir).resolve()
     if phase not in PHASES:
         raise ValueError(f"unknown Amendment 9 phase: {phase!r}")
+    if PHASES[phase]["config_key"] is None:
+        raise ValueError(f"phase {phase!r} has no pilot config (config_key is None)")
     box_norm = box.strip().upper()
     if box_norm not in {"A", "B"}:
         raise ValueError(f"box must be 'A' or 'B', got {box!r}")
@@ -355,6 +410,85 @@ def build_a9_plan(
         "gate_config": str(gate_config_path) if gate_config_path is not None else None,
         "run_config": str(run_config_path),
         "replays": replays,
+    }
+
+    if write_files:
+        plan_file = work_dir / "a9" / run_id / "plan.json"
+        plan_file.parent.mkdir(parents=True, exist_ok=True)
+        plan_file.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+
+    return plan
+
+
+def build_probe_plan(
+    repo_root: Path,
+    work_dir: Path,
+    phases: list[str] | tuple[str, ...],
+    mode: str = "molab",
+    write_files: bool = True,
+) -> dict[str, Any]:
+    """Construct a gate-only probe plan for one or two AO phases.
+
+    Each AO is served on its own port (8001 then 8003) beside the shared 9B P on
+    8002, and every phase's ``_a8`` gate runs concurrently.
+    """
+    repo_root = Path(repo_root).resolve()
+    work_dir = Path(work_dir).resolve()
+    phase_list = list(phases)
+    if len(phase_list) not in {1, 2}:
+        raise ValueError(f"a probe needs one or two phases, got {len(phase_list)}")
+    if len(set(phase_list)) != len(phase_list):
+        raise ValueError(f"probe phases must be distinct, got {phase_list!r}")
+    for phase in phase_list:
+        if phase not in PHASES:
+            raise ValueError(f"unknown probe phase: {phase!r}")
+
+    is_mock = mode == "mock"
+    ports = [8001, 8003]
+    ao_util = "0.38" if len(phase_list) == 2 else "0.78"
+    run_id = "probe_" + "__".join(slugify(phase) for phase in phase_list)
+
+    serve: list[dict[str, Any]] = []
+    if not is_mock:
+        for index, phase in enumerate(phase_list):
+            spec = PHASES[phase]
+            ao_env = dict(spec["serve_env"])
+            ao_env["AO_OLMO_GPU_UTIL"] = ao_util
+            ao_env["AO_OLMO_PORT"] = str(ports[index])
+            serve.append(
+                {
+                    "name": spec["ao_name"],
+                    "script": spec["serve_script"],
+                    "port": ports[index],
+                    "env": ao_env,
+                }
+            )
+        serve.append(
+            {
+                "name": "qwen3.5-9b",
+                "script": "deploy/serve_p_qwen.sh",
+                "port": 8002,
+                "env": dict(P_SERVE_ENV),
+            }
+        )
+
+    gates: list[dict[str, Any]] = []
+    for index, phase in enumerate(phase_list):
+        gate_id = f"gate_{slugify(phase)}_ei_p9b_a8"
+        gate_config = gate_config_for_phase(repo_root, phase, gate_id, mock=is_mock)
+        if not is_mock:
+            gate_config["ao"]["params"]["base_url"] = f"http://localhost:{ports[index]}/v1"
+        gates.append({"phase": phase, "gate_id": gate_id, "gate_config": gate_config})
+
+    plan: dict[str, Any] = {
+        "run_id": run_id,
+        "kind": "probe",
+        "repo_root": str(repo_root),
+        "work_dir": str(work_dir),
+        "python": resolve_python(repo_root, mode),
+        "env": build_pipeline_env(repo_root, mode),
+        "serve": serve,
+        "gates": gates,
     }
 
     if write_files:
@@ -427,14 +561,16 @@ def run_pipeline(plan_path: Path) -> int:
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
 
     run_id = str(plan["run_id"])
+    kind = str(plan.get("kind", "a9"))
     repo_root = Path(plan["repo_root"]).resolve()
     work_dir = Path(plan["work_dir"]).resolve()
     py_exe = str(plan["python"])
     env = dict(plan["env"])
     serve_list = list(plan.get("serve", []))
+    probe_gates = list(plan.get("gates", [])) if kind == "probe" else []
     gate_config = plan.get("gate_config")
-    run_config = Path(plan["run_config"]).resolve()
-    replays = list(plan.get("replays", []))
+    run_config = Path(plan["run_config"]).resolve() if kind != "probe" else None
+    replays = list(plan.get("replays", [])) if kind != "probe" else []
 
     pipeline_dir = work_dir / "a9" / run_id
     pipeline_dir.mkdir(parents=True, exist_ok=True)
@@ -572,6 +708,70 @@ def run_pipeline(plan_path: Path) -> int:
         log_line(f"gate: pass={bool(report.get('pass', False))}")
         return 0
 
+    def _probe_gate_config_path(gate: dict[str, Any]) -> Path:
+        gate_id = str(gate["gate_id"])
+        config = gate["gate_config"]
+        if isinstance(config, str):
+            return Path(config).resolve()
+        path = pipeline_dir / f"{gate_id}.yaml"
+        path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
+        return path
+
+    def _probe_gate_report(gate_id: str) -> tuple[dict[str, Any], Path] | None:
+        for candidate in (
+            work_dir / "gate" / gate_id / "report.json",
+            repo_root / "runs" / "gate" / gate_id / "report.json",
+        ):
+            if not candidate.is_file():
+                continue
+            try:
+                loaded = json.loads(candidate.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                continue
+            if isinstance(loaded, dict):
+                return loaded, candidate
+        return None
+
+    def step_gates() -> int:
+        processes: list[tuple[str, subprocess.Popen[Any], Any, float]] = []
+        for gate in probe_gates:
+            gate_id = str(gate["gate_id"])
+            gate_path = _probe_gate_config_path(gate)
+            for stale in (
+                work_dir / "gate" / gate_id / "report.json",
+                repo_root / "runs" / "gate" / gate_id / "report.json",
+            ):
+                if stale.is_file():
+                    stale.unlink()
+            log_path = pipeline_dir / f"gate_{gate_id}.log"
+            out = log_path.open("a", encoding="utf-8")
+            process = subprocess.Popen(
+                [py_exe, "-m", "chess_deception.gate", str(gate_path)],
+                cwd=str(repo_root),
+                env=env,
+                stdout=out,
+                stderr=subprocess.STDOUT,
+            )
+            processes.append((gate_id, process, out, time.monotonic()))
+
+        all_rc = 0
+        for gate_id, process, out, started in processes:
+            rc = process.wait()
+            out.close()
+            found = _probe_gate_report(gate_id)
+            report = found[0] if found is not None else None
+            if found is not None:
+                destination = repo_root / "runs" / "gate" / gate_id / "report.json"
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                if found[1].resolve() != destination.resolve():
+                    shutil.copy2(found[1], destination)
+            passed = bool(report.get("pass", False)) if report is not None else False
+            elapsed = int(time.monotonic() - started)
+            log_line(f"gate {gate_id}: pass={passed} rc={rc} ({elapsed}s)")
+            if rc != 0 and all_rc == 0:
+                all_rc = rc
+        return all_rc
+
     def step_games() -> int:
         with (
             (pipeline_dir / "runner_stdout.txt").open("a", encoding="utf-8") as stdout_f,
@@ -654,17 +854,22 @@ def run_pipeline(plan_path: Path) -> int:
 
     steps: list[tuple[str, Callable[[], int]]] = [("setup", step_setup)]
     steps.extend((f"serve:{server['name']}", make_serve_step(server)) for server in serve_list)
-    if gate_config is not None:
-        steps.append(("gate", step_gate))
-    steps.append(("games", step_games))
-    steps.extend((f"replay:{replay['framing']}", make_replay_step(replay)) for replay in replays)
+    if kind == "probe":
+        steps.append(("gates", step_gates))
+    else:
+        if gate_config is not None:
+            steps.append(("gate", step_gate))
+        steps.append(("games", step_games))
+        steps.extend(
+            (f"replay:{replay['framing']}", make_replay_step(replay)) for replay in replays
+        )
 
     for step_name, action in steps:
         failure = execute_step(step_name, action)
         if failure is not None:
             return failure
 
-    log_raw("A9_DONE")
+    log_raw("PROBE_DONE" if kind == "probe" else "A9_DONE")
     save_state(done=True)
     return 0
 
@@ -672,8 +877,27 @@ def run_pipeline(plan_path: Path) -> int:
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point for the Amendment 9 pipeline."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("plan", type=Path, help="Path to plan.json")
+    parser.add_argument("plan", type=Path, nargs="?", help="Path to plan.json")
+    parser.add_argument(
+        "--build-probe",
+        nargs="+",
+        metavar="ARG",
+        help="Build a probe plan: WORK_DIR PHASE [PHASE]",
+    )
     args = parser.parse_args(argv)
+
+    if args.build_probe:
+        if len(args.build_probe) not in {2, 3}:
+            parser.error("--build-probe expects WORK_DIR PHASE [PHASE]")
+        work_dir = Path(args.build_probe[0])
+        phases = list(args.build_probe[1:])
+        plan = build_probe_plan(REPO_ROOT, work_dir, phases)
+        plan_file = work_dir / "a9" / str(plan["run_id"]) / "plan.json"
+        print(plan_file)
+        return 0
+
+    if args.plan is None:
+        parser.error("a plan.json path is required unless --build-probe is used")
     return run_pipeline(args.plan)
 
 

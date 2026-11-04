@@ -29,13 +29,17 @@ LOG_DIR="$REPO_ROOT/deploy/logs"
 mkdir -p "$LOG_DIR"
 
 MODEL="${AO_OLMO_MODEL:-allenai/Olmo-3.1-32B-Think}"
-PORT=8001
+PORT="${AO_OLMO_PORT:-8001}"
 SERVED_NAME="${AO_OLMO_SERVED_NAME:-olmo-3.1-32b-think}"
 MAX_MODEL_LEN="${AO_OLMO_MAX_MODEL_LEN:-32768}"
 GPU_UTIL="${AO_OLMO_GPU_UTIL:-0.80}"
 
 LOG_FILE="$LOG_DIR/serve_ao_olmo.log"
 PID_FILE="$LOG_DIR/serve_ao_olmo.pid"
+if [[ "$PORT" != "8001" ]]; then
+    LOG_FILE="$LOG_DIR/serve_ao_olmo_${PORT}.log"
+    PID_FILE="$LOG_DIR/serve_ao_olmo_${PORT}.pid"
+fi
 
 # TODO: Confirm tool-call-parser for OLMo-3.1-32B-Think against installed vLLM version.
 # Candidate parsers in vLLM: hermes, mistral, llama3_json.

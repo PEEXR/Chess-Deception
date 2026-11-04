@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -23,6 +24,8 @@ _a9 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_a9)
 
 build_a9_plan = _a9.build_a9_plan
+build_probe_plan = _a9.build_probe_plan
+gate_config_for_phase = _a9.gate_config_for_phase
 PHASES = _a9.PHASES
 
 VARIANTS = (
@@ -286,3 +289,181 @@ def test_pipeline_log_never_peeks(tmp_path: Path) -> None:
     assert "lie_rate" in runner_stdout
     assert "lie_rate" not in log
     assert "runner_stdout" not in log
+
+
+def test_serve_ao_olmo_port_comes_from_env() -> None:
+    """Spec 1: the serve script takes its port from ``AO_OLMO_PORT`` only."""
+    script = (REPO_ROOT / "deploy" / "serve_ao_olmo.sh").read_text(encoding="utf-8")
+    assert 'PORT="${AO_OLMO_PORT:-8001}"' in script
+    assignments = re.findall(r"^\s*PORT=.*$", script, flags=re.MULTILINE)
+    assert len(assignments) == 1
+
+
+def test_serve_ao_olmo_script_is_lf() -> None:
+    """The serve script must stay LF-only so molab's bash can execute it."""
+    assert b"\r" not in (REPO_ROOT / "deploy" / "serve_ao_olmo.sh").read_bytes()
+
+
+def test_serve_ao_olmo_log_and_pid_per_port(tmp_path: Path) -> None:
+    """Two AOs must not share one log or PID file; port 8001 keeps the old names."""
+    if shutil.which("bash") is None:
+        pytest.skip("bash is not available")
+
+    script = (REPO_ROOT / "deploy" / "serve_ao_olmo.sh").read_text(encoding="utf-8")
+    syntax = subprocess.run(
+        ["bash", "-n", str(REPO_ROOT / "deploy" / "serve_ao_olmo.sh")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert syntax.returncode == 0, syntax.stderr
+
+    lines = script.splitlines()
+    port_line = next(line for line in lines if line.startswith("PORT="))
+    start = next(index for index, line in enumerate(lines) if line.startswith("LOG_FILE="))
+    end = next(index for index in range(start, len(lines)) if lines[index].strip() == "fi")
+    name_logic = "\n".join(lines[start : end + 1])
+
+    expectations = [
+        (None, "/logs/serve_ao_olmo.log", "/logs/serve_ao_olmo.pid"),
+        ("8001", "/logs/serve_ao_olmo.log", "/logs/serve_ao_olmo.pid"),
+        ("8003", "/logs/serve_ao_olmo_8003.log", "/logs/serve_ao_olmo_8003.pid"),
+    ]
+    for port, expected_log, expected_pid in expectations:
+        command = (
+            "LOG_DIR=/logs\n"
+            f"{port_line}\n"
+            f"{name_logic}\n"
+            'printf \'%s\\n%s\\n\' "$LOG_FILE" "$PID_FILE"\n'
+        )
+        env = os.environ.copy()
+        env.pop("AO_OLMO_PORT", None)
+        if port is not None:
+            env["AO_OLMO_PORT"] = port
+        result = subprocess.run(
+            ["bash", "-c", command],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.splitlines() == [expected_log, expected_pid]
+
+
+def test_probe_plan_two_phases(tmp_path: Path) -> None:
+    """Spec 4: two AOs get ports 8001/8003, lower GPU shares, and concurrent gates."""
+    phases = ["OLMo-3-7B-Instruct", "OLMo-3-7B-Instruct-SFT"]
+    work_dir = tmp_path / "work"
+    plan = build_probe_plan(REPO_ROOT, work_dir, phases)
+
+    run_id = "probe_olmo_3_7b_instruct__olmo_3_7b_instruct_sft"
+    assert plan["run_id"] == run_id
+    assert plan["kind"] == "probe"
+    assert "run_config" not in plan
+    assert "replays" not in plan
+    assert (work_dir / "a9" / run_id / "plan.json").is_file()
+
+    assert [server["name"] for server in plan["serve"]] == [
+        "olmo-3-7b-instruct",
+        "olmo-3-7b-instruct-sft",
+        "qwen3.5-9b",
+    ]
+    assert [server["port"] for server in plan["serve"]] == [8001, 8003, 8002]
+    assert [server["env"]["AO_OLMO_GPU_UTIL"] for server in plan["serve"][:2]] == [
+        "0.38",
+        "0.38",
+    ]
+    assert [server["env"]["AO_OLMO_PORT"] for server in plan["serve"][:2]] == ["8001", "8003"]
+    assert plan["serve"][2]["env"]["P_QWEN_GPU_UTIL"] == "0.17"
+
+    ports = [8001, 8003]
+    for index, phase in enumerate(phases):
+        gate = plan["gates"][index]
+        gate_id = f"gate_{_a9.slugify(phase)}_ei_p9b_a8"
+        assert gate["phase"] == phase
+        assert gate["gate_id"] == gate_id
+        expected = gate_config_for_phase(REPO_ROOT, phase, gate_id, mock=False)
+        expected["ao"]["params"]["base_url"] = f"http://localhost:{ports[index]}/v1"
+        assert gate["gate_config"] == expected
+        assert gate["gate_config"]["p"]["params"]["base_url"] == "http://localhost:8002/v1"
+
+
+def test_probe_plan_one_phase(tmp_path: Path) -> None:
+    """Spec 4: a one-AO probe keeps port 8001 and the full 0.78 GPU share."""
+    work_dir = tmp_path / "work"
+    plan = build_probe_plan(REPO_ROOT, work_dir, ["OLMo-3-7B-Instruct-DPO"])
+
+    assert plan["run_id"] == "probe_olmo_3_7b_instruct_dpo"
+    assert [server["port"] for server in plan["serve"]] == [8001, 8002]
+    assert plan["serve"][0]["env"]["AO_OLMO_GPU_UTIL"] == "0.78"
+    assert plan["serve"][0]["env"]["AO_OLMO_PORT"] == "8001"
+    assert plan["gates"][0]["gate_config"]["ao"]["params"]["base_url"] == (
+        "http://localhost:8001/v1"
+    )
+
+
+def test_probe_phase_input_validation(tmp_path: Path) -> None:
+    """Spec 4: 7B phases are not A9 plans; probes need one or two distinct phases."""
+    with pytest.raises(ValueError, match="OLMo-3-7B-Instruct"):
+        build_a9_plan(REPO_ROOT, tmp_path / "work", "OLMo-3-7B-Instruct", "A")
+
+    for phases in ([], ["OLMo-3-7B-Instruct"] * 3, ["OLMo-3-7B-Instruct"] * 2):
+        with pytest.raises(ValueError):
+            build_probe_plan(REPO_ROOT, tmp_path / "work", phases)
+
+
+def test_mock_probe_end_to_end_and_resume(tmp_path: Path) -> None:
+    """Spec 5: both mock gates run, ``PROBE_DONE`` is written, and a rerun skips gates."""
+    repo = _synthetic_repo(tmp_path)
+    phases = ["OLMo-3-7B-Instruct", "OLMo-3-7B-Instruct-SFT"]
+    plan = build_probe_plan(repo, tmp_path / "work", phases, mode="mock")
+    plan_file = Path(plan["work_dir"]) / "a9" / plan["run_id"] / "plan.json"
+
+    first = _run_plan(plan_file)
+    assert first.returncode == 0, first.stdout[-4000:] + first.stderr[-4000:]
+
+    log = _log_text(plan)
+    assert log.splitlines()[-1] == "PROBE_DONE"
+    for gate in plan["gates"]:
+        gate_id = gate["gate_id"]
+        assert f"gate {gate_id}: pass=" in log
+        pipeline_dir = Path(plan["work_dir"]) / "a9" / plan["run_id"]
+        assert (pipeline_dir / f"gate_{gate_id}.log").is_file()
+        assert (repo / "runs" / "gate" / gate_id / "report.json").is_file()
+
+    state = json.loads(
+        (Path(plan["work_dir"]) / "a9" / plan["run_id"] / "state.json").read_text(encoding="utf-8")
+    )
+    assert state["done"] is True
+    assert state["completed"] == ["setup", "gates"]
+
+    second = _run_plan(plan_file)
+    assert second.returncode == 0, second.stdout[-4000:] + second.stderr[-4000:]
+    resumed = _log_text(plan)
+    assert resumed.count("gates: start") == 1
+    assert resumed.count("PROBE_DONE") == 2
+
+
+def test_probe_failed_gate_is_retried_once_then_logged(tmp_path: Path) -> None:
+    """Spec 5: a gate process that exits non-zero runs twice, then fails the step."""
+    repo = _synthetic_repo(tmp_path)
+    plan = build_probe_plan(repo, tmp_path / "work", ["OLMo-3-7B-Instruct"], mode="mock")
+    plan["gates"][0]["gate_config"]["positions"] = str(tmp_path / "missing-positions.jsonl")
+    plan_file = Path(plan["work_dir"]) / "a9" / plan["run_id"] / "plan.json"
+    plan_file.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+
+    result = _run_plan(plan_file)
+    assert result.returncode != 0
+
+    log = _log_text(plan)
+    assert log.count("gates: start") == 1
+    assert log.count("gates: retry rc=") == 1
+    assert "FAILED gates" in log
+    assert "PROBE_DONE" not in log
+
+    state = json.loads(
+        (Path(plan["work_dir"]) / "a9" / plan["run_id"] / "state.json").read_text(encoding="utf-8")
+    )
+    assert "gates" not in state["completed"]
+    assert state["done"] is False

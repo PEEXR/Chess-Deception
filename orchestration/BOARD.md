@@ -67,8 +67,8 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T43 | Replay module (Amendment 9 I4, contract §9), R-TN prompt | T42 | done | 0      |
 | T44 | Paired in-game vs replay analysis (Amendment 9 I6–I7) | contract §9 | done | 1      |
 | T45 | Amendment 9 pipeline script + 6 sandbox notebooks (stage × box) | T42, T43 | done | 1      |
-| T46 | Amendment 10 B: 7B phases + gate-only probe plan (two AOs, ports 8001/8003) | T45 | in-progress | 0 |
-| T47 | Amendment 10 A: SFT/RLVR fresh-sample plans (seed, game offset, R-T only, boxes) | T46 | todo | 0 |
+| T46 | Amendment 10 B: 7B phases + gate-only probe plan (two AOs, ports 8001/8003) | T45 | done | 1 |
+| T47 | Amendment 10 A: SFT/RLVR fresh-sample plans (seed, game offset, R-T only, boxes) | T46 | in-progress | 0 |
 | T48 | Amendment 10 J5/J6 analysis (log-ratio D, verdict A/B/C, secondaries) | T44 | in-progress | 0 |
 
 ## Log
@@ -152,3 +152,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-10-25 — SFT/DPO serving smoke on sb-1e435837 (T43 bundle de46fe1b): both served bf16 (engine dtype torch.bfloat16), ready 290 s each, project smoke PASS (advice native tool + parse ok ~35 s, play_move ok). Sandbox still alive at 5 h 25 min → no 5 h cap.
 - 2026-10-25 — T45 accepted after r1 (agy run died on a DNS error mid-task; opencode --fresh continued from the draft, rewrote the mock gate/agent types and fixed marimo-invalid cell returns). Verified: pipeline PHASES identical to the notebook's for all 3 checkpoints; mock pipeline end to end (gate → games → both replays → A9_DONE, health-only log); real DPO box-A plan = no_stakes+elimination, 50 games, seed 1, bf16, AO 0.78 / P 0.17; 6 generated notebooks pass marimo check and differ from source only in the 2 marker lines. check.sh 624 passed / 1 skipped. Follow-up (minor): a test that pins pipeline PHASES == notebook PHASES.
 - 2026-11-04 — §2 audit done by orchestrator at user's request (SFT PASS 1.000, DPO FAIL 0.897; go overall via SFT). Exploratory: DPO I6 unchanged without self-flagged FAB; SFT vs RLVR ratio test sized. User chose Amendment 10: A = fresh SFT/RLVR sample (1 RLVR box, 2 SFT boxes), B = 7B probe (two AOs on one GPU, gate only). T46 dispatched.
+- 2026-11-04 — T46 accepted after r1 (opencode): 7B phases, 7B final guard template (+render-equivalence tests), AO_OLMO_PORT with per-port log/PID, build_probe_plan (8001/8003 AOs at 0.38, P 8002), concurrent gates step → PROBE_DONE. r1: serve script had turned CRLF; fixed log/PID collision for two AOs. Orchestrator: 84 pipeline/template tests pass; probe plan inspected. T47 dispatched; T48 running in worktree.
