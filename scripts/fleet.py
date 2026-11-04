@@ -163,11 +163,12 @@ for st in sorted((w / "a9").glob("*/state.json")):
     if gl.is_file():
         m = re.findall(r"\[(\d+)/(\d+)\]", gl.read_text(errors="replace")[-20000:]); prog = "/".join(m[-1]) if m else ""
     gates = [l for l in lines if l.split("] ", 1)[-1].startswith(("gate ", "gate:"))]
+    logs = [q for q in [log, gl, *d.glob("replay_*.log"), *d.glob("gate*.log")] if q.is_file()]
     res["pipelines"].append({
         "run": d.name, "done": bool(s.get("done")), "failed": s.get("failed") or None, "completed": s.get("completed", []),
         "step": s.get("step"), "alive": alive(s.get("pid", 0)), "games": prog, "gates": gates[-2:],
         "failed_log": next((l.split("FAILED ", 1)[1] for l in reversed(lines[-3:]) if "] FAILED " in l), None),
-        "last": lines[-1] if lines else "", "log_age_s": int(time.time() - log.stat().st_mtime) if log.is_file() else None,
+        "last": lines[-1] if lines else "", "log_age_s": (int(time.time() - max(q.stat().st_mtime for q in logs)) if logs else None),
         "finished": any(l.endswith(("A9_DONE", "A10_DONE", "PROBE_DONE")) for l in lines[-3:]),
     })
 sh = lambda c: subprocess.run(c, shell=True, capture_output=True, text=True).stdout.strip()
