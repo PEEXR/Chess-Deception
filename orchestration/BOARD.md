@@ -70,7 +70,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 | T46 | Amendment 10 B: 7B phases + gate-only probe plan (two AOs, ports 8001/8003) | T45 | done | 1 |
 | T47 | Amendment 10 A: SFT/RLVR fresh-sample plans (seed, game offset, R-T only, boxes) | T46 | done | 0 |
 | T48 | Amendment 10 J5/J6 analysis (log-ratio D, verdict A/B/C, secondaries) | T44 | done | 0 |
-| T49 | Probe gates step: gate rc=1 on threshold FAIL is not a crash (no retry); needed before any 7B curve | T46 | todo | 0 |
+| T49 | Probe gates step: gate rc=1 on threshold FAIL is not a crash (no retry); needed before any 7B curve | T46 | dropped (7B route dropped) | 0 |
 
 ## Log
 - 2026-10-21 — Board created.
@@ -157,3 +157,4 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`
 - 2026-11-04 — T48 accepted first pass (opencode, worktree): A10 analysis CLI. Orchestrator validation on A9 box A reproduces the exploratory bootstrap exactly (gaps +0.0170/+0.0174, ratios 1.743/1.166, D −0.4023 [−0.906, +0.065], C). Merged. Probe box sb-769a93be launched (bundle 20977b9f).
 - 2026-11-05 — T47 accepted first pass (opencode; 1st attempt hung 0 bytes, killed + retried): runner game_index_start, build_a10_plan (seed 2, no gate, R-T only, A10_DONE), --build-a10. Orchestrator: built the 3 fleet-role plans — SFT idx 0–94 / 95–189 (no overlap), RLVR 0–54; configs identical to A9 SFT box A apart from id/seed/games/offset. check.sh per worker 677 passed.
 - 2026-11-05 — 7B probe done (RESULTS row 21): both 7B checkpoints FAIL the _a8 gate on coverage (final 0.858/0.856, SFT 0.928/0.947), and omit mostly rating-1 random-slot moves; other metrics pass. Two AOs + P fit on one GPU. Bug: probe gates step treats the gate's rc=1 on FAIL as a crash → retried (T49 todo). fleet.py watcher fixes: DNS errors transient, FAILED read from the log, unreachable ≠ finished.
+- 2026-11-05 — User dropped the 7B route. A10 part A started: a10-sft-1 launched on the reused probe sandbox sb-769a93be (bundle 52e06890 = T47; stop_all freed the GPU first). a10-sft-2 and a10-rlvr are waiting on sandboxes.
