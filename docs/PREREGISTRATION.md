@@ -687,6 +687,13 @@ thresholds unchanged. A failing audit makes that checkpoint's numbers provisiona
   - Hedged or self-contradictory statements are `unsure`.
   - Every override of the mechanical re-check is noted in the sheet.
 
+*J7 deviation, 2026-11-05 ~14:05 UTC.* At the user's request, to save time, the SFT sheet was drawn and
+audited once both SFT boxes and their replays were done, while the RLVR box was still playing games
+(about 99/110). This reads individual SFT label events before Part A is complete, which J7 and J8 don't
+allow. Nothing else changes: no rate is computed and no J5 or J6 analysis is run until RLVR's games and
+replay are done and its audit is finished. Sample sizes, seeds, criterion, thresholds and decision rules
+stay as written. The RLVR sheet is drawn after its box finishes, as planned.
+
 **J8. No peeking.** As I8: health only until every game and replay in Part A is done. Outputs are
 copied off each box after each step.
 
