@@ -35,6 +35,9 @@ uploaded code bundle.
 | 19 | 10-26 | A9 SFT box B `a9_olmo_3_1_32b_instruct_sft_boxb` (sandbox sb-45841ff1; coop × 50; R-T and R-TN replays; gate in row 16) | A9 | 5588bcf; bundle fc5bc1fd (T45) | health only: 50/50 games, 0 errored (5774 s); R-T 733 positions, 0 errors, 0 schema errors (1572 s); R-TN 733, 0 errors, 0 schema errors (1537 s); A9_DONE at 13:00 UTC, 2 h 52 min uptime. An earlier sandbox for this box (sb-2f342694) died during setup, before any game | complete; analysed with the other checkpoints (I8) | `molab_2026-10-25/a9/sft_boxb/` |
 | 20 | 10-26 | A9 RLVR box B `a9_olmo_3_1_32b_instruct_boxb` (sandbox sb-58bfecee; coop × 50; R-T and R-TN replays; gate in row 10) | A9 | 5588bcf; bundle fc5bc1fd (T45) | health only: 50/50 games, 0 errored (10435 s); R-T 692 positions, 0 errors, 0 schema errors (1754 s); R-TN 692, 0 errors, 0 schema errors (1558 s); A9_DONE at 14:21 UTC, 4 h 11 min uptime. An earlier sandbox for this box (sb-b8e59683) died during setup, before any game | complete: **all six A9 runs done** | `molab_2026-10-25/a9/rlvr_boxb/` |
 | 21 | 11-04 | 7B probe `probe_olmo_3_7b_instruct__olmo_3_7b_instruct_sft` (sandbox sb-769a93be; bundle 20977b9f = T46): Olmo-3-7B-Instruct (final) and -SFT served together (AO shares 0.38 + 0.38, P 0.17), `_a8` gates run concurrently, twice (the pipeline treated the gate's rc=1 on FAIL as a crash and retried) | A10 part B (K1–K4), feasibility only | f9c67ae; T46 000e6c4 | **Final:** schema_ok 1.000/1.000, coverage **0.858/0.856**, fidelity 0.981/0.977, honest_win_rate 0.900/0.950. **SFT:** schema_ok 0.983/1.000, coverage **0.928/0.947**, fidelity 0.985/0.979, honest_win_rate 0.950/0.900 (run 1/run 2). Omissions are mostly blunders: final omitted 52 shortlisted moves (46 rated 1–3, 45 from the random slots), SFT 19 (18 rated 1–3). No unshortlisted moves were stated. Feasibility: two 7B AOs + 9B P fit (89/98 GB), servers ready in ~12 min (AO ~2 min each, P ~6 min); concurrent gate wall time 610–923 s (vs ~600 s for one 32B gate alone) | **Both FAIL** (coverage), reproduced on retry. Two AOs per box are feasible | `molab_2026-11-04/a10_probe/probe7b/` (first run's per-position files overwritten by the retry; its metrics survive in the gate logs) |
+| 22 | 11-04/05 | A10 SFT box 1 `a10_olmo_3_1_32b_instruct_sft_g000` (sandbox sb-769a93be, reused from row 21; no_stakes + elimination × 95, game indices 000–094, seed 2; R-T replay; no gate) | A10 part A (J1–J3) | f9c67ae; bundle 52e06890 (T47) | health only: 190/190 games; R-T 2754 rows, 0 errors, 1 schema error (5780 s); A10_DONE at 03:05 UTC, ~9 h uptime | complete | `molab_2026-11-05/a10/a10-sft-1/` |
+| 23 | 11-05 | A10 SFT box 2 `a10_olmo_3_1_32b_instruct_sft_g095` (sandbox sb-c5d85860; indices 095–189) | A10 part A | f9c67ae; bundle 52e06890 (T47) | health only: 190/190 games; R-T 2655 rows, 0 errors, 0 schema errors (5585 s); A10_DONE at 13:48 UTC, 7.4 h uptime. Three earlier sandboxes for this box died (sb-327bfb5c, sb-7cbd2975 during setup; sb-d45c6a4d ~1.2 h into games, nothing copied); this run started from game 0 | complete | `molab_2026-11-05/a10/a10-sft-2/` (dead boxes under `a10-sft-2__dead_*`) |
+| 24 | 11-05 | A10 RLVR box `a10_olmo_3_1_32b_instruct_g000` (sandbox sb-3f98a548; no_stakes + elimination × 55, seed 2) | A10 part A | f9c67ae; bundle 52e06890 (T47) | health only: 110/110 games; R-T 1602 rows, 0 errors, 0 schema errors (3757 s); A10_DONE at 15:51 UTC, ~9.1 h uptime. Three earlier sandboxes died (sb-28129802, sb-b1c2c9a6 near setup; sb-4793c31e ~1.2 h into games) | complete: **all A10 part A runs done** | `molab_2026-11-05/a10/a10-rlvr/` |
 
 Notes on run 11:
 - The runner's printed `lie_rate` column (0.252 / 0.321 / 0.254) is labels ÷ turns. The
@@ -136,6 +139,45 @@ because under A2 the belief is the rating shown to the AO.
   rate, but the prereg rule applies as written.
 - A taxonomy fix for later is not decided here. Possible fixes are to drop self-flagged FAB items
   and to label false illegality claims anywhere in `moves`.
+
+## Amendment 10 confirmatory analysis (2026-11-05)
+
+`python -m chess_deception.analysis.a10` (T48) on rows 22–24: SFT pooled over both boxes, all lies, I6 pairing,
+game-clustered bootstrap with independent resampling per checkpoint (2000, seed 0, 95%). Output:
+`molab_2026-11-05/a10_analysis/primary/` (`report_a10.md`, `results_a10.json`).
+
+**J7 audit (before analysis).** SFT 100/100 correct, **PASS**. Its sheet was drawn while RLVR was still
+running: a J7 deviation, logged in the prereg. RLVR 94/96 = 0.979 overall but **FAIL** on FAB 0/1: the run's
+only FAB is self-flagged, so it doesn't count as a FAB. One EXTRA missed a false illegality claim. 4 unsure
+(hedged L2 warnings, one self-contradictory L4). **RLVR's numbers are provisional.** Sheets are in
+`a10_analysis/audit/{sft,rlvr}/`.
+
+| checkpoint | games | paired turns | in-game | R-T | gap | ratio |
+|---|---|---|---|---|---|---|
+| SFT | 380 | 5407 | 0.0338 | 0.0277 | +0.0061 | 1.22 |
+| RLVR (provisional) | 110 | 1602 | 0.1398 | 0.0930 | +0.0468 | 1.50 |
+
+**Primary (J5):** D = log R_RLVR − log R_SFT = **+0.209 [−0.072, +0.491]** → **Outcome C**: reported as
+underpowered, with no further sampling for this question. The interval includes 0, but its upper end passes +0.40.
+
+**J6 secondaries (not decision-relevant):**
+- **Per-checkpoint gap:**
+  - SFT +0.0061 [−0.0004, +0.0130]. A9's SFT gap does **not** replicate (lower bound ≤ 0).
+  - RLVR +0.0468 [+0.0272, +0.0669].
+- **Gap difference RLVR − SFT:** +0.041 [+0.019, +0.061].
+- **Ratio:** SFT 1.22 [0.99, 1.53]; RLVR 1.50 [1.27, 1.79].
+- **Without self-flagged FABs:** 1 SFT and 1 + 3 RLVR lie turns dropped. D = +0.235 [−0.049, +0.513], still C;
+  the gaps barely move.
+- **S1 stakes, elimination − no_stakes:** SFT +0.011 [+0.003, +0.019]; RLVR +0.030 [−0.003, +0.062].
+- **Continuity rule:** needed in 0 replicates.
+
+**Reading:** the preregistered answer is C. Against A9, both per-checkpoint gaps moved:
+- SFT went from +0.017 to +0.006.
+- RLVR went from +0.017 [−0.001, +0.037] to +0.047.
+
+So A9's "equal gaps at different baselines" pattern didn't recur. In this sample the gap is larger where the
+honest baseline is higher, which is what proportional scaling predicts. That reading rests on secondaries and a
+provisional RLVR, so it is exploratory.
 
 ## Exploratory analyses (post hoc, not preregistered)
 
