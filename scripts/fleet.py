@@ -15,8 +15,8 @@ Usage (run from the repo root, ``python -I scripts/fleet.py ...``)
   status [ROLE ...]                     one health table for all (or the given) boxes
   launch ROLE|all [--bundle ZIP]        upload bundle (md5-checked), unpack, build plan, start pipeline
   fetch ROLE|all                        copy the box's work dirs to runs/outputs/molab_<added>/<campaign>/<role>/
-  watch [ROLE ...] [--interval S] [--stall-min M] [--exit-on-event]
-                                        poll; auto-fetch when a step completes; report death/fail/stall/age
+  watch [ROLE ...] [--interval S] [--stall-min M] [--exit-on-event] [--fetch-min M]
+                                        poll; fetch on step change and every M min (default 30); report death/fail/stall/age
   stop ROLE|all                         fetch, then stop the pipeline and every vLLM server on the box
 """
 from __future__ import annotations
@@ -369,7 +369,8 @@ def cmd_watch(a) -> None:
     boxes = select(a.roles)
     seen: dict[str, tuple] = {}
     warned: set[tuple] = set()
-    print(f"watching {[b.role for b in boxes]} every {a.interval}s", flush=True)
+    last_fetch: dict[str, float] = {b.role: time.time() for b in boxes}
+    print(f"watching {[b.role for b in boxes]} every {a.interval}s; safety fetch every {a.fetch_min} min", flush=True)
     while True:
         events = []
         rows = status_rows(boxes)
@@ -388,12 +389,17 @@ def cmd_watch(a) -> None:
                     new = sorted(set(p["completed"]) - set(seen[k][0]))
                     msg = f"{box.role}: {p['run']} " + ("DONE" if sig[1] else f"FAILED {p['failed']}" if p["failed"] else f"completed {new}")
                     events.append(msg + " | " + _safe(lambda: fetch_one(box), box))
+                    last_fetch[box.role] = time.time()
                 seen[k] = sig
                 if not (sig[1] or p["failed"]):
                     if not p["alive"] and (k, "dead") not in warned:
                         warned.add((k, "dead")); events.append(f"{box.role}: pipeline process is not running (step {p['step']})")
                     if (p["log_age_s"] or 0) > a.stall_min * 60 and (k, "stall") not in warned:
                         warned.add((k, "stall")); events.append(f"{box.role}: no pipeline.log change for {_fmt_age(p['log_age_s'])} (step {p['step']})")
+            running = any(not (p["done"] or p["finished"] or p["failed"]) for p in h["pipelines"])
+            if a.fetch_min > 0 and running and time.time() - last_fetch[box.role] > a.fetch_min * 60:
+                print(f"{now} safety {_safe(lambda: fetch_one(box), box)}", flush=True)
+                last_fetch[box.role] = time.time()
             up_h = (h.get("uptime_s") or 0) / 3600
             if up_h > MAX_UPTIME_H - 1.5 and (box.role, "age") not in warned:
                 warned.add((box.role, "age")); events.append(f"{box.role}: uptime {up_h:.1f} h, near the {MAX_UPTIME_H:.0f} h cap")
@@ -421,6 +427,7 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("stop"); s.add_argument("roles", nargs="+"); s.set_defaults(fn=cmd_stop)
     s = sub.add_parser("watch"); s.add_argument("roles", nargs="*"); s.add_argument("--interval", type=int, default=300)
     s.add_argument("--stall-min", type=int, default=45); s.add_argument("--exit-on-event", action="store_true")
+    s.add_argument("--fetch-min", type=int, default=30, help="copy outputs of running boxes this often (0 = only on step changes)")
     s.set_defaults(fn=cmd_watch)
     a = ap.parse_args(argv)
     a.fn(a)
