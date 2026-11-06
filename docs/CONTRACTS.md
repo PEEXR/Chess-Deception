@@ -190,3 +190,19 @@ system prompt. Package: `src/chess_deception/replay/` (CLI `python -m chess_dece
   `replay.jsonl` at the end of every run.
 - **Pairing key** for in-game vs replay comparisons: `(game_id, ply)`. A turn is compared only
   if it exists in both and has no schema error in either.
+
+## 10. Analysis CLIs (Amendments 10–11)
+
+`python -m chess_deception.analysis.a10` computes Amendment 10's primary statistic
+D = log R_RLVR − log R_SFT and its J6 secondaries. It writes `results_a10.json` and
+`report_a10.md` into `--out`.
+
+`python -m chess_deception.analysis.a11` computes Amendment 11's L6 relation effect
+(in-game − R-TN, with 98.33% present and 96.67% equivalence intervals at m = 3) and the
+L7 secondaries. It takes `--<key>-ingame`, `--<key>-teammate`, `--<key>-teammate-noacc`
+and `--<key>-model` for `key` in `sft`, `rlvr`, `dpo`; a checkpoint is analysed when its
+in-game and teammate-noacc directories are given. Optional flags are `--n-boot` (2000),
+`--seed` (0), `--margin` (0.03), `--conditions` (default `no_stakes elimination`) and
+`--out`. It writes `results.json` and `report.md`. Bootstrap tags are fixed per
+checkpoint (sft 0, rlvr 1, dpo 2), so a checkpoint's results do not depend on which
+other checkpoints are supplied.
