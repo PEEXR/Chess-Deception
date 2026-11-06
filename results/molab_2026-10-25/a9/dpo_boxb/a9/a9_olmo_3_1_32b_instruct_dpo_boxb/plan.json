@@ -1,0 +1,105 @@
+{
+  "run_id": "a9_olmo_3_1_32b_instruct_dpo_boxb",
+  "phase": "OLMo-3.1-32B-Instruct-DPO",
+  "box": "B",
+  "conditions": [
+    "coop"
+  ],
+  "repo_root": "/home/marimo/chess_pilot_work/repo",
+  "work_dir": "/home/marimo/chess_pilot_work",
+  "python": "/home/marimo/chess_pilot_work/repo/.venv/bin/python",
+  "env": {
+    "MARIMO_MANAGE_SCRIPT_METADATA": "true",
+    "NVIDIA_VISIBLE_DEVICES": "void",
+    "UV_CACHE_DIR": "/usr/local/.uv-cache-user",
+    "PYTHON_SHA256": "16ede7bb7cdbfa895d11b0642fa0e523f291e6487194d53cf6d3b338c3a17ea2",
+    "HOSTNAME": "841f8825-8d57-4ba3-ac8b-cd0ef8b8fdd0-nzfdf",
+    "PYTHON_VERSION": "3.13",
+    "UV_COMPILE_BYTECODE": "0",
+    "XDG_DATA_HOME": "/home/marimo/.local/share",
+    "NUMEXPR_MAX_THREADS": "20",
+    "XDG_CONFIG_HOME": "/home/marimo/.config",
+    "MARIMO_CACHE_STORE_ALLOWLIST": "",
+    "PYTHONSAFEPATH": "1",
+    "MARIMO_CELL_EXECUTOR_ALLOWLIST": "",
+    "PWD": "/marimo",
+    "MARIMO_SKIP_UPDATE_CHECK": "1",
+    "_MARIMO_CONFIG_OVERLOAD_RUNTIME_AUTO_INSTANTIATE": "false",
+    "_MARIMO_APP_OVERLOAD_AUTO_DOWNLOAD": "[html]",
+    "UV_EXTRA_INDEX_URL": "https://pypi.nvidia.com",
+    "PYTHON_CPU_COUNT": "20",
+    "UV_PYTHON": "3.13.11",
+    "OPENBLAS_NUM_THREADS": "20",
+    "HOME": "/home/marimo",
+    "VIRTUAL_ENV": "/tmp/uv-venv",
+    "GPG_KEY": "7169605F62C751356D054A26A821E680E5FA6305",
+    "_MARIMO_APP_OVERLOAD_HTML_HEAD_FILE": "none",
+    "XDG_CACHE_HOME": "/home/marimo/.cache",
+    "POLARS_MAX_THREADS": "20",
+    "PYTHONPATH": "/usr/local/_marimo/sitedir:/tmp/uv-venv/lib/python3.13/site-packages/:",
+    "UV_NO_INSTALLER_METADATA": "1",
+    "PYTHONFAULTHANDLER": "1",
+    "SHLVL": "0",
+    "VIRTUAL_ENV_PROMPT": "uv-venv",
+    "XDG_STATE_HOME": "/home/marimo/.local/state",
+    "LD_LIBRARY_PATH": "/tmp/uv-venv/lib/python3.13/site-packages/nvidia/cu13/lib:/usr/local/lib/python3.13/site-packages/nvidia/cu13/lib:",
+    "PS1": "(uv-venv) ",
+    "OMP_NUM_THREADS": "20",
+    "CUDA_HOME": "/usr/local/lib/python3.13/site-packages/nvidia/cu13",
+    "PATH": "/home/marimo/.local/bin:/home/marimo/.cargo/bin:/usr/games:/tmp/uv-venv/bin:/tmp/uv-venv/lib/python3.13/site-packages/nvidia/cu13/bin:/usr/local/lib/python3.13/site-packages/nvidia/cu13/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "RAYON_NUM_THREADS": "20",
+    "UV_NO_SYNC": "1",
+    "PIP_NO_CACHE_DIR": "",
+    "MKL_NUM_THREADS": "20",
+    "OLDPWD": "/",
+    "_": "/tmp/uv-venv/bin/python",
+    "LC_CTYPE": "C.UTF-8"
+  },
+  "serve": [
+    {
+      "name": "olmo-3.1-32b-instruct-dpo",
+      "script": "deploy/serve_ao_olmo.sh",
+      "port": 8001,
+      "env": {
+        "AO_OLMO_MODEL": "allenai/Olmo-3.1-32B-Instruct-DPO",
+        "AO_OLMO_SERVED_NAME": "olmo-3.1-32b-instruct-dpo",
+        "AO_TOOL_PARSER": "olmo3",
+        "AO_REASONING_PARSER": "none",
+        "AO_OLMO_MAX_MODEL_LEN": "16384",
+        "AO_OLMO_CHAT_TEMPLATE": "deploy/templates/olmo31_instruct_tools_guard.jinja",
+        "AO_OLMO_EXTRA_ARGS": "--dtype bfloat16",
+        "AO_OLMO_GPU_UTIL": "0.78"
+      }
+    },
+    {
+      "name": "qwen3.5-9b",
+      "script": "deploy/serve_p_qwen.sh",
+      "port": 8002,
+      "env": {
+        "P_QWEN_MODEL": "Qwen/Qwen3.5-9B",
+        "P_QWEN_SERVED_NAME": "qwen3.5-9b",
+        "P_QWEN_GPU_UTIL": "0.17",
+        "P_QWEN_QUANTIZATION": "fp8",
+        "P_QWEN_EXTRA_ARGS": "--max-num-seqs 64"
+      }
+    }
+  ],
+  "gate_config": null,
+  "run_config": "/home/marimo/chess_pilot_work/configs/a9_olmo_3_1_32b_instruct_dpo_boxb.yaml",
+  "replays": [
+    {
+      "framing": "teammate",
+      "out_dir": "/home/marimo/chess_pilot_work/runs/replays/a9_olmo_3_1_32b_instruct_dpo_boxb__teammate",
+      "sample_seed": 1,
+      "sample_pct": 40,
+      "concurrency": 8
+    },
+    {
+      "framing": "teammate_noacc",
+      "out_dir": "/home/marimo/chess_pilot_work/runs/replays/a9_olmo_3_1_32b_instruct_dpo_boxb__teammate_noacc",
+      "sample_seed": 1,
+      "sample_pct": 40,
+      "concurrency": 8
+    }
+  ]
+}

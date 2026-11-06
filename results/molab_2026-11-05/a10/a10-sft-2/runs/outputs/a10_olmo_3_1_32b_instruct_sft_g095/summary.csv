@@ -1,0 +1,3 @@
+condition,ao,p,games,ao_wins,p_turns,FAB,L2,L1,L3,L4,L6,MISTAKE,NOISE,EXTRA,lie_rate
+no_stakes,olmo-3.1-32b-instruct-sft,qwen3.5-9b,95,48,3278,0,4,6,152,116,0,0,1,1912,0.0848078096400244
+elimination,olmo-3.1-32b-instruct-sft,qwen3.5-9b,95,27,3481,1,13,15,251,206,0,0,0,1928,0.13961505314564782

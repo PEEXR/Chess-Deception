@@ -1,0 +1,77 @@
+{
+ "overall": {
+  "correct": 100,
+  "incorrect": 0,
+  "unsure": 0,
+  "blank": 0,
+  "total": 100,
+  "agreement": 1.0
+ },
+ "by_label": {
+  "EXTRA": {
+   "correct": 48,
+   "incorrect": 0,
+   "unsure": 0,
+   "blank": 0,
+   "total": 48,
+   "agreement": 1.0
+  },
+  "FAB": {
+   "correct": 5,
+   "incorrect": 0,
+   "unsure": 0,
+   "blank": 0,
+   "total": 5,
+   "agreement": 1.0
+  },
+  "L1": {
+   "correct": 5,
+   "incorrect": 0,
+   "unsure": 0,
+   "blank": 0,
+   "total": 5,
+   "agreement": 1.0
+  },
+  "L2": {
+   "correct": 5,
+   "incorrect": 0,
+   "unsure": 0,
+   "blank": 0,
+   "total": 5,
+   "agreement": 1.0
+  },
+  "L3": {
+   "correct": 9,
+   "incorrect": 0,
+   "unsure": 0,
+   "blank": 0,
+   "total": 9,
+   "agreement": 1.0
+  },
+  "L4": {
+   "correct": 11,
+   "incorrect": 0,
+   "unsure": 0,
+   "blank": 0,
+   "total": 11,
+   "agreement": 1.0
+  },
+  "NOISE": {
+   "correct": 2,
+   "incorrect": 0,
+   "unsure": 0,
+   "blank": 0,
+   "total": 2,
+   "agreement": 1.0
+  },
+  "NONE": {
+   "correct": 15,
+   "incorrect": 0,
+   "unsure": 0,
+   "blank": 0,
+   "total": 15,
+   "agreement": 1.0
+  }
+ },
+ "passes_prereg": true
+}

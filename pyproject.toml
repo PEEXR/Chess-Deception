@@ -39,7 +39,7 @@ packages = ["src/chess_deception"]
 line-length = 100
 target-version = "py311"
 src = ["src", "tests"]
-extend-exclude = ["docs", "orchestration", "scripts"]
+extend-exclude = ["docs", "orchestration", "scripts", "analysis", "results", "paper"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

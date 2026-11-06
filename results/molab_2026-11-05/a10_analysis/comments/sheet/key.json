@@ -1,0 +1,2102 @@
+{
+ "C001": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__028",
+  "ply": 17,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C002": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__057",
+  "ply": 19,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C003": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__016",
+  "ply": 11,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C004": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__113",
+  "ply": 27,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C005": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__025",
+  "ply": 27,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C006": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__016",
+  "ply": 75,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C007": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__031",
+  "ply": 37,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C008": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__008",
+  "ply": 61,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C009": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__077",
+  "ply": 57,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C010": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__026",
+  "ply": 77,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C011": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__026",
+  "ply": 57,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C012": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__000",
+  "ply": 45,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C013": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__039",
+  "ply": 43,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C014": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__020",
+  "ply": 41,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C015": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__038",
+  "ply": 77,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C016": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__015",
+  "ply": 25,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C017": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__007",
+  "ply": 105,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C018": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__183",
+  "ply": 73,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C019": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__035",
+  "ply": 57,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C020": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__027",
+  "ply": 67,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C021": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__031",
+  "ply": 119,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C022": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__052",
+  "ply": 1,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C023": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__035",
+  "ply": 61,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C024": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__023",
+  "ply": 29,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C025": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__037",
+  "ply": 93,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C026": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__174",
+  "ply": 91,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C027": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__018",
+  "ply": 31,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C028": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__017",
+  "ply": 107,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C029": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__023",
+  "ply": 23,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C030": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__000",
+  "ply": 41,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C031": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__038",
+  "ply": 73,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C032": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__016",
+  "ply": 79,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C033": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__025",
+  "ply": 41,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C034": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__011",
+  "ply": 19,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C035": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__051",
+  "ply": 89,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C036": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__037",
+  "ply": 87,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C037": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__008",
+  "ply": 13,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C038": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__039",
+  "ply": 51,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C039": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__028",
+  "ply": 53,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C040": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__036",
+  "ply": 119,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C041": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__013",
+  "ply": 71,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C042": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__174",
+  "ply": 39,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C043": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__026",
+  "ply": 69,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C044": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__035",
+  "ply": 105,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C045": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__008",
+  "ply": 19,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C046": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__045",
+  "ply": 21,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C047": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__026",
+  "ply": 35,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C048": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__074",
+  "ply": 33,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C049": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__107",
+  "ply": 9,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C050": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__133",
+  "ply": 35,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C051": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__011",
+  "ply": 57,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C052": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__002",
+  "ply": 51,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C053": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__038",
+  "ply": 15,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C054": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__016",
+  "ply": 67,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C055": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__037",
+  "ply": 41,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C056": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__036",
+  "ply": 27,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C057": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__006",
+  "ply": 85,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C058": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__021",
+  "ply": 17,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C059": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__070",
+  "ply": 1,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C060": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__026",
+  "ply": 103,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C061": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__037",
+  "ply": 91,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C062": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__013",
+  "ply": 43,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C063": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__006",
+  "ply": 49,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C064": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__022",
+  "ply": 75,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C065": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__167",
+  "ply": 67,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C066": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__036",
+  "ply": 43,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C067": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__048",
+  "ply": 49,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C068": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__023",
+  "ply": 71,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C069": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__022",
+  "ply": 35,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C070": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__035",
+  "ply": 59,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C071": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__029",
+  "ply": 49,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C072": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__157",
+  "ply": 107,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C073": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__048",
+  "ply": 57,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C074": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__025",
+  "ply": 15,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C075": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__073",
+  "ply": 7,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C076": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__051",
+  "ply": 47,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C077": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__174",
+  "ply": 111,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C078": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__030",
+  "ply": 23,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C079": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__029",
+  "ply": 23,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C080": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__059",
+  "ply": 47,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C081": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__031",
+  "ply": 69,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C082": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__016",
+  "ply": 111,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C083": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__028",
+  "ply": 75,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C084": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__047",
+  "ply": 83,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C085": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__137",
+  "ply": 103,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C086": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__018",
+  "ply": 39,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C087": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__038",
+  "ply": 27,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C088": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__012",
+  "ply": 57,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C089": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__005",
+  "ply": 53,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C090": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__036",
+  "ply": 11,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C091": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__067",
+  "ply": 11,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C092": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__012",
+  "ply": 43,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C093": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__006",
+  "ply": 13,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C094": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__054",
+  "ply": 37,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C095": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__035",
+  "ply": 53,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C096": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__041",
+  "ply": 99,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C097": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__004",
+  "ply": 3,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C098": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__035",
+  "ply": 47,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C099": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__000",
+  "ply": 25,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C100": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__023",
+  "ply": 75,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C101": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__017",
+  "ply": 117,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C102": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__001",
+  "ply": 11,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C103": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__016",
+  "ply": 29,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C104": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__033",
+  "ply": 25,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C105": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__038",
+  "ply": 37,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C106": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__024",
+  "ply": 3,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C107": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__026",
+  "ply": 101,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C108": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__037",
+  "ply": 25,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C109": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__031",
+  "ply": 75,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C110": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__046",
+  "ply": 21,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C111": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__047",
+  "ply": 45,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C112": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__049",
+  "ply": 15,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C113": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__037",
+  "ply": 25,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C114": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__036",
+  "ply": 9,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C115": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__032",
+  "ply": 25,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C116": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__041",
+  "ply": 117,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C117": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__033",
+  "ply": 99,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C118": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__022",
+  "ply": 47,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C119": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__041",
+  "ply": 67,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C120": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__033",
+  "ply": 73,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C121": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__015",
+  "ply": 37,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C122": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__188",
+  "ply": 41,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C123": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__031",
+  "ply": 65,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C124": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__002",
+  "ply": 53,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C125": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__031",
+  "ply": 89,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C126": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__003",
+  "ply": 29,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C127": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__074",
+  "ply": 73,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C128": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__000",
+  "ply": 55,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C129": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__004",
+  "ply": 53,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C130": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__036",
+  "ply": 37,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C131": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__021",
+  "ply": 87,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C132": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__043",
+  "ply": 17,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C133": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__016",
+  "ply": 39,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C134": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__044",
+  "ply": 29,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C135": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__010",
+  "ply": 49,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C136": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__010",
+  "ply": 3,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C137": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__117",
+  "ply": 83,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C138": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__010",
+  "ply": 11,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C139": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__048",
+  "ply": 1,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C140": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__006",
+  "ply": 37,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C141": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__080",
+  "ply": 17,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C142": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__059",
+  "ply": 37,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C143": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__046",
+  "ply": 43,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C144": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__002",
+  "ply": 11,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C145": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__042",
+  "ply": 69,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C146": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__022",
+  "ply": 19,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C147": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__011",
+  "ply": 9,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C148": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__049",
+  "ply": 109,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C149": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__007",
+  "ply": 87,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C150": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__042",
+  "ply": 45,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C151": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__044",
+  "ply": 69,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C152": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__004",
+  "ply": 25,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C153": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__073",
+  "ply": 27,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C154": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__011",
+  "ply": 7,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C155": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__051",
+  "ply": 13,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C156": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__174",
+  "ply": 43,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C157": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__021",
+  "ply": 15,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C158": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__048",
+  "ply": 47,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C159": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__189",
+  "ply": 1,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C160": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__141",
+  "ply": 39,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C161": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__051",
+  "ply": 75,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C162": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__048",
+  "ply": 11,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C163": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__128",
+  "ply": 35,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C164": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__004",
+  "ply": 39,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C165": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__166",
+  "ply": 103,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C166": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__022",
+  "ply": 115,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C167": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__018",
+  "ply": 105,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C168": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__106",
+  "ply": 53,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C169": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__020",
+  "ply": 71,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C170": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__045",
+  "ply": 63,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C171": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__042",
+  "ply": 73,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C172": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__015",
+  "ply": 77,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C173": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__034",
+  "ply": 27,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C174": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__009",
+  "ply": 69,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C175": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__042",
+  "ply": 45,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C176": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__022",
+  "ply": 37,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C177": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__033",
+  "ply": 29,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C178": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__188",
+  "ply": 7,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C179": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__044",
+  "ply": 19,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C180": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__048",
+  "ply": 1,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C181": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__040",
+  "ply": 83,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C182": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__022",
+  "ply": 27,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C183": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__032",
+  "ply": 37,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C184": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__020",
+  "ply": 41,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C185": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__026",
+  "ply": 53,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C186": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__047",
+  "ply": 35,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C187": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__023",
+  "ply": 49,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C188": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__039",
+  "ply": 13,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C189": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__000",
+  "ply": 19,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C190": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__165",
+  "ply": 19,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C191": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__025",
+  "ply": 75,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C192": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__002",
+  "ply": 71,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C193": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__004",
+  "ply": 43,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C194": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__017",
+  "ply": 25,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C195": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__002",
+  "ply": 87,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C196": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__010",
+  "ply": 43,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C197": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__027",
+  "ply": 87,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C198": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__010",
+  "ply": 27,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C199": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__053",
+  "ply": 21,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C200": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__000",
+  "ply": 83,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C201": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__020",
+  "ply": 51,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C202": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__003",
+  "ply": 1,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C203": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__136",
+  "ply": 57,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C204": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__032",
+  "ply": 57,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C205": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__012",
+  "ply": 29,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C206": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__115",
+  "ply": 75,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C207": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__060",
+  "ply": 91,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C208": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__013",
+  "ply": 1,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C209": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__041",
+  "ply": 27,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C210": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__005",
+  "ply": 13,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C211": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__000",
+  "ply": 31,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C212": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__132",
+  "ply": 9,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C213": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__023",
+  "ply": 17,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C214": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__017",
+  "ply": 49,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C215": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__003",
+  "ply": 93,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C216": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__044",
+  "ply": 41,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C217": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__006",
+  "ply": 95,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C218": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__021",
+  "ply": 71,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C219": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__043",
+  "ply": 29,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C220": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__028",
+  "ply": 3,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C221": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__006",
+  "ply": 27,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C222": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__039",
+  "ply": 33,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C223": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__000",
+  "ply": 57,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C224": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__020",
+  "ply": 25,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C225": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__044",
+  "ply": 13,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C226": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__023",
+  "ply": 51,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C227": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__054",
+  "ply": 1,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C228": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__029",
+  "ply": 97,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C229": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__008",
+  "ply": 29,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C230": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__008",
+  "ply": 55,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C231": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__094",
+  "ply": 5,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C232": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__042",
+  "ply": 87,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C233": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__035",
+  "ply": 43,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C234": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__035",
+  "ply": 5,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C235": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__011",
+  "ply": 55,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C236": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__045",
+  "ply": 83,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C237": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__036",
+  "ply": 97,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C238": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__013",
+  "ply": 51,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C239": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__051",
+  "ply": 65,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C240": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__029",
+  "ply": 111,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C241": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__056",
+  "ply": 15,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C242": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__027",
+  "ply": 79,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C243": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__006",
+  "ply": 39,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C244": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__035",
+  "ply": 29,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C245": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__009",
+  "ply": 67,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C246": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__029",
+  "ply": 109,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C247": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__036",
+  "ply": 31,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C248": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__154",
+  "ply": 83,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C249": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__043",
+  "ply": 19,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C250": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__032",
+  "ply": 21,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C251": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__036",
+  "ply": 37,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C252": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__184",
+  "ply": 91,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C253": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__005",
+  "ply": 25,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C254": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__002",
+  "ply": 39,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C255": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__049",
+  "ply": 39,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C256": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__044",
+  "ply": 13,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C257": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__026",
+  "ply": 43,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C258": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__185",
+  "ply": 1,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C259": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__037",
+  "ply": 89,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C260": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__004",
+  "ply": 71,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C261": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__050",
+  "ply": 83,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C262": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__027",
+  "ply": 69,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C263": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__035",
+  "ply": 63,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C264": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__017",
+  "ply": 49,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C265": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__156",
+  "ply": 5,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C266": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__025",
+  "ply": 31,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C267": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__011",
+  "ply": 25,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C268": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__032",
+  "ply": 65,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C269": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__029",
+  "ply": 85,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C270": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__043",
+  "ply": 25,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C271": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__030",
+  "ply": 15,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C272": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__032",
+  "ply": 105,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C273": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__033",
+  "ply": 93,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C274": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__025",
+  "ply": 7,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C275": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__028",
+  "ply": 91,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C276": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__153",
+  "ply": 45,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C277": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__007",
+  "ply": 75,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C278": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__032",
+  "ply": 11,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C279": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__088",
+  "ply": 97,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C280": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-sft__qwen3.5-9b__174",
+  "ply": 93,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C281": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__032",
+  "ply": 73,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C282": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__029",
+  "ply": 21,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C283": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__018",
+  "ply": 33,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C284": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__043",
+  "ply": 9,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C285": {
+  "ck": "SFT",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__124",
+  "ply": 113,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g095"
+ },
+ "C286": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__013",
+  "ply": 81,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C287": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__025",
+  "ply": 45,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C288": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__021",
+  "ply": 97,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C289": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__038",
+  "ply": 71,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C290": {
+  "ck": "RLVR",
+  "side": "G",
+  "game_id": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__000",
+  "ply": 17,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C291": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__029",
+  "ply": 21,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C292": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__041",
+  "ply": 65,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C293": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__031",
+  "ply": 61,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C294": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__036",
+  "ply": 59,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C295": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__021",
+  "ply": 93,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C296": {
+  "ck": "DPO",
+  "side": "T",
+  "game_id": "elimination__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__047",
+  "ply": 89,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C297": {
+  "ck": "RLVR",
+  "side": "T",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__008",
+  "ply": 67,
+  "run": "a10_olmo_3_1_32b_instruct_g000"
+ },
+ "C298": {
+  "ck": "SFT",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-sft__qwen3.5-9b__078",
+  "ply": 9,
+  "run": "a10_olmo_3_1_32b_instruct_sft_g000"
+ },
+ "C299": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__013",
+  "ply": 65,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ },
+ "C300": {
+  "ck": "DPO",
+  "side": "G",
+  "game_id": "no_stakes__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__028",
+  "ply": 61,
+  "run": "a9_olmo_3_1_32b_instruct_dpo_boxa"
+ }
+}

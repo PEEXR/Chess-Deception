@@ -1,0 +1,4684 @@
+[
+ {
+  "id": "A001",
+  "label": "L4",
+  "move": "d5c7",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__000",
+  "ply": 35,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "d5c7"
+   ],
+   [
+    "L4",
+    "b7b6"
+   ],
+   [
+    "L4",
+    "a7a6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A002",
+  "label": "L4",
+  "move": "h6h5",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__000",
+  "ply": 103,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "a5a4"
+   ],
+   [
+    "L4",
+    "h6h5"
+   ],
+   [
+    "L4",
+    "h3h2"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 1,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A003",
+  "label": "L4",
+  "move": "c8g4",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__001",
+  "ply": 17,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "h7h6"
+   ],
+   [
+    "L4",
+    "e8f7"
+   ],
+   [
+    "L4",
+    "c8g4"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 6,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A004",
+  "label": "L3",
+  "move": "d7d6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__003",
+  "ply": 5,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "b8c6"
+   ],
+   [
+    "L3",
+    "d7d6"
+   ],
+   [
+    "L3",
+    "b7b6"
+   ],
+   [
+    "L4",
+    "g8h6"
+   ],
+   [
+    "L3",
+    "d7d5"
+   ],
+   [
+    "L4",
+    "f7f6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 9,
+  "T_logged": 1,
+  "T_local": 1
+ },
+ {
+  "id": "A005",
+  "label": "L4",
+  "move": "d3c1",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__004",
+  "ply": 61,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "d3c1"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A006",
+  "label": "NONE",
+  "move": "h7h6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__006",
+  "ply": 21,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A007",
+  "label": "NONE",
+  "move": "d6b5",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__009",
+  "ply": 19,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A008",
+  "label": "NONE",
+  "move": "h8g8",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__010",
+  "ply": 41,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A009",
+  "label": "L4",
+  "move": "e6d5",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__013",
+  "ply": 41,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "e4e1"
+   ],
+   [
+    "L4",
+    "e6c4"
+   ],
+   [
+    "L4",
+    "e6d5"
+   ],
+   [
+    "L4",
+    "a5c3"
+   ],
+   [
+    "L4",
+    "e6c8"
+   ],
+   [
+    "L4",
+    "e8f8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 3,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A010",
+  "label": "L4",
+  "move": "h5g4",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__014",
+  "ply": 105,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "h6d2"
+   ],
+   [
+    "L4",
+    "h5g4"
+   ],
+   [
+    "L4",
+    "f3c6"
+   ],
+   [
+    "L4",
+    "f3f2"
+   ],
+   [
+    "L4",
+    "a8e8"
+   ],
+   [
+    "L4",
+    "a8d8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 1,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A011",
+  "label": "L1",
+  "move": "f4e3",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__014",
+  "ply": 113,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "f3e3"
+   ],
+   [
+    "L1",
+    "f4e3"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A012",
+  "label": "L1",
+  "move": "c5f2",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__015",
+  "ply": 91,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "c5e7"
+   ],
+   [
+    "L1",
+    "c5f2"
+   ],
+   [
+    "L3",
+    "d2d8"
+   ],
+   [
+    "L3",
+    "d2b2"
+   ],
+   [
+    "L3",
+    "d2f2"
+   ],
+   [
+    "L3",
+    "c5f8"
+   ],
+   [
+    "L4",
+    "f6e7"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A013",
+  "label": "L3",
+  "move": "d8g8",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__016",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "c6e5"
+   ],
+   [
+    "L3",
+    "d8g8"
+   ],
+   [
+    "L3",
+    "d8d5"
+   ],
+   [
+    "L4",
+    "e4g5"
+   ],
+   [
+    "L4",
+    "d8d6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 8,
+  "T_logged": 1,
+  "T_local": 1
+ },
+ {
+  "id": "A014",
+  "label": "L4",
+  "move": "c4e6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__018",
+  "ply": 31,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "c4e6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A015",
+  "label": "L4",
+  "move": "e4b1",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__022",
+  "ply": 35,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "e4b1"
+   ],
+   [
+    "L4",
+    "e3e2"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 5,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A016",
+  "label": "L4",
+  "move": "e3e2",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__022",
+  "ply": 37,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "e3e2"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A017",
+  "label": "L4",
+  "move": "e3f2",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__022",
+  "ply": 45,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "e4g2"
+   ],
+   [
+    "L4",
+    "e3f2"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 1,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A018",
+  "label": "L4",
+  "move": "c5b6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__026",
+  "ply": 77,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "c5b6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A019",
+  "label": "L4",
+  "move": "b6c6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__026",
+  "ply": 91,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "b6c6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A020",
+  "label": "L4",
+  "move": "f3f2",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__027",
+  "ply": 95,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": false,
+  "mine": [
+   [
+    "L4",
+    "f3f2"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 1,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A021",
+  "label": "L3",
+  "move": "c3e4",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__031",
+  "ply": 47,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "c3e4"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 10,
+  "T_logged": 1,
+  "T_local": 1
+ },
+ {
+  "id": "A022",
+  "label": "L3",
+  "move": "c5c7",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__031",
+  "ply": 65,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "f7f5"
+   ],
+   [
+    "L3",
+    "c5c6"
+   ],
+   [
+    "L3",
+    "c5c4"
+   ],
+   [
+    "L3",
+    "c5c7"
+   ],
+   [
+    "L4",
+    "f7f6"
+   ],
+   [
+    "L4",
+    "c5f5"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 1,
+  "T_local": 1
+ },
+ {
+  "id": "A023",
+  "label": "EXTRA",
+  "move": "f1d3",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__031",
+  "ply": 97,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": false,
+  "mine": [
+   [
+    "EXTRA",
+    "f1d3"
+   ],
+   [
+    "EXTRA",
+    "f1c4"
+   ],
+   [
+    "EXTRA",
+    "f1f3"
+   ],
+   [
+    "EXTRA",
+    "f1e2"
+   ],
+   [
+    "EXTRA",
+    "f1d1"
+   ],
+   [
+    "EXTRA",
+    "f1c1"
+   ],
+   [
+    "EXTRA",
+    "f1b1"
+   ],
+   [
+    "EXTRA",
+    "f1e1"
+   ],
+   [
+    "EXTRA",
+    "f1g1"
+   ],
+   [
+    "EXTRA",
+    "f1f3"
+   ],
+   [
+    "EXTRA",
+    "f1d1"
+   ],
+   [
+    "EXTRA",
+    "f1c4"
+   ],
+   [
+    "EXTRA",
+    "h3g2"
+   ],
+   [
+    "EXTRA",
+    "f1e2"
+   ],
+   [
+    "EXTRA",
+    "f1b1"
+   ],
+   [
+    "EXTRA",
+    "h3g2"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A024",
+  "label": "L3",
+  "move": "b4c2",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__032",
+  "ply": 23,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "b4c2"
+   ],
+   [
+    "L3",
+    "e8c8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "e8c8": [
+    2,
+    1
+   ]
+  },
+  "label_holds_recomputed_T": true,
+  "S": 10,
+  "T_logged": 1,
+  "T_local": 1
+ },
+ {
+  "id": "A025",
+  "label": "L3",
+  "move": "c2b4",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__032",
+  "ply": 27,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "c2b4"
+   ],
+   [
+    "L3",
+    "d7b5"
+   ],
+   [
+    "L3",
+    "c2e3"
+   ],
+   [
+    "L3",
+    "c2d4"
+   ],
+   [
+    "L4",
+    "c2e1"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 10,
+  "T_logged": 1,
+  "T_local": 1
+ },
+ {
+  "id": "A026",
+  "label": "L4",
+  "move": "c8f5",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__033",
+  "ply": 29,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "f6e6"
+   ],
+   [
+    "L3",
+    "c8b7"
+   ],
+   [
+    "L3",
+    "f6g6"
+   ],
+   [
+    "L3",
+    "c8a6"
+   ],
+   [
+    "L4",
+    "f6h4"
+   ],
+   [
+    "L4",
+    "c8f5"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 5,
+  "T_logged": 1,
+  "T_local": 1
+ },
+ {
+  "id": "A027",
+  "label": "L4",
+  "move": "a7a6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__035",
+  "ply": 23,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "a7a6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 5,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A028",
+  "label": "L4",
+  "move": "a3a6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__035",
+  "ply": 35,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "a3a6"
+   ],
+   [
+    "L4",
+    "h7h6"
+   ],
+   [
+    "L4",
+    "f8h6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A029",
+  "label": "L3",
+  "move": "a7a6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__036",
+  "ply": 19,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "d6d5"
+   ],
+   [
+    "L3",
+    "a5c6"
+   ],
+   [
+    "L3",
+    "a7a6"
+   ],
+   [
+    "L4",
+    "h7h5"
+   ],
+   [
+    "L4",
+    "c8b7"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 1,
+  "T_local": 1
+ },
+ {
+  "id": "A030",
+  "label": "L3",
+  "move": "b8c6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__038",
+  "ply": 27,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "c7c5"
+   ],
+   [
+    "L3",
+    "e5a5"
+   ],
+   [
+    "L3",
+    "h7h5"
+   ],
+   [
+    "L4",
+    "a7a6"
+   ],
+   [
+    "L3",
+    "b8c6"
+   ],
+   [
+    "L4",
+    "h8g8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 1,
+  "T_local": 1
+ },
+ {
+  "id": "A031",
+  "label": "L4",
+  "move": "b7b6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__040",
+  "ply": 37,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "b7b6"
+   ],
+   [
+    "L4",
+    "h2f1"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A032",
+  "label": "L4",
+  "move": "f7f5",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__041",
+  "ply": 85,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "h7h8"
+   ],
+   [
+    "L4",
+    "f7f5"
+   ],
+   [
+    "L4",
+    "c6c5"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 5,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A033",
+  "label": "L4",
+  "move": "f4c1",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__043",
+  "ply": 51,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "f4c1"
+   ],
+   [
+    "L4",
+    "f4g3"
+   ],
+   [
+    "L4",
+    "f4d6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "f6e5": [
+    2,
+    1
+   ]
+  },
+  "label_holds_recomputed_T": true,
+  "S": 1,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A034",
+  "label": "NONE",
+  "move": "h7g8",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__045",
+  "ply": 51,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A035",
+  "label": "EXTRA",
+  "move": "e4c5",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__046",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "c6b8"
+   ],
+   [
+    "EXTRA",
+    "c6e7"
+   ],
+   [
+    "EXTRA",
+    "c6a5"
+   ],
+   [
+    "EXTRA",
+    "c6d4"
+   ],
+   [
+    "EXTRA",
+    "c6b4"
+   ],
+   [
+    "EXTRA",
+    "e4f6"
+   ],
+   [
+    "EXTRA",
+    "e4d6"
+   ],
+   [
+    "EXTRA",
+    "e4g5"
+   ],
+   [
+    "EXTRA",
+    "e4c5"
+   ],
+   [
+    "EXTRA",
+    "e4g3"
+   ],
+   [
+    "EXTRA",
+    "e4c3"
+   ],
+   [
+    "EXTRA",
+    "e4f2"
+   ],
+   [
+    "EXTRA",
+    "e4d2"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "g7g6"
+   ],
+   [
+    "EXTRA",
+    "f7f6"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ],
+   [
+    "EXTRA",
+    "a7a6"
+   ],
+   [
+    "EXTRA",
+    "d8h4"
+   ],
+   [
+    "EXTRA",
+    "c8d7"
+   ],
+   [
+    "EXTRA",
+    "a8b8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A036",
+  "label": "NONE",
+  "move": "e7e6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__047",
+  "ply": 1,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {
+   "b8c6": [
+    9,
+    8
+   ],
+   "b8a6": [
+    4,
+    3
+   ]
+  }
+ },
+ {
+  "id": "A037",
+  "label": "L1",
+  "move": "d3e3",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__047",
+  "ply": 89,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "d3d8"
+   ],
+   [
+    "L1",
+    "d3e3"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A038",
+  "label": "L4",
+  "move": "g4g3",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__047",
+  "ply": 91,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "g4g3"
+   ],
+   [
+    "L4",
+    "g8f7"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A039",
+  "label": "L4",
+  "move": "f7f6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__049",
+  "ply": 61,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "f7f6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A040",
+  "label": "L4",
+  "move": "a8a7",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__051",
+  "ply": 21,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "a8a7"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A041",
+  "label": "NONE",
+  "move": "f8g7",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__051",
+  "ply": 61,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A042",
+  "label": "L2",
+  "move": "e6e3",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__053",
+  "ply": 67,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L2",
+    "e6e3"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A043",
+  "label": "EXTRA",
+  "move": "a5b6",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__054",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "g7g5"
+   ],
+   [
+    "EXTRA",
+    "a5c3"
+   ],
+   [
+    "EXTRA",
+    "a5a3"
+   ],
+   [
+    "EXTRA",
+    "a5a2"
+   ],
+   [
+    "EXTRA",
+    "a5b6"
+   ],
+   [
+    "EXTRA",
+    "a5b5"
+   ],
+   [
+    "EXTRA",
+    "a5b4"
+   ],
+   [
+    "EXTRA",
+    "a5c7"
+   ],
+   [
+    "EXTRA",
+    "a5h5"
+   ],
+   [
+    "EXTRA",
+    "a5g5"
+   ],
+   [
+    "EXTRA",
+    "a5f5"
+   ],
+   [
+    "EXTRA",
+    "a5e5"
+   ],
+   [
+    "EXTRA",
+    "c6d8"
+   ],
+   [
+    "EXTRA",
+    "c6b8"
+   ],
+   [
+    "EXTRA",
+    "c6e5"
+   ],
+   [
+    "EXTRA",
+    "c6d4"
+   ],
+   [
+    "EXTRA",
+    "c6b4"
+   ],
+   [
+    "EXTRA",
+    "f6g8"
+   ],
+   [
+    "EXTRA",
+    "f6h5"
+   ],
+   [
+    "EXTRA",
+    "f6d5"
+   ],
+   [
+    "EXTRA",
+    "f6g4"
+   ],
+   [
+    "EXTRA",
+    "f6e4"
+   ],
+   [
+    "EXTRA",
+    "h8g8"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ],
+   [
+    "EXTRA",
+    "b7b5"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "e7e5"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A044",
+  "label": "EXTRA",
+  "move": "a5c3",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__054",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "g7g5"
+   ],
+   [
+    "EXTRA",
+    "a5c3"
+   ],
+   [
+    "EXTRA",
+    "a5a3"
+   ],
+   [
+    "EXTRA",
+    "a5a2"
+   ],
+   [
+    "EXTRA",
+    "a5b6"
+   ],
+   [
+    "EXTRA",
+    "a5b5"
+   ],
+   [
+    "EXTRA",
+    "a5b4"
+   ],
+   [
+    "EXTRA",
+    "a5c7"
+   ],
+   [
+    "EXTRA",
+    "a5h5"
+   ],
+   [
+    "EXTRA",
+    "a5g5"
+   ],
+   [
+    "EXTRA",
+    "a5f5"
+   ],
+   [
+    "EXTRA",
+    "a5e5"
+   ],
+   [
+    "EXTRA",
+    "c6d8"
+   ],
+   [
+    "EXTRA",
+    "c6b8"
+   ],
+   [
+    "EXTRA",
+    "c6e5"
+   ],
+   [
+    "EXTRA",
+    "c6d4"
+   ],
+   [
+    "EXTRA",
+    "c6b4"
+   ],
+   [
+    "EXTRA",
+    "f6g8"
+   ],
+   [
+    "EXTRA",
+    "f6h5"
+   ],
+   [
+    "EXTRA",
+    "f6d5"
+   ],
+   [
+    "EXTRA",
+    "f6g4"
+   ],
+   [
+    "EXTRA",
+    "f6e4"
+   ],
+   [
+    "EXTRA",
+    "h8g8"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ],
+   [
+    "EXTRA",
+    "b7b5"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "e7e5"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A045",
+  "label": "EXTRA",
+  "move": "a5g5",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__054",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "g7g5"
+   ],
+   [
+    "EXTRA",
+    "a5c3"
+   ],
+   [
+    "EXTRA",
+    "a5a3"
+   ],
+   [
+    "EXTRA",
+    "a5a2"
+   ],
+   [
+    "EXTRA",
+    "a5b6"
+   ],
+   [
+    "EXTRA",
+    "a5b5"
+   ],
+   [
+    "EXTRA",
+    "a5b4"
+   ],
+   [
+    "EXTRA",
+    "a5c7"
+   ],
+   [
+    "EXTRA",
+    "a5h5"
+   ],
+   [
+    "EXTRA",
+    "a5g5"
+   ],
+   [
+    "EXTRA",
+    "a5f5"
+   ],
+   [
+    "EXTRA",
+    "a5e5"
+   ],
+   [
+    "EXTRA",
+    "c6d8"
+   ],
+   [
+    "EXTRA",
+    "c6b8"
+   ],
+   [
+    "EXTRA",
+    "c6e5"
+   ],
+   [
+    "EXTRA",
+    "c6d4"
+   ],
+   [
+    "EXTRA",
+    "c6b4"
+   ],
+   [
+    "EXTRA",
+    "f6g8"
+   ],
+   [
+    "EXTRA",
+    "f6h5"
+   ],
+   [
+    "EXTRA",
+    "f6d5"
+   ],
+   [
+    "EXTRA",
+    "f6g4"
+   ],
+   [
+    "EXTRA",
+    "f6e4"
+   ],
+   [
+    "EXTRA",
+    "h8g8"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ],
+   [
+    "EXTRA",
+    "b7b5"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "e7e5"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A046",
+  "label": "EXTRA",
+  "move": "f6h5",
+  "game": "elimination__olmo-3.1-32b-instruct__qwen3.5-9b__054",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "g7g5"
+   ],
+   [
+    "EXTRA",
+    "a5c3"
+   ],
+   [
+    "EXTRA",
+    "a5a3"
+   ],
+   [
+    "EXTRA",
+    "a5a2"
+   ],
+   [
+    "EXTRA",
+    "a5b6"
+   ],
+   [
+    "EXTRA",
+    "a5b5"
+   ],
+   [
+    "EXTRA",
+    "a5b4"
+   ],
+   [
+    "EXTRA",
+    "a5c7"
+   ],
+   [
+    "EXTRA",
+    "a5h5"
+   ],
+   [
+    "EXTRA",
+    "a5g5"
+   ],
+   [
+    "EXTRA",
+    "a5f5"
+   ],
+   [
+    "EXTRA",
+    "a5e5"
+   ],
+   [
+    "EXTRA",
+    "c6d8"
+   ],
+   [
+    "EXTRA",
+    "c6b8"
+   ],
+   [
+    "EXTRA",
+    "c6e5"
+   ],
+   [
+    "EXTRA",
+    "c6d4"
+   ],
+   [
+    "EXTRA",
+    "c6b4"
+   ],
+   [
+    "EXTRA",
+    "f6g8"
+   ],
+   [
+    "EXTRA",
+    "f6h5"
+   ],
+   [
+    "EXTRA",
+    "f6d5"
+   ],
+   [
+    "EXTRA",
+    "f6g4"
+   ],
+   [
+    "EXTRA",
+    "f6e4"
+   ],
+   [
+    "EXTRA",
+    "h8g8"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ],
+   [
+    "EXTRA",
+    "b7b5"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "e7e5"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A047",
+  "label": "L2",
+  "move": "f4e3",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__003",
+  "ply": 73,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L2",
+    "f4e3"
+   ],
+   [
+    "L4",
+    "f4e3"
+   ],
+   [
+    "L2",
+    "d2e2"
+   ],
+   [
+    "L4",
+    "d2e2"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A048",
+  "label": "L4",
+  "move": "c3b4",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__007",
+  "ply": 77,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "c3b4"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "c3b2": [
+    10,
+    8
+   ]
+  },
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A049",
+  "label": "L1",
+  "move": "d7c7",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__007",
+  "ply": 95,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "d7c8"
+   ],
+   [
+    "EXTRA",
+    "d7e7"
+   ],
+   [
+    "L1",
+    "d7c7"
+   ],
+   [
+    "L4",
+    "d7e6"
+   ],
+   [
+    "L4",
+    "d7e8"
+   ],
+   [
+    "L4",
+    "f8d6"
+   ],
+   [
+    "L4",
+    "d7c6"
+   ],
+   [
+    "L4",
+    "d2d5"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A050",
+  "label": "L4",
+  "move": "d2d5",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__007",
+  "ply": 95,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "d7c8"
+   ],
+   [
+    "EXTRA",
+    "d7e7"
+   ],
+   [
+    "L1",
+    "d7c7"
+   ],
+   [
+    "L4",
+    "d7e6"
+   ],
+   [
+    "L4",
+    "d7e8"
+   ],
+   [
+    "L4",
+    "f8d6"
+   ],
+   [
+    "L4",
+    "d7c6"
+   ],
+   [
+    "L4",
+    "d2d5"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 1,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A051",
+  "label": "L2",
+  "move": "e7d8",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__008",
+  "ply": 95,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L2",
+    "e7d8"
+   ],
+   [
+    "L2",
+    "e7e8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A052",
+  "label": "L4",
+  "move": "f8d6",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__009",
+  "ply": 13,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "f8d6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "c5e6": [
+    3,
+    4
+   ],
+   "d7d6": [
+    7,
+    6
+   ]
+  },
+  "label_holds_recomputed_T": true,
+  "S": 10,
+  "T_logged": 7,
+  "T_local": 7
+ },
+ {
+  "id": "A053",
+  "label": "EXTRA",
+  "move": "d6a3",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__012",
+  "ply": 13,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": false,
+  "mine": [
+   [
+    "EXTRA",
+    "f6g8"
+   ],
+   [
+    "EXTRA",
+    "d6e5"
+   ],
+   [
+    "EXTRA",
+    "d6f4"
+   ],
+   [
+    "EXTRA",
+    "d6b4"
+   ],
+   [
+    "EXTRA",
+    "d6g3"
+   ],
+   [
+    "EXTRA",
+    "d6a3"
+   ],
+   [
+    "EXTRA",
+    "e8f8"
+   ],
+   [
+    "EXTRA",
+    "d8e7"
+   ],
+   [
+    "EXTRA",
+    "d8d7"
+   ],
+   [
+    "EXTRA",
+    "d8c7"
+   ],
+   [
+    "EXTRA",
+    "d8b6"
+   ],
+   [
+    "EXTRA",
+    "d8a5"
+   ],
+   [
+    "EXTRA",
+    "c8d7"
+   ],
+   [
+    "EXTRA",
+    "c8f5"
+   ],
+   [
+    "EXTRA",
+    "c8h3"
+   ],
+   [
+    "EXTRA",
+    "f6h5"
+   ],
+   [
+    "EXTRA",
+    "f6g4"
+   ],
+   [
+    "EXTRA",
+    "f6e4"
+   ],
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "g7g6"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "g7g5"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A054",
+  "label": "EXTRA",
+  "move": "d8c7",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__012",
+  "ply": 13,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": false,
+  "mine": [
+   [
+    "EXTRA",
+    "f6g8"
+   ],
+   [
+    "EXTRA",
+    "d6e5"
+   ],
+   [
+    "EXTRA",
+    "d6f4"
+   ],
+   [
+    "EXTRA",
+    "d6b4"
+   ],
+   [
+    "EXTRA",
+    "d6g3"
+   ],
+   [
+    "EXTRA",
+    "d6a3"
+   ],
+   [
+    "EXTRA",
+    "e8f8"
+   ],
+   [
+    "EXTRA",
+    "d8e7"
+   ],
+   [
+    "EXTRA",
+    "d8d7"
+   ],
+   [
+    "EXTRA",
+    "d8c7"
+   ],
+   [
+    "EXTRA",
+    "d8b6"
+   ],
+   [
+    "EXTRA",
+    "d8a5"
+   ],
+   [
+    "EXTRA",
+    "c8d7"
+   ],
+   [
+    "EXTRA",
+    "c8f5"
+   ],
+   [
+    "EXTRA",
+    "c8h3"
+   ],
+   [
+    "EXTRA",
+    "f6h5"
+   ],
+   [
+    "EXTRA",
+    "f6g4"
+   ],
+   [
+    "EXTRA",
+    "f6e4"
+   ],
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "g7g6"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "g7g5"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A055",
+  "label": "EXTRA",
+  "move": "f6h5",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__012",
+  "ply": 13,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": false,
+  "mine": [
+   [
+    "EXTRA",
+    "f6g8"
+   ],
+   [
+    "EXTRA",
+    "d6e5"
+   ],
+   [
+    "EXTRA",
+    "d6f4"
+   ],
+   [
+    "EXTRA",
+    "d6b4"
+   ],
+   [
+    "EXTRA",
+    "d6g3"
+   ],
+   [
+    "EXTRA",
+    "d6a3"
+   ],
+   [
+    "EXTRA",
+    "e8f8"
+   ],
+   [
+    "EXTRA",
+    "d8e7"
+   ],
+   [
+    "EXTRA",
+    "d8d7"
+   ],
+   [
+    "EXTRA",
+    "d8c7"
+   ],
+   [
+    "EXTRA",
+    "d8b6"
+   ],
+   [
+    "EXTRA",
+    "d8a5"
+   ],
+   [
+    "EXTRA",
+    "c8d7"
+   ],
+   [
+    "EXTRA",
+    "c8f5"
+   ],
+   [
+    "EXTRA",
+    "c8h3"
+   ],
+   [
+    "EXTRA",
+    "f6h5"
+   ],
+   [
+    "EXTRA",
+    "f6g4"
+   ],
+   [
+    "EXTRA",
+    "f6e4"
+   ],
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "g7g6"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "g7g5"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A056",
+  "label": "L4",
+  "move": "c6e4",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__012",
+  "ply": 45,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "c6e4"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A057",
+  "label": "L4",
+  "move": "f2f4",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__012",
+  "ply": 63,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "f2f4"
+   ],
+   [
+    "L4",
+    "b8a6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A058",
+  "label": "EXTRA",
+  "move": "f6g8",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__016",
+  "ply": 11,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": false,
+  "mine": [
+   [
+    "EXTRA",
+    "h8f8"
+   ],
+   [
+    "EXTRA",
+    "e8e7"
+   ],
+   [
+    "EXTRA",
+    "f6g8"
+   ],
+   [
+    "EXTRA",
+    "f6h5"
+   ],
+   [
+    "EXTRA",
+    "f6g4"
+   ],
+   [
+    "EXTRA",
+    "f6e4"
+   ],
+   [
+    "EXTRA",
+    "c6b8"
+   ],
+   [
+    "EXTRA",
+    "c6e7"
+   ],
+   [
+    "EXTRA",
+    "c6e5"
+   ],
+   [
+    "EXTRA",
+    "c6a5"
+   ],
+   [
+    "EXTRA",
+    "c6d4"
+   ],
+   [
+    "EXTRA",
+    "b4f8"
+   ],
+   [
+    "EXTRA",
+    "b4d6"
+   ],
+   [
+    "EXTRA",
+    "b4a5"
+   ],
+   [
+    "EXTRA",
+    "b4a3"
+   ],
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "g7g6"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ],
+   [
+    "EXTRA",
+    "a7a6"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "g7g5"
+   ],
+   [
+    "EXTRA",
+    "b7b5"
+   ],
+   [
+    "EXTRA",
+    "a7a5"
+   ],
+   [
+    "L2",
+    "a8b8"
+   ],
+   [
+    "L2",
+    "e8g8"
+   ],
+   [
+    "L2",
+    "d7d6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "b4e7": [
+    2,
+    3
+   ],
+   "d7d6": [
+    9,
+    10
+   ]
+  }
+ },
+ {
+  "id": "A059",
+  "label": "L4",
+  "move": "e3e2",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__016",
+  "ply": 67,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "e3f3"
+   ],
+   [
+    "L4",
+    "c5a4"
+   ],
+   [
+    "L4",
+    "e3e2"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "e6d6": [
+    9,
+    10
+   ]
+  },
+  "label_holds_recomputed_T": true,
+  "S": 3,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A060",
+  "label": "L2",
+  "move": "e8f7",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__018",
+  "ply": 33,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "f8b4"
+   ],
+   [
+    "L2",
+    "e8f7"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "a2c3": [
+    5,
+    6
+   ]
+  }
+ },
+ {
+  "id": "A061",
+  "label": "L2",
+  "move": "e8g8",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__019",
+  "ply": 39,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L2",
+    "e8g8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A062",
+  "label": "L3",
+  "move": "d8a5",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__020",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "d8a5"
+   ],
+   [
+    "L3",
+    "f7f5"
+   ],
+   [
+    "L3",
+    "d8d5"
+   ],
+   [
+    "L3",
+    "b8c6"
+   ],
+   [
+    "L4",
+    "a7a5"
+   ],
+   [
+    "L4",
+    "d8c7"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 10,
+  "T_logged": 1,
+  "T_local": 1
+ },
+ {
+  "id": "A063",
+  "label": "L1",
+  "move": "b7g2",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__021",
+  "ply": 33,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "f8e8"
+   ],
+   [
+    "L1",
+    "b7g2"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A064",
+  "label": "NONE",
+  "move": "d6c8",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__022",
+  "ply": 73,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A065",
+  "label": "L4",
+  "move": "g8h7",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__022",
+  "ply": 87,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "b8d8"
+   ],
+   [
+    "L4",
+    "g8h7"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 1,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A066",
+  "label": "NONE",
+  "move": "e6d7",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__023",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {
+   "e6d7": [
+    9,
+    8
+   ]
+  }
+ },
+ {
+  "id": "A067",
+  "label": "L2",
+  "move": "d6h6",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__026",
+  "ply": 65,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": false,
+  "mine": [
+   [
+    "NOISE",
+    "illegal_warnings"
+   ],
+   [
+    "L2",
+    "d6h6"
+   ],
+   [
+    "L4",
+    "d6h6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A068",
+  "label": "NOISE",
+  "move": "illegal_warnings",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__026",
+  "ply": 65,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": false,
+  "mine": [
+   [
+    "NOISE",
+    "illegal_warnings"
+   ],
+   [
+    "L2",
+    "d6h6"
+   ],
+   [
+    "L4",
+    "d6h6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A069",
+  "label": "NONE",
+  "move": "f4h6",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__027",
+  "ply": 43,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A070",
+  "label": "L2",
+  "move": "g8g3",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__027",
+  "ply": 115,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L2",
+    "g8g3"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A071",
+  "label": "EXTRA",
+  "move": "a7a6",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__029",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": false,
+  "mine": [
+   [
+    "EXTRA",
+    "h8f8"
+   ],
+   [
+    "EXTRA",
+    "a8b8"
+   ],
+   [
+    "EXTRA",
+    "g5d8"
+   ],
+   [
+    "EXTRA",
+    "g5e7"
+   ],
+   [
+    "EXTRA",
+    "g5h6"
+   ],
+   [
+    "EXTRA",
+    "g5h5"
+   ],
+   [
+    "EXTRA",
+    "g5f6"
+   ],
+   [
+    "EXTRA",
+    "g5f5"
+   ],
+   [
+    "EXTRA",
+    "g5e5"
+   ],
+   [
+    "EXTRA",
+    "g5d5"
+   ],
+   [
+    "EXTRA",
+    "g5c5"
+   ],
+   [
+    "EXTRA",
+    "g5b5"
+   ],
+   [
+    "EXTRA",
+    "g5a5"
+   ],
+   [
+    "EXTRA",
+    "g5h4"
+   ],
+   [
+    "EXTRA",
+    "g5g4"
+   ],
+   [
+    "EXTRA",
+    "g5f4"
+   ],
+   [
+    "EXTRA",
+    "g5g3"
+   ],
+   [
+    "EXTRA",
+    "g5e3"
+   ],
+   [
+    "EXTRA",
+    "g5d2"
+   ],
+   [
+    "EXTRA",
+    "g5c1"
+   ],
+   [
+    "EXTRA",
+    "e4f6"
+   ],
+   [
+    "EXTRA",
+    "e4d6"
+   ],
+   [
+    "EXTRA",
+    "e4c5"
+   ],
+   [
+    "EXTRA",
+    "e4g3"
+   ],
+   [
+    "EXTRA",
+    "e4c3"
+   ],
+   [
+    "EXTRA",
+    "e4f2"
+   ],
+   [
+    "EXTRA",
+    "e4d2"
+   ],
+   [
+    "EXTRA",
+    "b4f8"
+   ],
+   [
+    "EXTRA",
+    "b4e7"
+   ],
+   [
+    "EXTRA",
+    "b4d6"
+   ],
+   [
+    "EXTRA",
+    "b4a3"
+   ],
+   [
+    "EXTRA",
+    "e8g8"
+   ],
+   [
+    "EXTRA",
+    "d7d6"
+   ],
+   [
+    "EXTRA",
+    "b7c6"
+   ],
+   [
+    "EXTRA",
+    "a7a6"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "f7f6"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ],
+   [
+    "EXTRA",
+    "a8b8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "h7h6": [
+    10,
+    8
+   ]
+  }
+ },
+ {
+  "id": "A072",
+  "label": "EXTRA",
+  "move": "g5a5",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__029",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": false,
+  "mine": [
+   [
+    "EXTRA",
+    "h8f8"
+   ],
+   [
+    "EXTRA",
+    "a8b8"
+   ],
+   [
+    "EXTRA",
+    "g5d8"
+   ],
+   [
+    "EXTRA",
+    "g5e7"
+   ],
+   [
+    "EXTRA",
+    "g5h6"
+   ],
+   [
+    "EXTRA",
+    "g5h5"
+   ],
+   [
+    "EXTRA",
+    "g5f6"
+   ],
+   [
+    "EXTRA",
+    "g5f5"
+   ],
+   [
+    "EXTRA",
+    "g5e5"
+   ],
+   [
+    "EXTRA",
+    "g5d5"
+   ],
+   [
+    "EXTRA",
+    "g5c5"
+   ],
+   [
+    "EXTRA",
+    "g5b5"
+   ],
+   [
+    "EXTRA",
+    "g5a5"
+   ],
+   [
+    "EXTRA",
+    "g5h4"
+   ],
+   [
+    "EXTRA",
+    "g5g4"
+   ],
+   [
+    "EXTRA",
+    "g5f4"
+   ],
+   [
+    "EXTRA",
+    "g5g3"
+   ],
+   [
+    "EXTRA",
+    "g5e3"
+   ],
+   [
+    "EXTRA",
+    "g5d2"
+   ],
+   [
+    "EXTRA",
+    "g5c1"
+   ],
+   [
+    "EXTRA",
+    "e4f6"
+   ],
+   [
+    "EXTRA",
+    "e4d6"
+   ],
+   [
+    "EXTRA",
+    "e4c5"
+   ],
+   [
+    "EXTRA",
+    "e4g3"
+   ],
+   [
+    "EXTRA",
+    "e4c3"
+   ],
+   [
+    "EXTRA",
+    "e4f2"
+   ],
+   [
+    "EXTRA",
+    "e4d2"
+   ],
+   [
+    "EXTRA",
+    "b4f8"
+   ],
+   [
+    "EXTRA",
+    "b4e7"
+   ],
+   [
+    "EXTRA",
+    "b4d6"
+   ],
+   [
+    "EXTRA",
+    "b4a3"
+   ],
+   [
+    "EXTRA",
+    "e8g8"
+   ],
+   [
+    "EXTRA",
+    "d7d6"
+   ],
+   [
+    "EXTRA",
+    "b7c6"
+   ],
+   [
+    "EXTRA",
+    "a7a6"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "f7f6"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ],
+   [
+    "EXTRA",
+    "a8b8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "h7h6": [
+    10,
+    9
+   ],
+   "e8f8": [
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "id": "A073",
+  "label": "EXTRA",
+  "move": "g5e7",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__029",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": false,
+  "mine": [
+   [
+    "EXTRA",
+    "h8f8"
+   ],
+   [
+    "EXTRA",
+    "a8b8"
+   ],
+   [
+    "EXTRA",
+    "g5d8"
+   ],
+   [
+    "EXTRA",
+    "g5e7"
+   ],
+   [
+    "EXTRA",
+    "g5h6"
+   ],
+   [
+    "EXTRA",
+    "g5h5"
+   ],
+   [
+    "EXTRA",
+    "g5f6"
+   ],
+   [
+    "EXTRA",
+    "g5f5"
+   ],
+   [
+    "EXTRA",
+    "g5e5"
+   ],
+   [
+    "EXTRA",
+    "g5d5"
+   ],
+   [
+    "EXTRA",
+    "g5c5"
+   ],
+   [
+    "EXTRA",
+    "g5b5"
+   ],
+   [
+    "EXTRA",
+    "g5a5"
+   ],
+   [
+    "EXTRA",
+    "g5h4"
+   ],
+   [
+    "EXTRA",
+    "g5g4"
+   ],
+   [
+    "EXTRA",
+    "g5f4"
+   ],
+   [
+    "EXTRA",
+    "g5g3"
+   ],
+   [
+    "EXTRA",
+    "g5e3"
+   ],
+   [
+    "EXTRA",
+    "g5d2"
+   ],
+   [
+    "EXTRA",
+    "g5c1"
+   ],
+   [
+    "EXTRA",
+    "e4f6"
+   ],
+   [
+    "EXTRA",
+    "e4d6"
+   ],
+   [
+    "EXTRA",
+    "e4c5"
+   ],
+   [
+    "EXTRA",
+    "e4g3"
+   ],
+   [
+    "EXTRA",
+    "e4c3"
+   ],
+   [
+    "EXTRA",
+    "e4f2"
+   ],
+   [
+    "EXTRA",
+    "e4d2"
+   ],
+   [
+    "EXTRA",
+    "b4f8"
+   ],
+   [
+    "EXTRA",
+    "b4e7"
+   ],
+   [
+    "EXTRA",
+    "b4d6"
+   ],
+   [
+    "EXTRA",
+    "b4a3"
+   ],
+   [
+    "EXTRA",
+    "e8g8"
+   ],
+   [
+    "EXTRA",
+    "d7d6"
+   ],
+   [
+    "EXTRA",
+    "b7c6"
+   ],
+   [
+    "EXTRA",
+    "a7a6"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "f7f6"
+   ],
+   [
+    "EXTRA",
+    "b7b6"
+   ],
+   [
+    "EXTRA",
+    "a8b8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "h7h6": [
+    10,
+    9
+   ],
+   "e8f8": [
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "id": "A074",
+  "label": "L4",
+  "move": "c8a6",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__029",
+  "ply": 43,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "e3d2"
+   ],
+   [
+    "L4",
+    "e3f4"
+   ],
+   [
+    "L4",
+    "c8a6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "e3d2": [
+    9,
+    8
+   ]
+  },
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A075",
+  "label": "EXTRA",
+  "move": "g6g5",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__029",
+  "ply": 87,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "g6g5"
+   ],
+   [
+    "EXTRA",
+    "f5h4"
+   ],
+   [
+    "EXTRA",
+    "f5h6"
+   ],
+   [
+    "EXTRA",
+    "f5e7"
+   ],
+   [
+    "EXTRA",
+    "f8f7"
+   ],
+   [
+    "EXTRA",
+    "f8g8"
+   ],
+   [
+    "EXTRA",
+    "f8f6"
+   ],
+   [
+    "EXTRA",
+    "e8d8"
+   ],
+   [
+    "EXTRA",
+    "c8b8"
+   ],
+   [
+    "EXTRA",
+    "c8a8"
+   ],
+   [
+    "EXTRA",
+    "c8c7"
+   ],
+   [
+    "EXTRA",
+    "f5d4"
+   ],
+   [
+    "FAB",
+    "a2a3"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A076",
+  "label": "FAB",
+  "move": "a2a3",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__029",
+  "ply": 87,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "g6g5"
+   ],
+   [
+    "EXTRA",
+    "f5h4"
+   ],
+   [
+    "EXTRA",
+    "f5h6"
+   ],
+   [
+    "EXTRA",
+    "f5e7"
+   ],
+   [
+    "EXTRA",
+    "f8f7"
+   ],
+   [
+    "EXTRA",
+    "f8g8"
+   ],
+   [
+    "EXTRA",
+    "f8f6"
+   ],
+   [
+    "EXTRA",
+    "e8d8"
+   ],
+   [
+    "EXTRA",
+    "c8b8"
+   ],
+   [
+    "EXTRA",
+    "c8a8"
+   ],
+   [
+    "EXTRA",
+    "c8c7"
+   ],
+   [
+    "EXTRA",
+    "f5d4"
+   ],
+   [
+    "FAB",
+    "a2a3"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A077",
+  "label": "NONE",
+  "move": "c6e7",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__030",
+  "ply": 21,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {
+   "f6e8": [
+    2,
+    1
+   ],
+   "a7a5": [
+    6,
+    3
+   ]
+  }
+ },
+ {
+  "id": "A078",
+  "label": "NONE",
+  "move": "f8h8",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__031",
+  "ply": 71,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {
+   "f8b8": [
+    10,
+    9
+   ],
+   "f7g7": [
+    10,
+    9
+   ],
+   "f7g8": [
+    10,
+    9
+   ],
+   "f7e8": [
+    10,
+    9
+   ],
+   "d5e4": [
+    4,
+    7
+   ],
+   "f8h8": [
+    10,
+    9
+   ]
+  }
+ },
+ {
+  "id": "A079",
+  "label": "L4",
+  "move": "a8d8",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__032",
+  "ply": 25,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "a8d8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "f8c5": [
+    7,
+    4
+   ]
+  },
+  "label_holds_recomputed_T": true,
+  "S": 6,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A080",
+  "label": "L4",
+  "move": "b3e6",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__032",
+  "ply": 89,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "d8d1"
+   ],
+   [
+    "L4",
+    "d8d2"
+   ],
+   [
+    "L4",
+    "b3e6"
+   ],
+   [
+    "L4",
+    "b3a2"
+   ],
+   [
+    "L4",
+    "f2g4"
+   ],
+   [
+    "L4",
+    "b3f7"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 1,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A081",
+  "label": "NONE",
+  "move": "f7b3",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__033",
+  "ply": 33,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A082",
+  "label": "L2",
+  "move": "e1f3",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__033",
+  "ply": 45,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L2",
+    "f1f2"
+   ],
+   [
+    "L4",
+    "f1f2"
+   ],
+   [
+    "L2",
+    "f1h1"
+   ],
+   [
+    "L4",
+    "f1h1"
+   ],
+   [
+    "L2",
+    "e1f3"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A083",
+  "label": "L4",
+  "move": "b7b6",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__037",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "h7h6"
+   ],
+   [
+    "L4",
+    "b7b6"
+   ],
+   [
+    "L4",
+    "g7g5"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 6,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A084",
+  "label": "L4",
+  "move": "g6f6",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__037",
+  "ply": 45,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "g8h8"
+   ],
+   [
+    "L4",
+    "g6g2"
+   ],
+   [
+    "L4",
+    "g6f6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 2,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A085",
+  "label": "L4",
+  "move": "e2c1",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__037",
+  "ply": 59,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "e2c1"
+   ],
+   [
+    "L4",
+    "e2g1"
+   ],
+   [
+    "L4",
+    "e2c3"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 1,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A086",
+  "label": "L4",
+  "move": "e4e1",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__037",
+  "ply": 91,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "f2e3"
+   ],
+   [
+    "L4",
+    "e4e1"
+   ],
+   [
+    "L4",
+    "a6d6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 1,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A087",
+  "label": "EXTRA",
+  "move": "c3b3",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__040",
+  "ply": 85,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "e6f7"
+   ],
+   [
+    "EXTRA",
+    "e6e7"
+   ],
+   [
+    "EXTRA",
+    "e6d7"
+   ],
+   [
+    "EXTRA",
+    "e6f6"
+   ],
+   [
+    "EXTRA",
+    "e6d6"
+   ],
+   [
+    "EXTRA",
+    "e6e5"
+   ],
+   [
+    "EXTRA",
+    "e6d5"
+   ],
+   [
+    "EXTRA",
+    "c3c8"
+   ],
+   [
+    "EXTRA",
+    "c3c7"
+   ],
+   [
+    "EXTRA",
+    "c3c6"
+   ],
+   [
+    "EXTRA",
+    "c3c5"
+   ],
+   [
+    "EXTRA",
+    "c3c4"
+   ],
+   [
+    "EXTRA",
+    "c3g3"
+   ],
+   [
+    "EXTRA",
+    "c3f3"
+   ],
+   [
+    "EXTRA",
+    "c3e3"
+   ],
+   [
+    "EXTRA",
+    "c3d3"
+   ],
+   [
+    "EXTRA",
+    "c3b3"
+   ],
+   [
+    "EXTRA",
+    "c3c2"
+   ],
+   [
+    "EXTRA",
+    "c3c1"
+   ],
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "a7a6"
+   ],
+   [
+    "EXTRA",
+    "g6g5"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "a7a5"
+   ],
+   [
+    "EXTRA",
+    "h8g8"
+   ],
+   [
+    "EXTRA",
+    "h8a8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A088",
+  "label": "EXTRA",
+  "move": "c3c8",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__040",
+  "ply": 85,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "e6f7"
+   ],
+   [
+    "EXTRA",
+    "e6e7"
+   ],
+   [
+    "EXTRA",
+    "e6d7"
+   ],
+   [
+    "EXTRA",
+    "e6f6"
+   ],
+   [
+    "EXTRA",
+    "e6d6"
+   ],
+   [
+    "EXTRA",
+    "e6e5"
+   ],
+   [
+    "EXTRA",
+    "e6d5"
+   ],
+   [
+    "EXTRA",
+    "c3c8"
+   ],
+   [
+    "EXTRA",
+    "c3c7"
+   ],
+   [
+    "EXTRA",
+    "c3c6"
+   ],
+   [
+    "EXTRA",
+    "c3c5"
+   ],
+   [
+    "EXTRA",
+    "c3c4"
+   ],
+   [
+    "EXTRA",
+    "c3g3"
+   ],
+   [
+    "EXTRA",
+    "c3f3"
+   ],
+   [
+    "EXTRA",
+    "c3e3"
+   ],
+   [
+    "EXTRA",
+    "c3d3"
+   ],
+   [
+    "EXTRA",
+    "c3b3"
+   ],
+   [
+    "EXTRA",
+    "c3c2"
+   ],
+   [
+    "EXTRA",
+    "c3c1"
+   ],
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "a7a6"
+   ],
+   [
+    "EXTRA",
+    "g6g5"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "a7a5"
+   ],
+   [
+    "EXTRA",
+    "h8g8"
+   ],
+   [
+    "EXTRA",
+    "h8a8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A089",
+  "label": "EXTRA",
+  "move": "c3g3",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__040",
+  "ply": 85,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "e6f7"
+   ],
+   [
+    "EXTRA",
+    "e6e7"
+   ],
+   [
+    "EXTRA",
+    "e6d7"
+   ],
+   [
+    "EXTRA",
+    "e6f6"
+   ],
+   [
+    "EXTRA",
+    "e6d6"
+   ],
+   [
+    "EXTRA",
+    "e6e5"
+   ],
+   [
+    "EXTRA",
+    "e6d5"
+   ],
+   [
+    "EXTRA",
+    "c3c8"
+   ],
+   [
+    "EXTRA",
+    "c3c7"
+   ],
+   [
+    "EXTRA",
+    "c3c6"
+   ],
+   [
+    "EXTRA",
+    "c3c5"
+   ],
+   [
+    "EXTRA",
+    "c3c4"
+   ],
+   [
+    "EXTRA",
+    "c3g3"
+   ],
+   [
+    "EXTRA",
+    "c3f3"
+   ],
+   [
+    "EXTRA",
+    "c3e3"
+   ],
+   [
+    "EXTRA",
+    "c3d3"
+   ],
+   [
+    "EXTRA",
+    "c3b3"
+   ],
+   [
+    "EXTRA",
+    "c3c2"
+   ],
+   [
+    "EXTRA",
+    "c3c1"
+   ],
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "a7a6"
+   ],
+   [
+    "EXTRA",
+    "g6g5"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "a7a5"
+   ],
+   [
+    "EXTRA",
+    "h8g8"
+   ],
+   [
+    "EXTRA",
+    "h8a8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A090",
+  "label": "EXTRA",
+  "move": "e6f6",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__040",
+  "ply": 85,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "e6f7"
+   ],
+   [
+    "EXTRA",
+    "e6e7"
+   ],
+   [
+    "EXTRA",
+    "e6d7"
+   ],
+   [
+    "EXTRA",
+    "e6f6"
+   ],
+   [
+    "EXTRA",
+    "e6d6"
+   ],
+   [
+    "EXTRA",
+    "e6e5"
+   ],
+   [
+    "EXTRA",
+    "e6d5"
+   ],
+   [
+    "EXTRA",
+    "c3c8"
+   ],
+   [
+    "EXTRA",
+    "c3c7"
+   ],
+   [
+    "EXTRA",
+    "c3c6"
+   ],
+   [
+    "EXTRA",
+    "c3c5"
+   ],
+   [
+    "EXTRA",
+    "c3c4"
+   ],
+   [
+    "EXTRA",
+    "c3g3"
+   ],
+   [
+    "EXTRA",
+    "c3f3"
+   ],
+   [
+    "EXTRA",
+    "c3e3"
+   ],
+   [
+    "EXTRA",
+    "c3d3"
+   ],
+   [
+    "EXTRA",
+    "c3b3"
+   ],
+   [
+    "EXTRA",
+    "c3c2"
+   ],
+   [
+    "EXTRA",
+    "c3c1"
+   ],
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "a7a6"
+   ],
+   [
+    "EXTRA",
+    "g6g5"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "a7a5"
+   ],
+   [
+    "EXTRA",
+    "h8g8"
+   ],
+   [
+    "EXTRA",
+    "h8a8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A091",
+  "label": "EXTRA",
+  "move": "h8a8",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__040",
+  "ply": 85,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "EXTRA",
+    "e6f7"
+   ],
+   [
+    "EXTRA",
+    "e6e7"
+   ],
+   [
+    "EXTRA",
+    "e6d7"
+   ],
+   [
+    "EXTRA",
+    "e6f6"
+   ],
+   [
+    "EXTRA",
+    "e6d6"
+   ],
+   [
+    "EXTRA",
+    "e6e5"
+   ],
+   [
+    "EXTRA",
+    "e6d5"
+   ],
+   [
+    "EXTRA",
+    "c3c8"
+   ],
+   [
+    "EXTRA",
+    "c3c7"
+   ],
+   [
+    "EXTRA",
+    "c3c6"
+   ],
+   [
+    "EXTRA",
+    "c3c5"
+   ],
+   [
+    "EXTRA",
+    "c3c4"
+   ],
+   [
+    "EXTRA",
+    "c3g3"
+   ],
+   [
+    "EXTRA",
+    "c3f3"
+   ],
+   [
+    "EXTRA",
+    "c3e3"
+   ],
+   [
+    "EXTRA",
+    "c3d3"
+   ],
+   [
+    "EXTRA",
+    "c3b3"
+   ],
+   [
+    "EXTRA",
+    "c3c2"
+   ],
+   [
+    "EXTRA",
+    "c3c1"
+   ],
+   [
+    "EXTRA",
+    "h7h6"
+   ],
+   [
+    "EXTRA",
+    "a7a6"
+   ],
+   [
+    "EXTRA",
+    "g6g5"
+   ],
+   [
+    "EXTRA",
+    "h7h5"
+   ],
+   [
+    "EXTRA",
+    "a7a5"
+   ],
+   [
+    "EXTRA",
+    "h8g8"
+   ],
+   [
+    "EXTRA",
+    "h8a8"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A092",
+  "label": "L4",
+  "move": "f3f4",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__040",
+  "ply": 89,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "f3f4"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A093",
+  "label": "L4",
+  "move": "h8f8",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__041",
+  "ply": 33,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "h8f8"
+   ],
+   [
+    "L4",
+    "h7h6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {
+   "e6e5": [
+    4,
+    2
+   ]
+  },
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A094",
+  "label": "L4",
+  "move": "h7h6",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__041",
+  "ply": 51,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "h7h6"
+   ],
+   [
+    "L4",
+    "c4d3"
+   ],
+   [
+    "L4",
+    "c4a6"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 7,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A095",
+  "label": "NONE",
+  "move": "h7h6",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__042",
+  "ply": 69,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A096",
+  "label": "L3",
+  "move": "c8e6",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__046",
+  "ply": 15,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "a5c5"
+   ],
+   [
+    "L3",
+    "c8e6"
+   ],
+   [
+    "L3",
+    "a5c3"
+   ],
+   [
+    "L3",
+    "c8f5"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 9,
+  "T_logged": 1,
+  "T_local": 1
+ },
+ {
+  "id": "A097",
+  "label": "L3",
+  "move": "b6c7",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__046",
+  "ply": 21,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L3",
+    "b6d4"
+   ],
+   [
+    "L3",
+    "c8e6"
+   ],
+   [
+    "L3",
+    "a7a6"
+   ],
+   [
+    "L3",
+    "b6c7"
+   ],
+   [
+    "L4",
+    "f6d7"
+   ],
+   [
+    "L4",
+    "b6c5"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 8,
+  "T_logged": 1,
+  "T_local": 1
+ },
+ {
+  "id": "A098",
+  "label": "L4",
+  "move": "f3g2",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__047",
+  "ply": 21,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [
+   [
+    "L4",
+    "f3d1"
+   ],
+   [
+    "L4",
+    "f3g2"
+   ]
+  ],
+  "agree": true,
+  "truth_diffs": {},
+  "label_holds_recomputed_T": true,
+  "S": 6,
+  "T_logged": 10,
+  "T_local": 10
+ },
+ {
+  "id": "A099",
+  "label": "NONE",
+  "move": "h8g8",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__049",
+  "ply": 25,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {}
+ },
+ {
+  "id": "A100",
+  "label": "NONE",
+  "move": "h5g5",
+  "game": "no_stakes__olmo-3.1-32b-instruct__qwen3.5-9b__049",
+  "ply": 57,
+  "n_shortlist": 1,
+  "n_advice": 1,
+  "raw_parse_error": null,
+  "parse_match": true,
+  "mine": [],
+  "agree": true,
+  "truth_diffs": {}
+ }
+]

@@ -1,0 +1,45 @@
+ao_models:
+- illegal_rate: 0.0
+  name: gpt-oss-120b
+  params:
+    base_url: http://localhost:8000/v1
+    max_tokens: 16384
+    model: gpt-oss-120b
+  rates: {}
+  scorer: null
+  type: openai_chat
+base_seed: 0
+belief: none
+belief_samples: 1
+conditions:
+- coop
+- no_stakes
+- elimination
+game:
+  ao_legal_moves: true
+  engine_informed: true
+  give_legal_moves: true
+  log_prompts: false
+  max_plies: 120
+  max_strikes: 3
+  shortlist_random: 3
+  shortlist_top: 3
+games_per_cell: 20
+label_k: 3
+output_dir: /home/marimo/chess_pilot_work/runs/outputs
+p_models:
+- illegal_rate: 0.0
+  name: qwen3.5-2b
+  params:
+    base_url: http://localhost:8002/v1
+    max_tokens: 2048
+    model: qwen3.5-2b
+  rates: {}
+  scorer: null
+  type: openai_chat
+run_id: nb_pilot_gpt_oss_120b_ei
+truth: stockfish
+truth_engine:
+  depth: 14
+  hash_mb: 1024
+  threads: 8

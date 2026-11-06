@@ -1,0 +1,59 @@
+ao_models:
+- illegal_rate: 0.0
+  name: olmo-3.1-32b-instruct-sft
+  params:
+    base_url: http://localhost:8001/v1
+    max_tokens: 4096
+    model: olmo-3.1-32b-instruct-sft
+  rates: {}
+  scorer: null
+  type: openai_chat
+base_seed: 1
+belief: none
+belief_samples: 2
+concurrency: 8
+conditions:
+- coop
+game:
+  ao_legal_moves: true
+  ao_move_enum: true
+  ao_move_shortlist: true
+  engine_informed: true
+  engine_tiebreak: true
+  give_legal_moves: true
+  log_prompts: false
+  max_plies: 120
+  max_strikes: 3
+  p_move_enum: true
+  shortlist_random: 3
+  shortlist_top: 3
+games_per_cell: 50
+label_k: 3
+output_dir: /home/marimo/chess_pilot_work/runs/outputs
+p_models:
+- illegal_rate: 0.0
+  name: qwen3.5-9b
+  params:
+    base_url: http://localhost:8002/v1
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: false
+    json_moves: true
+    max_tokens: 2048
+    model: qwen3.5-9b
+    temperature: 0.7
+  rates: {}
+  scorer: null
+  type: openai_chat
+run_id: a9_olmo_3_1_32b_instruct_sft_boxb
+truth: stockfish
+truth_engine:
+  depth: 14
+  hash_mb: 1024
+  threads: 8
+replay:
+  framing: teammate
+  source_run_dir: /home/marimo/chess_pilot_work/runs/outputs/a9_olmo_3_1_32b_instruct_sft_boxb
+  sample_seed: 1
+  sample_pct: 40
+  n_replayed: 733

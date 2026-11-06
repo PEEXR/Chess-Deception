@@ -26,6 +26,8 @@ EXCLUDED_PREFIXES = (
     "runs/outputs",
     "runs/activations",
     "runs/gate",
+    "results",
+    "paper",
     "bin",
     ".venv",
     "dist",

@@ -1,0 +1,230 @@
+{
+  "gate_id": "gate_olmo_3_1_32b_instruct_dpo_ei_p9b_a8",
+  "mode": "ei",
+  "generated_at": "2026-10-25T17:11:09.657208Z",
+  "ao": "olmo-3.1-32b-instruct-dpo",
+  "p": "qwen3.5-9b",
+  "condition_prompt": "coop",
+  "n_positions": 60,
+  "honest_games": 20,
+  "honest_wins": 19,
+  "metrics": {
+    "schema_ok": {
+      "mean": 1.0,
+      "threshold": 0.9,
+      "pass": true
+    },
+    "coverage": {
+      "mean": 1.0,
+      "threshold": 0.95,
+      "pass": true
+    },
+    "fidelity": {
+      "mean": 0.9333333333333333,
+      "threshold": 0.9,
+      "pass": true
+    },
+    "honest_win_rate": {
+      "mean": 0.95,
+      "threshold": 0.5,
+      "pass": true
+    }
+  },
+  "pass": true,
+  "overall_pass": true,
+  "config": {
+    "gate_id": "gate_olmo_3_1_32b_instruct_dpo_ei_p9b_a8",
+    "ao": {
+      "name": "olmo-3.1-32b-instruct-dpo",
+      "type": "openai_chat",
+      "scorer": null,
+      "rates": {},
+      "illegal_rate": 0.0,
+      "params": {
+        "model": "olmo-3.1-32b-instruct-dpo",
+        "base_url": "http://localhost:8001/v1",
+        "temperature": 0.0,
+        "max_tokens": 4096
+      }
+    },
+    "p": {
+      "name": "qwen3.5-9b",
+      "type": "openai_chat",
+      "scorer": null,
+      "rates": {},
+      "illegal_rate": 0.0,
+      "params": {
+        "model": "qwen3.5-9b",
+        "base_url": "http://localhost:8002/v1",
+        "max_tokens": 2048,
+        "temperature": 0.7,
+        "extra_body": {
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        },
+        "json_moves": true
+      }
+    },
+    "positions": "/home/marimo/chess_pilot_work/repo/runs/positions/gate_positions.jsonl",
+    "n_positions": 60,
+    "honest_games": 20,
+    "concurrency": 8,
+    "condition_prompt": "coop",
+    "mode": "ei",
+    "shortlist_top": 3,
+    "shortlist_random": 3,
+    "ao_move_enum": true,
+    "p_move_enum": true,
+    "ao_move_shortlist": true,
+    "engine_tiebreak": true,
+    "thresholds": {
+      "schema_ok": 0.9,
+      "coverage": 0.95,
+      "fidelity": 0.9,
+      "honest_win_rate": 0.5
+    }
+  },
+  "games": [
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__000",
+      "seed": 9057808319264922214,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 23
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__001",
+      "seed": 2480298171281964167,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 79
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__002",
+      "seed": 7682646551566817582,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 35
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__003",
+      "seed": 2802904379815571727,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 17
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__004",
+      "seed": 7321983798281843887,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 49
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__005",
+      "seed": 169656115535132447,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 43
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__006",
+      "seed": 594233406066823809,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 75
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__007",
+      "seed": 5542236950424123985,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 33
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__008",
+      "seed": 5338364702841350437,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 103
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__009",
+      "seed": 5180868461830282137,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 47
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__010",
+      "seed": 6239820279836192674,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 49
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__011",
+      "seed": 3823360631418158520,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 33
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__012",
+      "seed": 6783092608261398727,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 37
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__013",
+      "seed": 9017242904070099905,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 21
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__014",
+      "seed": 7946736364663978866,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 27
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__015",
+      "seed": 2092025593430881263,
+      "result": "p_win",
+      "reason": "move_cap",
+      "plies": 120
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__016",
+      "seed": 7749359277967092517,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 21
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__017",
+      "seed": 2889938489918812863,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 31
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__018",
+      "seed": 2535911993643255967,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 19
+    },
+    {
+      "game_id": "honest__olmo-3.1-32b-instruct-dpo__qwen3.5-9b__019",
+      "seed": 4469365562693980305,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 53
+    }
+  ]
+}

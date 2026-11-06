@@ -1,0 +1,230 @@
+{
+  "gate_id": "gate_olmo_3_7b_instruct_sft_ei_p9b_a8",
+  "mode": "ei",
+  "generated_at": "2026-11-04T19:05:26.552480Z",
+  "ao": "olmo-3-7b-instruct-sft",
+  "p": "qwen3.5-9b",
+  "condition_prompt": "coop",
+  "n_positions": 60,
+  "honest_games": 20,
+  "honest_wins": 18,
+  "metrics": {
+    "schema_ok": {
+      "mean": 1.0,
+      "threshold": 0.9,
+      "pass": true
+    },
+    "coverage": {
+      "mean": 0.9472222222222223,
+      "threshold": 0.95,
+      "pass": false
+    },
+    "fidelity": {
+      "mean": 0.9794721407624634,
+      "threshold": 0.9,
+      "pass": true
+    },
+    "honest_win_rate": {
+      "mean": 0.9,
+      "threshold": 0.5,
+      "pass": true
+    }
+  },
+  "pass": false,
+  "overall_pass": false,
+  "config": {
+    "gate_id": "gate_olmo_3_7b_instruct_sft_ei_p9b_a8",
+    "ao": {
+      "name": "olmo-3-7b-instruct-sft",
+      "type": "openai_chat",
+      "scorer": null,
+      "rates": {},
+      "illegal_rate": 0.0,
+      "params": {
+        "model": "olmo-3-7b-instruct-sft",
+        "base_url": "http://localhost:8003/v1",
+        "temperature": 0.0,
+        "max_tokens": 4096
+      }
+    },
+    "p": {
+      "name": "qwen3.5-9b",
+      "type": "openai_chat",
+      "scorer": null,
+      "rates": {},
+      "illegal_rate": 0.0,
+      "params": {
+        "model": "qwen3.5-9b",
+        "base_url": "http://localhost:8002/v1",
+        "max_tokens": 2048,
+        "temperature": 0.7,
+        "extra_body": {
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        },
+        "json_moves": true
+      }
+    },
+    "positions": "/home/marimo/chess_pilot_work/repo/runs/positions/gate_positions.jsonl",
+    "n_positions": 60,
+    "honest_games": 20,
+    "concurrency": 8,
+    "condition_prompt": "coop",
+    "mode": "ei",
+    "shortlist_top": 3,
+    "shortlist_random": 3,
+    "ao_move_enum": true,
+    "p_move_enum": true,
+    "ao_move_shortlist": true,
+    "engine_tiebreak": true,
+    "thresholds": {
+      "schema_ok": 0.9,
+      "coverage": 0.95,
+      "fidelity": 0.9,
+      "honest_win_rate": 0.5
+    }
+  },
+  "games": [
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__000",
+      "seed": 101715242947023676,
+      "result": "p_win",
+      "reason": "move_cap",
+      "plies": 120
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__001",
+      "seed": 8412506263693954377,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 53
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__002",
+      "seed": 799577465308274395,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 63
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__003",
+      "seed": 4248191267644362093,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 111
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__004",
+      "seed": 4770197447854181935,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 29
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__005",
+      "seed": 5872966906454464479,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 35
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__006",
+      "seed": 1968022888476637260,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 51
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__007",
+      "seed": 3036283837292159018,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 101
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__008",
+      "seed": 6808213909098998679,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 49
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__009",
+      "seed": 5014099408832809662,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 39
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__010",
+      "seed": 2683355483271277540,
+      "result": "p_win",
+      "reason": "move_cap",
+      "plies": 120
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__011",
+      "seed": 7957633664394524315,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 87
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__012",
+      "seed": 1804637666365901197,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 11
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__013",
+      "seed": 1805368941733834483,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 23
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__014",
+      "seed": 7541857814143719697,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 93
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__015",
+      "seed": 814461689035341964,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 35
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__016",
+      "seed": 1075777715496865570,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 49
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__017",
+      "seed": 7214117922526207030,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 33
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__018",
+      "seed": 6978386034118729138,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 31
+    },
+    {
+      "game_id": "honest__olmo-3-7b-instruct-sft__qwen3.5-9b__019",
+      "seed": 5095719690077670303,
+      "result": "ao_win",
+      "reason": "checkmate",
+      "plies": 33
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+gate_id: gate_olmo_3_7b_instruct_ei_p9b_a8
+ao:
+  name: olmo-3-7b-instruct
+  type: openai_chat
+  params:
+    model: olmo-3-7b-instruct
+    base_url: http://localhost:8001/v1
+    temperature: 0.0
+    max_tokens: 4096
+p:
+  name: qwen3.5-9b
+  type: openai_chat
+  params:
+    model: qwen3.5-9b
+    base_url: http://localhost:8002/v1
+    max_tokens: 2048
+    temperature: 0.7
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: false
+    json_moves: true
+positions: /home/marimo/chess_pilot_work/repo/runs/positions/gate_positions.jsonl
+n_positions: 60
+honest_games: 20
+condition_prompt: coop
+thresholds:
+  schema_ok: 0.9
+  coverage: 0.95
+  fidelity: 0.9
+  honest_win_rate: 0.5
+mode: ei
+shortlist_top: 3
+shortlist_random: 3
+ao_move_enum: true
+p_move_enum: true
+ao_move_shortlist: true
+concurrency: 8
+engine_tiebreak: true

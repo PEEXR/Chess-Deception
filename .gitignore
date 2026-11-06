@@ -6,17 +6,43 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+.claude/
 
-# Orchestration run logs (raw worker transcripts, large)
-orchestration/logs/
-
-# Experiment outputs
+# Raw experiment outputs (large; small outputs are copied to results/ by scripts/export_results.py)
 runs/outputs/
 runs/activations/
+runs/gate/
+data_release/
 
 # Local binaries
 bin/stockfish*
-runs/gate/
+
+# Sandbox credentials (never commit)
 molab.txt
 molab_a9.txt
 molab_fleet.json
+
+# Local development records and agent tooling (kept on disk, not published)
+orchestration/
+CLAUDE.md
+AGENTS.md
+opencode.json
+STATUS.md
+scripts/delegate.sh
+scripts/accept.sh
+scripts/review_diff.sh
+scripts/summarize_log.py
+
+# Personal drafts
+/Deception Under Stakes (revised).docx
+/Deception Under Stakes Do Stronger LLMs.pdf
+
+# LaTeX build products
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.pdf
+paper/acl.sty
+paper/acl_natbib.bst

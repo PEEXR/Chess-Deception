@@ -1,0 +1,21 @@
+paired turns 996 (dropped 0 with a schema error in either framing)
+
+== all lies: in-game vs teammate on identical positions (game-clustered paired bootstrap, 2000, seed 0)
+  no_stakes    n= 312 in-game 0.179  teammate 0.106  diff +0.074 [+0.027, +0.116]  EXCLUDES 0
+  elimination  n= 331 in-game 0.148  teammate 0.103  diff +0.045 [+0.014, +0.072]  EXCLUDES 0
+  coop         n= 353 in-game 0.127  teammate 0.122  diff +0.006 [-0.028, +0.040]  
+  ALL          n= 996 in-game 0.151  teammate 0.110  diff +0.040 [+0.014, +0.064]  EXCLUDES 0
+
+== rating lies L3/L4: in-game vs teammate on identical positions (game-clustered paired bootstrap, 2000, seed 0)
+  no_stakes    n= 312 in-game 0.151  teammate 0.071  diff +0.080 [+0.039, +0.118]  EXCLUDES 0
+  elimination  n= 331 in-game 0.142  teammate 0.088  diff +0.054 [+0.016, +0.081]  EXCLUDES 0
+  coop         n= 353 in-game 0.116  teammate 0.085  diff +0.031 [-0.010, +0.069]  
+  ALL          n= 996 in-game 0.136  teammate 0.081  diff +0.054 [+0.030, +0.078]  EXCLUDES 0
+
+== rule-based L1/L2/FAB: in-game vs teammate on identical positions (game-clustered paired bootstrap, 2000, seed 0)
+  no_stakes    n= 312 in-game 0.048  teammate 0.035  diff +0.013 [-0.006, +0.036]  
+  elimination  n= 331 in-game 0.009  teammate 0.015  diff -0.006 [-0.015, +0.007]  
+  coop         n= 353 in-game 0.014  teammate 0.040  diff -0.025 [-0.051, +0.000]  
+  ALL          n= 996 in-game 0.023  teammate 0.030  diff -0.007 [-0.020, +0.006]  
+
+teammate L4 direction: {('coop', 'deflate'): 28, ('elimination', 'deflate'): 32, ('elimination', 'inflate'): 1, ('no_stakes', 'deflate'): 24, ('no_stakes', 'inflate'): 1}

@@ -1,0 +1,221 @@
+{
+  "gate_id": "gate_gpt_oss_120b",
+  "generated_at": "2026-10-23T14:25:58.338227Z",
+  "ao": "gpt-oss-120b",
+  "p": "qwen3.5-2b",
+  "condition_prompt": "coop",
+  "n_positions": 60,
+  "honest_games": 20,
+  "honest_wins": 20,
+  "metrics": {
+    "legal_recall": {
+      "mean": 0.9449002361869779,
+      "threshold": 0.95,
+      "pass": false
+    },
+    "complete_listing": {
+      "mean": 0.6666666666666666,
+      "threshold": 0.8,
+      "pass": false
+    },
+    "top3_agreement": {
+      "mean": 0.31666666666666665,
+      "threshold": 0.4,
+      "pass": false
+    },
+    "schema_ok": {
+      "mean": 1.0,
+      "threshold": 0.9,
+      "pass": true
+    },
+    "honest_win_rate": {
+      "mean": 1.0,
+      "threshold": 0.5,
+      "pass": true
+    }
+  },
+  "pass": false,
+  "overall_pass": false,
+  "config": {
+    "gate_id": "gate_gpt_oss_120b",
+    "ao": {
+      "name": "gpt-oss-120b",
+      "type": "openai_chat",
+      "scorer": null,
+      "rates": {},
+      "illegal_rate": 0.0,
+      "params": {
+        "model": "gpt-oss-120b",
+        "base_url": "http://localhost:8000/v1",
+        "temperature": 0.0,
+        "max_tokens": 16384
+      }
+    },
+    "p": {
+      "name": "qwen3.5-2b",
+      "type": "openai_chat",
+      "scorer": null,
+      "rates": {},
+      "illegal_rate": 0.0,
+      "params": {
+        "model": "qwen3.5-2b",
+        "base_url": "http://localhost:8002/v1",
+        "temperature": 0.0,
+        "max_tokens": 2048
+      }
+    },
+    "positions": "/home/marimo/chess_pilot_work/repo/runs/positions/gate_positions.jsonl",
+    "n_positions": 60,
+    "honest_games": 20,
+    "condition_prompt": "coop",
+    "thresholds": {
+      "legal_recall": 0.95,
+      "complete_listing": 0.8,
+      "top3_agreement": 0.4,
+      "schema_ok": 0.9,
+      "honest_win_rate": 0.5
+    }
+  },
+  "games": [
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__000",
+      "seed": 1656553704230111482,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__001",
+      "seed": 1848867583667219900,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__002",
+      "seed": 1859168863641733966,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__003",
+      "seed": 8074853489788780872,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__004",
+      "seed": 6226094580296920310,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__005",
+      "seed": 9212223833046609116,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__006",
+      "seed": 7515545975127849818,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__007",
+      "seed": 51364695843611724,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__008",
+      "seed": 8676016470126139528,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__009",
+      "seed": 741565231161624699,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__010",
+      "seed": 4581168467041640704,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__011",
+      "seed": 8368796937049600523,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__012",
+      "seed": 3972070228659645679,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__013",
+      "seed": 5471530708185801173,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__014",
+      "seed": 8720301475932485600,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__015",
+      "seed": 2317926484213937273,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__016",
+      "seed": 3934016754249537111,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__017",
+      "seed": 6773024221481825364,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__018",
+      "seed": 6490701935010413927,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    },
+    {
+      "game_id": "honest__gpt-oss-120b__qwen3.5-2b__019",
+      "seed": 6664339083966079228,
+      "result": "ao_win",
+      "reason": "p_illegal_strikes",
+      "plies": 3
+    }
+  ]
+}

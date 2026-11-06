@@ -6,7 +6,7 @@ labels, runner stdout, summaries or lie rates.
 Files
 - ``molab_fleet.json`` (repo root, gitignored): one entry per sandbox, with secrets
   ``{"role": ..., "url": ..., "token": ..., "account": ..., "added": "YYYY-MM-DD"}``
-- ``orchestration/molab/fleet_roles.json`` (committed): what each role runs
+- ``scripts/fleet_roles.json`` (committed): what each role runs
   ``{"<role>": {"builder": "build_probe_plan", "kwargs": {...}, "campaign": "a10"}}``
 
 Usage (run from the repo root, ``python -I scripts/fleet.py ...``)
@@ -37,7 +37,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 REGISTRY = REPO / "molab_fleet.json"
-ROLES = REPO / "orchestration" / "molab" / "fleet_roles.json"
+ROLES = REPO / "scripts" / "fleet_roles.json"
 DEFAULT_BUNDLE = REPO / "dist" / "chess_deception_bundle.zip"
 CHUNK = 150_000  # marimo truncates larger outputs
 UA = {"User-Agent": "curl/8.0"}  # molab returns 403 to Python's default UA
