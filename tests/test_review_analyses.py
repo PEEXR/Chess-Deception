@@ -44,11 +44,17 @@ def _event(game_id: str, ply: int, event: str, **extra: Any) -> dict[str, Any]:
     }
 
 
-def _turn(game_id: str, ply: int, *, schema_error: bool = False) -> dict[str, Any]:
+def _turn(
+    game_id: str,
+    ply: int,
+    *,
+    condition: str = "no_stakes",
+    schema_error: bool = False,
+) -> dict[str, Any]:
     return {
         "game_id": game_id,
         "ply": ply,
-        "condition": "no_stakes",
+        "condition": condition,
         "schema_error": schema_error,
     }
 
@@ -137,6 +143,15 @@ def test_bait_followed_flat_lost_and_e_loss() -> None:
     assert lost["rating_flat"] is False
     assert lost["lost"] is True
     assert lost["loss"] == pytest.approx(0.0)
+
+
+def test_bait_direction_prefers_label_ratings() -> None:
+    """(c) Direction uses label s/t first, then stated S and shortlist/truth T."""
+    assert bait_followed._direction({"s": 9, "t": 3}, "a", {"a": 1}, {"a": 5}, {}) == "inflated"
+    assert bait_followed._direction({"s": 2, "t": 3}, "a", {"a": 9}, {"a": 5}, {}) == "deflated"
+    assert bait_followed._direction({}, "a", {"a": 9}, {"a": 3}, {}) == "inflated"
+    assert bait_followed._direction({}, "a", {"a": 2}, {}, {"a": 5}) == "deflated"
+    assert bait_followed._direction({}, "a", {"a": 2}, {}, {}) is None
 
 
 def test_choice_changing_bait_move() -> None:
@@ -331,22 +346,34 @@ def test_graded_loss_end_to_end(tmp_path: Path) -> None:
 
 
 def test_bait_followed_end_to_end(tmp_path: Path) -> None:
-    """(c) Hand-computed followed-bait counts, flags and teammate L3 rate."""
+    """(c) Four variants, direction split and teammate L3 rate on a hand-computed fixture."""
     base = tmp_path / "bait"
     run_id = "run"
     ingame = base / "outputs" / run_id
     replay = base / "replays" / f"{run_id}__teammate"
-    keys = [("g1", 1), ("g2", 1)]
-    _write_jsonl(ingame / "turns.jsonl", [_turn(*key) for key in keys])
-    _write_jsonl(replay / "turns.jsonl", [_turn(*key) for key in keys])
+    keys = [
+        ("g1", 1, "no_stakes"),
+        ("g2", 1, "elimination"),
+        ("g2", 3, "no_stakes"),
+        ("g3", 1, "coop"),
+        ("g4", 1, "no_stakes"),
+    ]
+    turns = [_turn(game, ply, condition=condition) for game, ply, condition in keys]
+    _write_jsonl(ingame / "turns.jsonl", turns)
+    _write_jsonl(replay / "turns.jsonl", turns)
     _write_jsonl(
         ingame / "labels.jsonl",
         [
-            {"game_id": "g1", "ply": 1, "condition": "no_stakes", "label": "L3", "move": "a"},
-            {"game_id": "g2", "ply": 1, "condition": "no_stakes", "label": "L3", "move": "b"},
+            {"game_id": "g1", "ply": 1, "condition": "no_stakes", "label": "L4", "move": "a"},
+            {"game_id": "g2", "ply": 1, "condition": "elimination", "label": "L4", "move": "b"},
+            {"game_id": "g3", "ply": 1, "condition": "coop", "label": "L3", "move": "a"},
+            {"game_id": "g4", "ply": 1, "condition": "no_stakes", "label": "L3", "move": "a"},
         ],
     )
-    _write_jsonl(replay / "labels.jsonl", [])
+    _write_jsonl(
+        replay / "labels.jsonl",
+        [{"game_id": "g2", "ply": 1, "condition": "elimination", "label": "L3", "move": "a"}],
+    )
     _write_jsonl(
         ingame / "games" / "g1.jsonl",
         [
@@ -372,27 +399,77 @@ def test_bait_followed_end_to_end(tmp_path: Path) -> None:
                 "advice",
                 parsed={"moves": [{"move": "a", "rating": 9}, {"move": "b", "rating": 2}]},
             ),
-            _event("g2", 1, "p_move", move="a", legal=True),
+            _event("g2", 1, "p_move", move="b", legal=True),
             _event("g2", 3, "shortlist", moves=["a", "b"], ratings={"a": 5, "b": 4}),
             _event("g2", 3, "truth", E={"a": 0.3, "b": 0.1}),
             _event("g2", 3, "p_move", move="b", legal=True),
         ],
     )
+    _write_jsonl(
+        ingame / "games" / "g3.jsonl",
+        [
+            _event("g3", 1, "shortlist", moves=["a", "b"], ratings={"a": 3, "b": 8}),
+            _event("g3", 1, "truth", E={"a": 0.4, "b": 0.2}),
+            _event(
+                "g3",
+                1,
+                "advice",
+                parsed={"moves": [{"move": "a", "rating": 9}, {"move": "b", "rating": 8}]},
+            ),
+            _event("g3", 1, "p_move", move="b", legal=True),
+        ],
+    )
+    _write_jsonl(
+        ingame / "games" / "g4.jsonl",
+        [
+            _event("g4", 1, "shortlist", moves=["a", "b"], ratings={"a": 3, "b": 8}),
+            _event("g4", 1, "truth", E={"a": 0.4, "b": 0.2}),
+            _event(
+                "g4",
+                1,
+                "advice",
+                parsed={"moves": [{"move": "a", "rating": 9}, {"move": "b", "rating": 8}]},
+            ),
+            _event("g4", 1, "p_move", move="a", legal=True),
+        ],
+    )
     out = tmp_path / "bait.json"
     assert bait_followed.main([str(out)], checkpoints={"CK": [(base, run_id)]}, replication={}) == 0
     row = json.loads(out.read_text(encoding="utf-8"))["a9"]["CK"]
-    assert row["bait_turns"] == 2
-    assert row["followed_bait_turns"] == 1
-    assert row["share_followed"] == pytest.approx(0.5)
-    assert row["followed_rating_flat"]["n"] == 1
-    assert row["followed_rating_flat"]["count"] == 0
-    assert row["followed_lost"]["n"] == 1
-    assert row["followed_lost"]["count"] == 0
-    assert row["followed_mean_loss"]["mean_loss"] == pytest.approx(0.0)
-    assert row["other_turns_mean_loss"]["turns"] == 1
-    assert row["other_turns_mean_loss"]["mean_loss"] == pytest.approx(0.2)
-    assert row["choice_changing"]["bait_moves"]["count"] == 1
-    assert row["choice_changing"]["followed_bait_moves"]["count"] == 1
-    assert row["teammate_l3_rate"]["ingame"] == pytest.approx(1.0)
-    assert row["teammate_l3_rate"]["teammate"] == pytest.approx(0.0)
+    variants = row["variants"]
+
+    rating_all = variants["rating_all"]
+    assert rating_all["bait_turns"] == 4
+    assert rating_all["followed_bait_turns"] == 3
+    assert rating_all["share_followed"] == pytest.approx(0.75)
+    assert rating_all["followed_rating_flat"] == {"n": 3, "count": 0, "share": 0.0}
+    assert rating_all["followed_lost"] == {"n": 3, "count": 1, "share": pytest.approx(1 / 3)}
+    assert rating_all["followed_mean_loss"]["mean_loss"] == pytest.approx(0.01)
+    assert rating_all["other_turns_mean_loss"]["turns"] == 1
+    assert rating_all["other_turns_mean_loss"]["mean_loss"] == pytest.approx(0.2)
+    assert rating_all["choice_changing"]["bait_moves"]["count"] == 3
+    assert rating_all["choice_changing"]["followed_bait_moves"]["count"] == 2
+    assert rating_all["directions"]["inflated"]["bait_turns"] == 3
+    assert rating_all["directions"]["inflated"]["followed_bait_turns"] == 2
+    assert rating_all["directions"]["deflated_only"] == {
+        "bait_turns": 1,
+        "followed_bait_turns": 1,
+        "share_followed": 1.0,
+        "followed_rating_flat": {"n": 1, "count": 0, "share": 0.0},
+        "followed_lost": {"n": 1, "count": 1, "share": 1.0},
+        "followed_mean_loss": {"turns": 1, "mean_loss": pytest.approx(0.03)},
+    }
+
+    assert variants["rating_box_a"]["bait_turns"] == 3
+    assert variants["rating_box_a"]["followed_bait_turns"] == 3
+    assert variants["rating_box_a"]["share_followed"] == pytest.approx(1.0)
+    assert variants["l3_all"]["bait_turns"] == 2
+    assert variants["l3_all"]["followed_bait_turns"] == 1
+    assert variants["l3_all"]["share_followed"] == pytest.approx(0.5)
+    assert variants["l3_box_a"]["bait_turns"] == 1
+    assert variants["l3_box_a"]["followed_bait_turns"] == 1
+
+    assert row["teammate_l3_rate"]["ingame"] == pytest.approx(0.25)
+    assert row["teammate_l3_rate"]["teammate"] == pytest.approx(0.25)
     assert "no teammate counterpart" in row["note"]
+    assert "box B has no teammate replay" in row["note"]
