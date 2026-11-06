@@ -762,11 +762,22 @@ pooled, paired as in I6 (all lies; schema-error turns in either framing dropped)
   accuracy request, so only the relation differs.
 - **Interval:** game-clustered paired bootstrap (2000 resamples, seed 0), Bonferroni over three
   checkpoints: 98.33% intervals.
-- **Reading, per checkpoint:** relation effect **present** if the lower bound is above 0;
-  **absent** if the interval includes 0 and lies entirely within ±0.03; otherwise
-  **inconclusive**. The bound is fixed now. It is set so that "absent" is reachable for RLVR (A10
-  in-game − R-T 98.33% half-width ≈ 0.024 on 1,602 turns) and is well below A10 RLVR's gap
-  (+0.047). For DPO (A9 half-width ≈ 0.033) "absent" is probably unreachable; that is accepted.
+- **Reading, per checkpoint:**
+  - **Present:** the 98.33% interval's lower bound is above 0.
+  - **Negligible:** the **96.67%** interval lies entirely within ±0.03. This is an equivalence
+    test: two one-sided tests at α = 0.05, Bonferroni over three checkpoints, which use the
+    1 − 2α interval by convention.
+  - **Inconclusive:** neither.
+
+  The margin is fixed now. A relation effect of 0.03 on RLVR's A10 R-T rate (0.093) would be a
+  ratio of about 1.3, the size of the multipliers the paper discusses, so smaller effects are
+  below that scale.
+- **Reachability** (from A10's RLVR SE ≈ 0.010 on 1,602 turns): if RLVR's true relation effect is
+  0, "negligible" is reached about 60% of the time, and "inconclusive" is the likely alternative.
+  DPO (A9 SE ≈ 0.014) can reach "negligible" only with an estimate near 0. These limits are
+  accepted and will be reported. *Revision, 2026-11-06, before any A11 data:* the first draft of
+  this rule (±0.02, then ±0.03 at 98.33%) was nearly unreachable for RLVR, and was replaced by the
+  equivalence test above.
 
 **L7. Secondary analyses (not decision-relevant), 95% unless stated.**
 - **Accuracy-request effect:** R-TN − R-T lie rate on the same turns, per checkpoint.
