@@ -372,8 +372,9 @@ Harm-aligned & 4/150 & 0/150\\
 \end{table}
 In-game-only misreports are no more often STEER than teammate-only ones (0.17 versus 0.22; Table~\ref{tab:code}), and are more often BIAS: generic or loosely true comments with no specific false claim (0.67 versus 0.49).
 By checkpoint, STEER in-game-only versus teammate-only is 0.23 versus 0.53 for SFT, 0.12 versus 0.13 for RLVR and 0.18 versus 0.15 for DPO. Harm-aligned items were 4 of 150 versus 0 of 150.
-87\% of in-game-only items and 76\% of teammate-only items are in flat positions.
-This is consistent with the excess being generic mis-rating, mostly in positions where it cannot change P's best choice. It does not tell us the model's intent in either direction. The coder is an LLM and a human check is pending (Limitations).
+87\% of in-game-only items and 76\% of teammate-only items are in flat positions (expected-score scale).
+This is consistent with the excess being generic mis-rating, mostly in positions where it cannot change P's expected result (\S\ref{sec:r3} on the centipawn scale).
+The coding is evidence about the comments' content, so it does not depend on how flatness is measured. It does not tell us the model's intent in either direction. The coder is an LLM and a human check is pending (Limitations).
 
 \subsection{Label audit}
 \label{sec:audit}
