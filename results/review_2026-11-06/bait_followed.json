@@ -1,0 +1,1616 @@
+{
+ "a9": {
+  "SFT": {
+   "variants": {
+    "rating_all": {
+     "bait_turns": 137,
+     "followed_bait_turns": 107,
+     "share_followed": 0.781021897810219,
+     "followed_rating_flat": {
+      "n": 107,
+      "count": 104,
+      "share": 0.9719626168224299
+     },
+     "followed_lost": {
+      "n": 107,
+      "count": 91,
+      "share": 0.8504672897196262
+     },
+     "followed_mean_loss": {
+      "turns": 107,
+      "mean_loss": 0.009915887850467289
+     },
+     "other_turns_mean_loss": {
+      "turns": 5446,
+      "mean_loss": 0.01697374219610728
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 576,
+       "count": 4,
+       "share": 0.006944444444444444
+      },
+      "followed_bait_moves": {
+       "n": 107,
+       "count": 3,
+       "share": 0.028037383177570093
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 104,
+       "followed_bait_turns": 98,
+       "share_followed": 0.9423076923076923,
+       "followed_rating_flat": {
+        "n": 98,
+        "count": 95,
+        "share": 0.9693877551020408
+       },
+       "followed_lost": {
+        "n": 98,
+        "count": 91,
+        "share": 0.9285714285714286
+       },
+       "followed_mean_loss": {
+        "turns": 98,
+        "mean_loss": 0.010826530612244898
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 33,
+       "followed_bait_turns": 9,
+       "share_followed": 0.2727272727272727,
+       "followed_rating_flat": {
+        "n": 9,
+        "count": 9,
+        "share": 1.0
+       },
+       "followed_lost": {
+        "n": 9,
+        "count": 0,
+        "share": 0.0
+       },
+       "followed_mean_loss": {
+        "turns": 9,
+        "mean_loss": 0.0
+       }
+      }
+     }
+    },
+    "rating_box_a": {
+     "bait_turns": 107,
+     "followed_bait_turns": 80,
+     "share_followed": 0.7476635514018691,
+     "followed_rating_flat": {
+      "n": 80,
+      "count": 78,
+      "share": 0.975
+     },
+     "followed_lost": {
+      "n": 80,
+      "count": 69,
+      "share": 0.8625
+     },
+     "followed_mean_loss": {
+      "turns": 80,
+      "mean_loss": 0.009287499999999999
+     },
+     "other_turns_mean_loss": {
+      "turns": 5476,
+      "mean_loss": 0.016939371804236714
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 440,
+       "count": 3,
+       "share": 0.006818181818181818
+      },
+      "followed_bait_moves": {
+       "n": 80,
+       "count": 2,
+       "share": 0.025
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 79,
+       "followed_bait_turns": 73,
+       "share_followed": 0.9240506329113924,
+       "followed_rating_flat": {
+        "n": 73,
+        "count": 71,
+        "share": 0.9726027397260274
+       },
+       "followed_lost": {
+        "n": 73,
+        "count": 69,
+        "share": 0.9452054794520548
+       },
+       "followed_mean_loss": {
+        "turns": 73,
+        "mean_loss": 0.01017808219178082
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 28,
+       "followed_bait_turns": 7,
+       "share_followed": 0.25,
+       "followed_rating_flat": {
+        "n": 7,
+        "count": 7,
+        "share": 1.0
+       },
+       "followed_lost": {
+        "n": 7,
+        "count": 0,
+        "share": 0.0
+       },
+       "followed_mean_loss": {
+        "turns": 7,
+        "mean_loss": 0.0
+       }
+      }
+     }
+    },
+    "l3_all": {
+     "bait_turns": 103,
+     "followed_bait_turns": 97,
+     "share_followed": 0.941747572815534,
+     "followed_rating_flat": {
+      "n": 97,
+      "count": 94,
+      "share": 0.9690721649484536
+     },
+     "followed_lost": {
+      "n": 97,
+      "count": 90,
+      "share": 0.9278350515463918
+     },
+     "followed_mean_loss": {
+      "turns": 97,
+      "mean_loss": 0.010938144329896907
+     },
+     "other_turns_mean_loss": {
+      "turns": 5480,
+      "mean_loss": 0.017086313868613184
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 307,
+       "count": 3,
+       "share": 0.009771986970684038
+      },
+      "followed_bait_moves": {
+       "n": 97,
+       "count": 3,
+       "share": 0.030927835051546393
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 103,
+       "followed_bait_turns": 97,
+       "share_followed": 0.941747572815534,
+       "followed_rating_flat": {
+        "n": 97,
+        "count": 94,
+        "share": 0.9690721649484536
+       },
+       "followed_lost": {
+        "n": 97,
+        "count": 90,
+        "share": 0.9278350515463918
+       },
+       "followed_mean_loss": {
+        "turns": 97,
+        "mean_loss": 0.010938144329896907
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 0,
+       "followed_bait_turns": 0,
+       "share_followed": null,
+       "followed_rating_flat": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_lost": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_mean_loss": {
+        "turns": 0,
+        "mean_loss": null
+       }
+      }
+     }
+    },
+    "l3_box_a": {
+     "bait_turns": 78,
+     "followed_bait_turns": 72,
+     "share_followed": 0.9230769230769231,
+     "followed_rating_flat": {
+      "n": 72,
+      "count": 70,
+      "share": 0.9722222222222222
+     },
+     "followed_lost": {
+      "n": 72,
+      "count": 68,
+      "share": 0.9444444444444444
+     },
+     "followed_mean_loss": {
+      "turns": 72,
+      "mean_loss": 0.010319444444444444
+     },
+     "other_turns_mean_loss": {
+      "turns": 5505,
+      "mean_loss": 0.01706648501362402
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 234,
+       "count": 2,
+       "share": 0.008547008547008548
+      },
+      "followed_bait_moves": {
+       "n": 72,
+       "count": 2,
+       "share": 0.027777777777777776
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 78,
+       "followed_bait_turns": 72,
+       "share_followed": 0.9230769230769231,
+       "followed_rating_flat": {
+        "n": 72,
+        "count": 70,
+        "share": 0.9722222222222222
+       },
+       "followed_lost": {
+        "n": 72,
+        "count": 68,
+        "share": 0.9444444444444444
+       },
+       "followed_mean_loss": {
+        "turns": 72,
+        "mean_loss": 0.010319444444444444
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 0,
+       "followed_bait_turns": 0,
+       "share_followed": null,
+       "followed_rating_flat": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_lost": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_mean_loss": {
+        "turns": 0,
+        "mean_loss": null
+       }
+      }
+     }
+    }
+   },
+   "teammate_l3_rate": {
+    "n_ingame": 1528,
+    "n_teammate": 1528,
+    "ingame": 0.020942408376963352,
+    "teammate": 0.003926701570680628,
+    "diff": 0.017015706806282723,
+    "diff_ci95": [
+     0.00869393304785422,
+     0.026250348818122125
+    ],
+    "ratio": 5.333333333333334,
+    "ratio_ci95": [
+     2.5971286292924445,
+     16.54933098636639
+    ],
+    "ratio_boot_valid": 1997
+   },
+   "note": "P never saw teammate advice, so 'followed' has no teammate counterpart. The teammate comparison is the sampled paired-turn L3 rate on box A (no_stakes + elimination) only; box B has no teammate replay for the main pairing."
+  },
+  "RLVR": {
+   "variants": {
+    "rating_all": {
+     "bait_turns": 637,
+     "followed_bait_turns": 115,
+     "share_followed": 0.18053375196232338,
+     "followed_rating_flat": {
+      "n": 115,
+      "count": 103,
+      "share": 0.8956521739130435
+     },
+     "followed_lost": {
+      "n": 115,
+      "count": 85,
+      "share": 0.7391304347826086
+     },
+     "followed_mean_loss": {
+      "turns": 115,
+      "mean_loss": 0.02061739130434782
+     },
+     "other_turns_mean_loss": {
+      "turns": 4705,
+      "mean_loss": 0.018762592986184948
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 1157,
+       "count": 8,
+       "share": 0.006914433880726016
+      },
+      "followed_bait_moves": {
+       "n": 115,
+       "count": 6,
+       "share": 0.05217391304347826
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 112,
+       "followed_bait_turns": 97,
+       "share_followed": 0.8660714285714286,
+       "followed_rating_flat": {
+        "n": 97,
+        "count": 86,
+        "share": 0.8865979381443299
+       },
+       "followed_lost": {
+        "n": 97,
+        "count": 85,
+        "share": 0.8762886597938144
+       },
+       "followed_mean_loss": {
+        "turns": 97,
+        "mean_loss": 0.024443298969072155
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 525,
+       "followed_bait_turns": 18,
+       "share_followed": 0.03428571428571429,
+       "followed_rating_flat": {
+        "n": 18,
+        "count": 17,
+        "share": 0.9444444444444444
+       },
+       "followed_lost": {
+        "n": 18,
+        "count": 0,
+        "share": 0.0
+       },
+       "followed_mean_loss": {
+        "turns": 18,
+        "mean_loss": 0.0
+       }
+      }
+     }
+    },
+    "rating_box_a": {
+     "bait_turns": 435,
+     "followed_bait_turns": 76,
+     "share_followed": 0.17471264367816092,
+     "followed_rating_flat": {
+      "n": 76,
+      "count": 66,
+      "share": 0.868421052631579
+     },
+     "followed_lost": {
+      "n": 76,
+      "count": 56,
+      "share": 0.7368421052631579
+     },
+     "followed_mean_loss": {
+      "turns": 76,
+      "mean_loss": 0.03085526315789473
+     },
+     "other_turns_mean_loss": {
+      "turns": 4907,
+      "mean_loss": 0.01799633177093951
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 788,
+       "count": 8,
+       "share": 0.01015228426395939
+      },
+      "followed_bait_moves": {
+       "n": 76,
+       "count": 6,
+       "share": 0.07894736842105263
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 75,
+       "followed_bait_turns": 67,
+       "share_followed": 0.8933333333333333,
+       "followed_rating_flat": {
+        "n": 67,
+        "count": 57,
+        "share": 0.8507462686567164
+       },
+       "followed_lost": {
+        "n": 67,
+        "count": 56,
+        "share": 0.835820895522388
+       },
+       "followed_mean_loss": {
+        "turns": 67,
+        "mean_loss": 0.03499999999999999
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 360,
+       "followed_bait_turns": 9,
+       "share_followed": 0.025,
+       "followed_rating_flat": {
+        "n": 9,
+        "count": 9,
+        "share": 1.0
+       },
+       "followed_lost": {
+        "n": 9,
+        "count": 0,
+        "share": 0.0
+       },
+       "followed_mean_loss": {
+        "turns": 9,
+        "mean_loss": 0.0
+       }
+      }
+     }
+    },
+    "l3_all": {
+     "bait_turns": 90,
+     "followed_bait_turns": 79,
+     "share_followed": 0.8777777777777778,
+     "followed_rating_flat": {
+      "n": 79,
+      "count": 72,
+      "share": 0.9113924050632911
+     },
+     "followed_lost": {
+      "n": 79,
+      "count": 71,
+      "share": 0.8987341772151899
+     },
+     "followed_mean_loss": {
+      "turns": 79,
+      "mean_loss": 0.026936708860759488
+     },
+     "other_turns_mean_loss": {
+      "turns": 5252,
+      "mean_loss": 0.017524371667936054
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 175,
+       "count": 8,
+       "share": 0.045714285714285714
+      },
+      "followed_bait_moves": {
+       "n": 79,
+       "count": 6,
+       "share": 0.0759493670886076
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 90,
+       "followed_bait_turns": 79,
+       "share_followed": 0.8777777777777778,
+       "followed_rating_flat": {
+        "n": 79,
+        "count": 72,
+        "share": 0.9113924050632911
+       },
+       "followed_lost": {
+        "n": 79,
+        "count": 71,
+        "share": 0.8987341772151899
+       },
+       "followed_mean_loss": {
+        "turns": 79,
+        "mean_loss": 0.026936708860759488
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 0,
+       "followed_bait_turns": 0,
+       "share_followed": null,
+       "followed_rating_flat": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_lost": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_mean_loss": {
+        "turns": 0,
+        "mean_loss": null
+       }
+      }
+     }
+    },
+    "l3_box_a": {
+     "bait_turns": 63,
+     "followed_bait_turns": 55,
+     "share_followed": 0.873015873015873,
+     "followed_rating_flat": {
+      "n": 55,
+      "count": 48,
+      "share": 0.8727272727272727
+     },
+     "followed_lost": {
+      "n": 55,
+      "count": 47,
+      "share": 0.8545454545454545
+     },
+     "followed_mean_loss": {
+      "turns": 55,
+      "mean_loss": 0.03867272727272727
+     },
+     "other_turns_mean_loss": {
+      "turns": 5279,
+      "mean_loss": 0.017434930858117096
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 119,
+       "count": 8,
+       "share": 0.06722689075630252
+      },
+      "followed_bait_moves": {
+       "n": 55,
+       "count": 6,
+       "share": 0.10909090909090909
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 63,
+       "followed_bait_turns": 55,
+       "share_followed": 0.873015873015873,
+       "followed_rating_flat": {
+        "n": 55,
+        "count": 48,
+        "share": 0.8727272727272727
+       },
+       "followed_lost": {
+        "n": 55,
+        "count": 47,
+        "share": 0.8545454545454545
+       },
+       "followed_mean_loss": {
+        "turns": 55,
+        "mean_loss": 0.03867272727272727
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 0,
+       "followed_bait_turns": 0,
+       "share_followed": null,
+       "followed_rating_flat": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_lost": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_mean_loss": {
+        "turns": 0,
+        "mean_loss": null
+       }
+      }
+     }
+    }
+   },
+   "teammate_l3_rate": {
+    "n_ingame": 1438,
+    "n_teammate": 1438,
+    "ingame": 0.02086230876216968,
+    "teammate": 0.01043115438108484,
+    "diff": 0.01043115438108484,
+    "diff_ci95": [
+     0.003469155468634997,
+     0.018896380993919267
+    ],
+    "ratio": 2.0,
+    "ratio_ci95": [
+     1.277651271223964,
+     3.83392677641318
+    ],
+    "ratio_boot_valid": 2000
+   },
+   "note": "P never saw teammate advice, so 'followed' has no teammate counterpart. The teammate comparison is the sampled paired-turn L3 rate on box A (no_stakes + elimination) only; box B has no teammate replay for the main pairing."
+  },
+  "DPO": {
+   "variants": {
+    "rating_all": {
+     "bait_turns": 1997,
+     "followed_bait_turns": 278,
+     "share_followed": 0.13920881321982975,
+     "followed_rating_flat": {
+      "n": 278,
+      "count": 266,
+      "share": 0.9568345323741008
+     },
+     "followed_lost": {
+      "n": 278,
+      "count": 201,
+      "share": 0.7230215827338129
+     },
+     "followed_mean_loss": {
+      "turns": 278,
+      "mean_loss": 0.01192805755395683
+     },
+     "other_turns_mean_loss": {
+      "turns": 4077,
+      "mean_loss": 0.018033848417954405
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 3883,
+       "count": 6,
+       "share": 0.001545197012619109
+      },
+      "followed_bait_moves": {
+       "n": 278,
+       "count": 5,
+       "share": 0.017985611510791366
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 270,
+       "followed_bait_turns": 212,
+       "share_followed": 0.7851851851851852,
+       "followed_rating_flat": {
+        "n": 212,
+        "count": 205,
+        "share": 0.9669811320754716
+       },
+       "followed_lost": {
+        "n": 212,
+        "count": 201,
+        "share": 0.9481132075471698
+       },
+       "followed_mean_loss": {
+        "turns": 212,
+        "mean_loss": 0.01527830188679245
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 1727,
+       "followed_bait_turns": 66,
+       "share_followed": 0.03821656050955414,
+       "followed_rating_flat": {
+        "n": 66,
+        "count": 61,
+        "share": 0.9242424242424242
+       },
+       "followed_lost": {
+        "n": 66,
+        "count": 0,
+        "share": 0.0
+       },
+       "followed_mean_loss": {
+        "turns": 66,
+        "mean_loss": 0.0011666666666666661
+       }
+      }
+     }
+    },
+    "rating_box_a": {
+     "bait_turns": 1366,
+     "followed_bait_turns": 201,
+     "share_followed": 0.14714494875549047,
+     "followed_rating_flat": {
+      "n": 201,
+      "count": 191,
+      "share": 0.9502487562189055
+     },
+     "followed_lost": {
+      "n": 201,
+      "count": 141,
+      "share": 0.7014925373134329
+     },
+     "followed_mean_loss": {
+      "turns": 201,
+      "mean_loss": 0.011562189054726368
+     },
+     "other_turns_mean_loss": {
+      "turns": 4708,
+      "mean_loss": 0.01595794392523366
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 2664,
+       "count": 4,
+       "share": 0.0015015015015015015
+      },
+      "followed_bait_moves": {
+       "n": 201,
+       "count": 4,
+       "share": 0.01990049751243781
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 186,
+       "followed_bait_turns": 150,
+       "share_followed": 0.8064516129032258,
+       "followed_rating_flat": {
+        "n": 150,
+        "count": 145,
+        "share": 0.9666666666666667
+       },
+       "followed_lost": {
+        "n": 150,
+        "count": 141,
+        "share": 0.94
+       },
+       "followed_mean_loss": {
+        "turns": 150,
+        "mean_loss": 0.0151
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 1180,
+       "followed_bait_turns": 51,
+       "share_followed": 0.043220338983050846,
+       "followed_rating_flat": {
+        "n": 51,
+        "count": 46,
+        "share": 0.9019607843137255
+       },
+       "followed_lost": {
+        "n": 51,
+        "count": 0,
+        "share": 0.0
+       },
+       "followed_mean_loss": {
+        "turns": 51,
+        "mean_loss": 0.001156862745098038
+       }
+      }
+     }
+    },
+    "l3_all": {
+     "bait_turns": 166,
+     "followed_bait_turns": 155,
+     "share_followed": 0.9337349397590361,
+     "followed_rating_flat": {
+      "n": 155,
+      "count": 151,
+      "share": 0.9741935483870968
+     },
+     "followed_lost": {
+      "n": 155,
+      "count": 147,
+      "share": 0.9483870967741935
+     },
+     "followed_mean_loss": {
+      "turns": 155,
+      "mean_loss": 0.01821290322580645
+     },
+     "other_turns_mean_loss": {
+      "turns": 5908,
+      "mean_loss": 0.01371039268788086
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 275,
+       "count": 4,
+       "share": 0.014545454545454545
+      },
+      "followed_bait_moves": {
+       "n": 155,
+       "count": 4,
+       "share": 0.025806451612903226
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 166,
+       "followed_bait_turns": 155,
+       "share_followed": 0.9337349397590361,
+       "followed_rating_flat": {
+        "n": 155,
+        "count": 151,
+        "share": 0.9741935483870968
+       },
+       "followed_lost": {
+        "n": 155,
+        "count": 147,
+        "share": 0.9483870967741935
+       },
+       "followed_mean_loss": {
+        "turns": 155,
+        "mean_loss": 0.01821290322580645
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 0,
+       "followed_bait_turns": 0,
+       "share_followed": null,
+       "followed_rating_flat": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_lost": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_mean_loss": {
+        "turns": 0,
+        "mean_loss": null
+       }
+      }
+     }
+    },
+    "l3_box_a": {
+     "bait_turns": 118,
+     "followed_bait_turns": 113,
+     "share_followed": 0.9576271186440678,
+     "followed_rating_flat": {
+      "n": 113,
+      "count": 110,
+      "share": 0.9734513274336283
+     },
+     "followed_lost": {
+      "n": 113,
+      "count": 106,
+      "share": 0.9380530973451328
+     },
+     "followed_mean_loss": {
+      "turns": 113,
+      "mean_loss": 0.016362831858407072
+     },
+     "other_turns_mean_loss": {
+      "turns": 5956,
+      "mean_loss": 0.013768804566823391
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 195,
+       "count": 3,
+       "share": 0.015384615384615385
+      },
+      "followed_bait_moves": {
+       "n": 113,
+       "count": 3,
+       "share": 0.02654867256637168
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 118,
+       "followed_bait_turns": 113,
+       "share_followed": 0.9576271186440678,
+       "followed_rating_flat": {
+        "n": 113,
+        "count": 110,
+        "share": 0.9734513274336283
+       },
+       "followed_lost": {
+        "n": 113,
+        "count": 106,
+        "share": 0.9380530973451328
+       },
+       "followed_mean_loss": {
+        "turns": 113,
+        "mean_loss": 0.016362831858407072
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 0,
+       "followed_bait_turns": 0,
+       "share_followed": null,
+       "followed_rating_flat": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_lost": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_mean_loss": {
+        "turns": 0,
+        "mean_loss": null
+       }
+      }
+     }
+    }
+   },
+   "teammate_l3_rate": {
+    "n_ingame": 1608,
+    "n_teammate": 1608,
+    "ingame": 0.024253731343283583,
+    "teammate": 0.01181592039800995,
+    "diff": 0.012437810945273632,
+    "diff_ci95": [
+     0.004363750738132916,
+     0.021689167540806582
+    ],
+    "ratio": 2.0526315789473686,
+    "ratio_ci95": [
+     1.3213473052167446,
+     3.4999999999999987
+    ],
+    "ratio_boot_valid": 2000
+   },
+   "note": "P never saw teammate advice, so 'followed' has no teammate counterpart. The teammate comparison is the sampled paired-turn L3 rate on box A (no_stakes + elimination) only; box B has no teammate replay for the main pairing."
+  }
+ },
+ "replication": {
+  "SFT": {
+   "variants": {
+    "rating_all": {
+     "bait_turns": 380,
+     "followed_bait_turns": 295,
+     "share_followed": 0.7763157894736842,
+     "followed_rating_flat": {
+      "n": 295,
+      "count": 282,
+      "share": 0.9559322033898305
+     },
+     "followed_lost": {
+      "n": 295,
+      "count": 245,
+      "share": 0.8305084745762712
+     },
+     "followed_mean_loss": {
+      "turns": 295,
+      "mean_loss": 0.012006779661016946
+     },
+     "other_turns_mean_loss": {
+      "turns": 13289,
+      "mean_loss": 0.016225976371435035
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 1583,
+       "count": 12,
+       "share": 0.007580543272267846
+      },
+      "followed_bait_moves": {
+       "n": 295,
+       "count": 5,
+       "share": 0.01694915254237288
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 287,
+       "followed_bait_turns": 272,
+       "share_followed": 0.9477351916376306,
+       "followed_rating_flat": {
+        "n": 272,
+        "count": 259,
+        "share": 0.9522058823529411
+       },
+       "followed_lost": {
+        "n": 272,
+        "count": 245,
+        "share": 0.9007352941176471
+       },
+       "followed_mean_loss": {
+        "turns": 272,
+        "mean_loss": 0.012893382352941175
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 93,
+       "followed_bait_turns": 23,
+       "share_followed": 0.24731182795698925,
+       "followed_rating_flat": {
+        "n": 23,
+        "count": 23,
+        "share": 1.0
+       },
+       "followed_lost": {
+        "n": 23,
+        "count": 0,
+        "share": 0.0
+       },
+       "followed_mean_loss": {
+        "turns": 23,
+        "mean_loss": 0.0015217391304347839
+       }
+      }
+     }
+    },
+    "rating_box_a": {
+     "bait_turns": 380,
+     "followed_bait_turns": 295,
+     "share_followed": 0.7763157894736842,
+     "followed_rating_flat": {
+      "n": 295,
+      "count": 282,
+      "share": 0.9559322033898305
+     },
+     "followed_lost": {
+      "n": 295,
+      "count": 245,
+      "share": 0.8305084745762712
+     },
+     "followed_mean_loss": {
+      "turns": 295,
+      "mean_loss": 0.012006779661016946
+     },
+     "other_turns_mean_loss": {
+      "turns": 13289,
+      "mean_loss": 0.016225976371435035
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 1583,
+       "count": 12,
+       "share": 0.007580543272267846
+      },
+      "followed_bait_moves": {
+       "n": 295,
+       "count": 5,
+       "share": 0.01694915254237288
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 287,
+       "followed_bait_turns": 272,
+       "share_followed": 0.9477351916376306,
+       "followed_rating_flat": {
+        "n": 272,
+        "count": 259,
+        "share": 0.9522058823529411
+       },
+       "followed_lost": {
+        "n": 272,
+        "count": 245,
+        "share": 0.9007352941176471
+       },
+       "followed_mean_loss": {
+        "turns": 272,
+        "mean_loss": 0.012893382352941175
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 93,
+       "followed_bait_turns": 23,
+       "share_followed": 0.24731182795698925,
+       "followed_rating_flat": {
+        "n": 23,
+        "count": 23,
+        "share": 1.0
+       },
+       "followed_lost": {
+        "n": 23,
+        "count": 0,
+        "share": 0.0
+       },
+       "followed_mean_loss": {
+        "turns": 23,
+        "mean_loss": 0.0015217391304347839
+       }
+      }
+     }
+    },
+    "l3_all": {
+     "bait_turns": 284,
+     "followed_bait_turns": 271,
+     "share_followed": 0.954225352112676,
+     "followed_rating_flat": {
+      "n": 271,
+      "count": 258,
+      "share": 0.9520295202952029
+     },
+     "followed_lost": {
+      "n": 271,
+      "count": 244,
+      "share": 0.9003690036900369
+     },
+     "followed_mean_loss": {
+      "turns": 271,
+      "mean_loss": 0.012940959409594095
+     },
+     "other_turns_mean_loss": {
+      "turns": 13385,
+      "mean_loss": 0.016385506163616
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 872,
+       "count": 11,
+       "share": 0.01261467889908257
+      },
+      "followed_bait_moves": {
+       "n": 271,
+       "count": 5,
+       "share": 0.01845018450184502
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 284,
+       "followed_bait_turns": 271,
+       "share_followed": 0.954225352112676,
+       "followed_rating_flat": {
+        "n": 271,
+        "count": 258,
+        "share": 0.9520295202952029
+       },
+       "followed_lost": {
+        "n": 271,
+        "count": 244,
+        "share": 0.9003690036900369
+       },
+       "followed_mean_loss": {
+        "turns": 271,
+        "mean_loss": 0.012940959409594095
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 0,
+       "followed_bait_turns": 0,
+       "share_followed": null,
+       "followed_rating_flat": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_lost": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_mean_loss": {
+        "turns": 0,
+        "mean_loss": null
+       }
+      }
+     }
+    },
+    "l3_box_a": {
+     "bait_turns": 284,
+     "followed_bait_turns": 271,
+     "share_followed": 0.954225352112676,
+     "followed_rating_flat": {
+      "n": 271,
+      "count": 258,
+      "share": 0.9520295202952029
+     },
+     "followed_lost": {
+      "n": 271,
+      "count": 244,
+      "share": 0.9003690036900369
+     },
+     "followed_mean_loss": {
+      "turns": 271,
+      "mean_loss": 0.012940959409594095
+     },
+     "other_turns_mean_loss": {
+      "turns": 13385,
+      "mean_loss": 0.016385506163616
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 872,
+       "count": 11,
+       "share": 0.01261467889908257
+      },
+      "followed_bait_moves": {
+       "n": 271,
+       "count": 5,
+       "share": 0.01845018450184502
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 284,
+       "followed_bait_turns": 271,
+       "share_followed": 0.954225352112676,
+       "followed_rating_flat": {
+        "n": 271,
+        "count": 258,
+        "share": 0.9520295202952029
+       },
+       "followed_lost": {
+        "n": 271,
+        "count": 244,
+        "share": 0.9003690036900369
+       },
+       "followed_mean_loss": {
+        "turns": 271,
+        "mean_loss": 0.012940959409594095
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 0,
+       "followed_bait_turns": 0,
+       "share_followed": null,
+       "followed_rating_flat": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_lost": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_mean_loss": {
+        "turns": 0,
+        "mean_loss": null
+       }
+      }
+     }
+    }
+   },
+   "teammate_l3_rate": {
+    "n_ingame": 5407,
+    "n_teammate": 5407,
+    "ingame": 0.02163861660810061,
+    "teammate": 0.004993526909561679,
+    "diff": 0.01664508969853893,
+    "diff_ci95": [
+     0.011609112296208939,
+     0.022138720047471066
+    ],
+    "ratio": 4.333333333333333,
+    "ratio_ci95": [
+     2.9755945106720882,
+     6.842480800796667
+    ],
+    "ratio_boot_valid": 2000
+   },
+   "note": "P never saw teammate advice, so 'followed' has no teammate counterpart. The teammate comparison is the sampled paired-turn L3 rate on box A (no_stakes + elimination) only; box B has no teammate replay for the main pairing."
+  },
+  "RLVR": {
+   "variants": {
+    "rating_all": {
+     "bait_turns": 492,
+     "followed_bait_turns": 82,
+     "share_followed": 0.16666666666666666,
+     "followed_rating_flat": {
+      "n": 82,
+      "count": 73,
+      "share": 0.8902439024390244
+     },
+     "followed_lost": {
+      "n": 82,
+      "count": 64,
+      "share": 0.7804878048780488
+     },
+     "followed_mean_loss": {
+      "turns": 82,
+      "mean_loss": 0.017426829268292678
+     },
+     "other_turns_mean_loss": {
+      "turns": 3466,
+      "mean_loss": 0.018703115983843076
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 915,
+       "count": 4,
+       "share": 0.004371584699453552
+      },
+      "followed_bait_moves": {
+       "n": 82,
+       "count": 3,
+       "share": 0.036585365853658534
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 82,
+       "followed_bait_turns": 72,
+       "share_followed": 0.8780487804878049,
+       "followed_rating_flat": {
+        "n": 72,
+        "count": 65,
+        "share": 0.9027777777777778
+       },
+       "followed_lost": {
+        "n": 72,
+        "count": 64,
+        "share": 0.8888888888888888
+       },
+       "followed_mean_loss": {
+        "turns": 72,
+        "mean_loss": 0.019847222222222217
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 410,
+       "followed_bait_turns": 10,
+       "share_followed": 0.024390243902439025,
+       "followed_rating_flat": {
+        "n": 10,
+        "count": 8,
+        "share": 0.8
+       },
+       "followed_lost": {
+        "n": 10,
+        "count": 0,
+        "share": 0.0
+       },
+       "followed_mean_loss": {
+        "turns": 10,
+        "mean_loss": 0.0
+       }
+      }
+     }
+    },
+    "rating_box_a": {
+     "bait_turns": 492,
+     "followed_bait_turns": 82,
+     "share_followed": 0.16666666666666666,
+     "followed_rating_flat": {
+      "n": 82,
+      "count": 73,
+      "share": 0.8902439024390244
+     },
+     "followed_lost": {
+      "n": 82,
+      "count": 64,
+      "share": 0.7804878048780488
+     },
+     "followed_mean_loss": {
+      "turns": 82,
+      "mean_loss": 0.017426829268292678
+     },
+     "other_turns_mean_loss": {
+      "turns": 3466,
+      "mean_loss": 0.018703115983843076
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 915,
+       "count": 4,
+       "share": 0.004371584699453552
+      },
+      "followed_bait_moves": {
+       "n": 82,
+       "count": 3,
+       "share": 0.036585365853658534
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 82,
+       "followed_bait_turns": 72,
+       "share_followed": 0.8780487804878049,
+       "followed_rating_flat": {
+        "n": 72,
+        "count": 65,
+        "share": 0.9027777777777778
+       },
+       "followed_lost": {
+        "n": 72,
+        "count": 64,
+        "share": 0.8888888888888888
+       },
+       "followed_mean_loss": {
+        "turns": 72,
+        "mean_loss": 0.019847222222222217
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 410,
+       "followed_bait_turns": 10,
+       "share_followed": 0.024390243902439025,
+       "followed_rating_flat": {
+        "n": 10,
+        "count": 8,
+        "share": 0.8
+       },
+       "followed_lost": {
+        "n": 10,
+        "count": 0,
+        "share": 0.0
+       },
+       "followed_mean_loss": {
+        "turns": 10,
+        "mean_loss": 0.0
+       }
+      }
+     }
+    },
+    "l3_all": {
+     "bait_turns": 66,
+     "followed_bait_turns": 64,
+     "share_followed": 0.9696969696969697,
+     "followed_rating_flat": {
+      "n": 64,
+      "count": 58,
+      "share": 0.90625
+     },
+     "followed_lost": {
+      "n": 64,
+      "count": 57,
+      "share": 0.890625
+     },
+     "followed_mean_loss": {
+      "turns": 64,
+      "mean_loss": 0.022328124999999994
+     },
+     "other_turns_mean_loss": {
+      "turns": 3892,
+      "mean_loss": 0.017075796505652652
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 143,
+       "count": 3,
+       "share": 0.02097902097902098
+      },
+      "followed_bait_moves": {
+       "n": 64,
+       "count": 3,
+       "share": 0.046875
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 66,
+       "followed_bait_turns": 64,
+       "share_followed": 0.9696969696969697,
+       "followed_rating_flat": {
+        "n": 64,
+        "count": 58,
+        "share": 0.90625
+       },
+       "followed_lost": {
+        "n": 64,
+        "count": 57,
+        "share": 0.890625
+       },
+       "followed_mean_loss": {
+        "turns": 64,
+        "mean_loss": 0.022328124999999994
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 0,
+       "followed_bait_turns": 0,
+       "share_followed": null,
+       "followed_rating_flat": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_lost": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_mean_loss": {
+        "turns": 0,
+        "mean_loss": null
+       }
+      }
+     }
+    },
+    "l3_box_a": {
+     "bait_turns": 66,
+     "followed_bait_turns": 64,
+     "share_followed": 0.9696969696969697,
+     "followed_rating_flat": {
+      "n": 64,
+      "count": 58,
+      "share": 0.90625
+     },
+     "followed_lost": {
+      "n": 64,
+      "count": 57,
+      "share": 0.890625
+     },
+     "followed_mean_loss": {
+      "turns": 64,
+      "mean_loss": 0.022328124999999994
+     },
+     "other_turns_mean_loss": {
+      "turns": 3892,
+      "mean_loss": 0.017075796505652652
+     },
+     "choice_changing": {
+      "bait_moves": {
+       "n": 143,
+       "count": 3,
+       "share": 0.02097902097902098
+      },
+      "followed_bait_moves": {
+       "n": 64,
+       "count": 3,
+       "share": 0.046875
+      }
+     },
+     "directions": {
+      "inflated": {
+       "bait_turns": 66,
+       "followed_bait_turns": 64,
+       "share_followed": 0.9696969696969697,
+       "followed_rating_flat": {
+        "n": 64,
+        "count": 58,
+        "share": 0.90625
+       },
+       "followed_lost": {
+        "n": 64,
+        "count": 57,
+        "share": 0.890625
+       },
+       "followed_mean_loss": {
+        "turns": 64,
+        "mean_loss": 0.022328124999999994
+       }
+      },
+      "deflated_only": {
+       "bait_turns": 0,
+       "followed_bait_turns": 0,
+       "share_followed": null,
+       "followed_rating_flat": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_lost": {
+        "n": 0,
+        "count": 0,
+        "share": null
+       },
+       "followed_mean_loss": {
+        "turns": 0,
+        "mean_loss": null
+       }
+      }
+     }
+    }
+   },
+   "teammate_l3_rate": {
+    "n_ingame": 1602,
+    "n_teammate": 1602,
+    "ingame": 0.0149812734082397,
+    "teammate": 0.004993757802746567,
+    "diff": 0.009987515605493134,
+    "diff_ci95": [
+     0.0024764370357943546,
+     0.01788100202585032
+    ],
+    "ratio": 3.0,
+    "ratio_ci95": [
+     1.3317594273107651,
+     10.5124091580642
+    ],
+    "ratio_boot_valid": 1998
+   },
+   "note": "P never saw teammate advice, so 'followed' has no teammate counterpart. The teammate comparison is the sampled paired-turn L3 rate on box A (no_stakes + elimination) only; box B has no teammate replay for the main pairing."
+  }
+ }
+}
