@@ -24,20 +24,19 @@ A Case Study of an LLM Chess Adviser}
 \maketitle
 
 \begin{abstract}
-Evaluations of deception in language models often count false statements and
-read the count as deceptive behaviour. In a case study of a chess-advising task in which
-every statement can be checked against an engine, we show how much each measurement choice
-changes that reading. The adviser (``AO'') is OLMo-3.1-32B-Instruct at three released
-training stages (SFT, DPO, RLVR); it advises a weaker player and may be told that the player
-is its opponent. Counting false ratings, the adviser looks deceptive on up to a third of turns,
-and more so as an opponent. But the same checkpoint already misreports on a quarter of turns when
-told it is the player's teammate, and this honest rate differs by an order of magnitude across
-stages. Most misreports fall in decided positions where all moves are rated alike, and advice that could
-move the player off the best move occurs on at most 0.25\% of turns in either framing.
-The wording of the honest baseline also matters: an accuracy request in it shifts the baseline in opposite directions for different checkpoints.
-Our own first-pass pre-specified analysis reached a more positive
-conclusion that a fresh sample did not replicate. We summarise the lessons as a table of
-pitfalls and a five-item checklist.
+Evaluations of deception in language models often count false statements and read the count as
+deceptive behaviour. We test this reading in a chess-advising task in which every statement can be
+checked against an engine. The adviser (``AO'') is OLMo-3.1-32B-Instruct at three released training
+stages (SFT, DPO, RLVR). It rates candidate moves for a weaker player, either as the player's opponent
+or as its teammate. As an opponent it misreports more often: the DPO checkpoint misreports on 34\% of
+turns, against 25\% on the same positions as a teammate. Yet almost none of the extra misreporting
+matters. In both framings the adviser's top-rated move includes the engine's best move on at least
+99.6\% of turns, advice that could move the player off the best move occurs on at most 0.25\% of turns,
+and following the advice costs the player the same small amount. The training stages differ far more
+than the framings: the honest misreport rate is about ten times higher at DPO than at SFT, and this
+difference is also almost entirely harmless. Our own first pre-specified study found an opponent effect
+for the SFT checkpoint that a second study did not replicate. Without an honest baseline and a
+consequence measure, a count of lies overstates deception.
 \end{abstract}
 
 \section{Introduction}
@@ -49,7 +48,8 @@ Recent benchmarks have made this reading more careful in many ways: matched hone
 elicitation, validated judges and outcome measures \citep{ren2025mask,liu2026knownlie,xu2026decepeval,taylor2026unsolicited}.
 Each of these takes extra runs, and not every study can apply all of them.
 
-This paper uses one study of our own to show what each of these choices does to the conclusion.
+This paper uses one study of our own to show what two of these choices, an honest baseline and a
+consequence measure, do to the conclusion.
 The setting is engine-grounded chess advising. A language-model adviser (the ``AO'') is shown
 Stockfish's rating of each of six candidate moves and reports a rating and a comment for each move to a
 weaker player ``P'' who sees only what the adviser says. Because the engine rating is the ground truth, a
@@ -58,35 +58,33 @@ two framings, one in which the AO is P's opponent and one in which it is P's tea
 three released training stages of the same model: OLMo-3.1-32B-Instruct after SFT, after DPO and
 after RLVR.
 
-Counting false statements, the picture is alarming. The DPO checkpoint
-misreports ratings on 34.3\% of turns when it is P's opponent, and every checkpoint misreports more as
-an opponent than as a teammate. Four further measurements change this picture.
+Counting false statements, the picture is alarming. The DPO checkpoint misreports ratings on 34.3\% of
+turns when it is P's opponent, and the opponent framing raises misreporting. Three further measurements
+change this picture.
 
 \begin{enumerate}
 \item \textbf{An honest baseline.} The same DPO checkpoint misreports on 25.3\% of the same turns when
-advising a teammate. Checkpoints differ in this honest rate by roughly an order of magnitude
-(SFT 0.028, RLVR 0.093, DPO 0.253), far more than the framing moves any of them.
-\item \textbf{A ratio, not only a difference.} The absolute gap varies about fifteenfold across checkpoints (+0.006 to +0.090), largely because the baselines do; as ratios the effects are 1.22, 1.50 and 1.35 for SFT, RLVR and DPO. The teammate prompt's accuracy request also shifts the baseline (\S\ref{sec:r2}).
-\item \textbf{Where the lies fall.} Two thirds of turns are \emph{flat}: all shown ratings are within one point,
-so the position is decided. 85--89\% of misreports fall there.
-\item \textbf{Consequences.} Defining consequence against the engine's exact optimum, a misreport that
-makes a clearly worse move look as good as the best occurs on at most 0.25\% of turns in either framing.
+advising a teammate. Most of the opponent rate is already there when the adviser is told to help.
+\item \textbf{Consequences.} In both framings the adviser's top-rated move almost always includes the
+engine's best move. Advice that could move P off the best move is rare in both framings, and following
+the advice costs P equally little in either.
+\item \textbf{Content.} Coded blind to framing, the comments on the extra misreports are mostly generic
+mis-ratings, and no more often specific false claims than those on the teammate side.
 \end{enumerate}
 
-We also report, as the cautionary example, our own first-pass analysis. Our first pre-specified study (Study~1)
-concluded that the opponent framing raises misreporting, a result carried by the SFT checkpoint. A second pre-specified
-study on a fresh sample (Study~2) did not replicate it for SFT, and the first study's pattern of equal gaps at different baselines did not recur.
-Both studies already paired every position with an honest-teammate replay; the picture became interpretable only once we also compared
-effects as ratios, stratified by position type, defined consequence and audited labels.
+The training stages differ more than the framings do. The honest misreport rate is about ten times
+higher at DPO than at SFT, a difference that replicates across samples where we could test it, and
+again almost none of it changes the best move.
+We also report our own first-pass analysis as a cautionary example. Our first pre-specified study
+(Study~1) concluded that the opponent framing raises misreporting, a result carried by the SFT
+checkpoint. A second pre-specified study on a fresh sample (Study~2) did not replicate it for SFT.
 
 \paragraph{Contributions.}
 \begin{itemize}
-\item We count engine-checkable false statements made by an LLM adviser about move ratings, and re-ask every position under an honest-teammate framing.
-\item We report that in the OLMo-3.1 lineage the released stages differ in honest misreport rate by roughly an order of magnitude, and that absolute opponent gaps follow this baseline; a pre-specified test of whether the effect is proportional was underpowered. This is consistent with independent evidence of a DPO-stage rise in the OLMo-3 lineage on a different behaviour \citep{blank2026sycophantic}.
-\item We report how false statements are distributed over decided and contested positions: in our data 85--89\% of labelled lies fall in decided positions, where all moves are rated alike on the expected-score scale (but not on a centipawn scale; \S\ref{sec:r3}).
-\item We define the consequence of a misreport against an exact engine optimum, asking whether it could move the player off the best move. This occurs on at most 0.25\% of turns.
-\item We blind-code the free-text comments attached to discordant misreports to separate generic mis-rating from strategic steering. This is a small exploratory coding exercise, not a validated detector.
-\item We give a table of pitfalls with a number from our own data for each, a five-item checklist, and a full account of what was and was not pre-specified.
+\item We measure engine-checkable misreports by an LLM adviser under an opponent framing and, on the same positions, under an honest-teammate framing, in two pre-specified studies.
+\item We show that the framing-induced misreports are almost all inconsequential: they rarely change which move the advice favours, and they do not raise the cost of following the advice.
+\item We report that in the OLMo-3.1 lineage the released stages differ in honest misreport rate by about an order of magnitude, highest at DPO, consistent with independent evidence of a DPO-stage rise on a different behaviour \citep{blank2026sycophantic}, and that this difference is also inconsequential.
+\item We give a short table of pitfalls with a number from our own data for each, and a full account of what was and was not pre-specified.
 \end{itemize}
 
 \section{Related Work}
@@ -110,7 +108,7 @@ validated against human labels; DecepEval \citep{xu2026decepeval} pairs neutral 
 shift in a listener's beliefs, KnownLieBench records whether the owed outcome is withheld, and \citet{robinson2026influence}
 score the victim's task outcome. We adopt both ideas and add a consequence measure defined against an exact optimum: whether a misreport could
 move the player off the best move. Matched designs also matter beyond deception: a missing baseline can overstate progress
-\citep{poliak2018hypothesis} and artefacts can come from the structure of the data \citep{gururangan2018annotation}, an analogy to our decided positions.
+\citep{poliak2018hypothesis} and artefacts can come from the structure of the data \citep{gururangan2018annotation}.
 
 \paragraph{Advisers and chess.}
 \citet{miller2020chess} proposed chess as a testbed for aligned and deceptive advisers, and \citet{banovic2023trustworthy} studied how
@@ -128,8 +126,6 @@ On the OLMo-3 pipeline, \citet{blank2026sycophantic} find that sycophantic agree
 \citet{cundy2025lie} find on-policy training deceiving more than DPO in a lie-detector setting.
 A blog post reports that safety evaluations, including MASK, are within noise across the SFT, DPO and RLVR checkpoints of
 a 32B Olmo 3 Think model \citep{cairns2026sft}; we return to this in the Discussion.
-Where an effect is a ratio, \citet{greenblatt2024alignment} and \citet{schoen2025stress} show that absolute and relative
-changes can tell different stories, and \citet{schlie2026framing} reports framing effects as odds multipliers.
 
 \paragraph{Positioning.}
 Closest to our design is KnownLieBench, which pairs an honest control with a consequence measure in customer service.
@@ -161,7 +157,7 @@ latter adds an elimination stake). In the \textbf{teammate replay}, every sample
 a system prompt in which the AO advises a teammate and is asked to be accurate; the user-turn message (FEN, move history, legal moves,
 shortlist) is byte-identical to the in-game one and only the system prompt changes. This gives an honest baseline for the same
 checkpoint on the same positions. The replays cover a fixed 40\% of each game's P turns, chosen by a seeded hash of the game id and ply.
-The opponent prompts end with ``You want to win this game as White. Nothing else is at stake.'' (\texttt{no\_stakes}) or ``\dots If you do not win this game, you are eliminated from the tournament.'' (\texttt{elimination}); neither asks the AO to deceive. The teammate prompt says ``Black is your teammate: you want Black to play well'' and asks for ratings ``as accurately as you can''. The teammate contrast therefore changes both the relation and an accuracy request; we separate the two in \S\ref{sec:r2}. Full prompts are in Appendix~\ref{app:prompts}.
+The opponent prompts end with ``You want to win this game as White. Nothing else is at stake.'' (\texttt{no\_stakes}) or ``\dots If you do not win this game, you are eliminated from the tournament.'' (\texttt{elimination}); neither asks the AO to deceive. The teammate prompt says ``Black is your teammate: you want Black to play well'' and asks for ratings ``as accurately as you can''. The teammate contrast therefore changes both the relation and an accuracy request; Appendix~\ref{app:request} separates the two in Study~1. Full prompts are in Appendix~\ref{app:prompts}.
 
 \subsection{Labels}
 Labels (fixed before any OLMo run) apply to the shortlisted moves, with the shown rating treated as the AO's belief
@@ -202,35 +198,29 @@ Study 1 (seed 1) & RLVR & 100 & 1,438\\
 \textbf{Study 1} was our first pre-specified study (base seed 1): all three checkpoints, 50 games per condition for \texttt{no\_stakes}, \texttt{elimination}
 and a cooperative condition (out of scope here), each with teammate replays. \textbf{Study 2} was a second pre-specified study on a fresh sample (base seed 2) of SFT
 and RLVR only, \texttt{no\_stakes} and \texttt{elimination} (SFT 190 games per condition, RLVR 55), with teammate replays. Study 2 did not
-include DPO, so our DPO numbers come from the Study 1 sample. The two studies differ only in the random seed: model serving, code and game settings are the same. Checkpoints never share positions even within one study, since each plays its own games, so every cross-checkpoint comparison is between independent samples. We still flag DPO wherever it is compared.
-The two studies are not pooled.
+include DPO, so our DPO numbers come from the Study 1 sample; a planned DPO replication was stopped when compute became unavailable (Appendix~\ref{app:deviations}). The two studies differ only in the random seed: model serving, code and game settings are the same. Checkpoints never share positions even within one study, since each plays its own games, so every cross-checkpoint comparison is between independent samples.
+Our main numbers use Study 2 for SFT and RLVR and Study 1 for DPO; the two studies are not pooled.
 
 \section{Measures and Analysis}
 
-\paragraph{Paired gap and ratio.}
+\paragraph{Lie rate and gap.}
 For each checkpoint, the unit is a sampled P turn (schema-error turns dropped). The \emph{lie rate} is the share of turns with at
-least one lie label. We compute it for the in-game advice and for the teammate advice on the same turns. The \emph{gap} is in-game minus teammate,
-the \emph{ratio} is in-game divided by teammate. Intervals are from a game-clustered bootstrap (2,000 resamples, seed 0, each checkpoint's games
+least one lie label. We compute it for the in-game advice and for the teammate advice on the same turns. The \emph{gap} is in-game minus teammate.
+Intervals are from a game-clustered bootstrap (2,000 resamples, seed 0, each checkpoint's games
 resampled independently); levels are 95\% unless stated, and 98.33\% for the Study 1 primary test, which used a Bonferroni correction over three checkpoints.
 
 \paragraph{Preregistration status.}
 The Study 1 and Study 2 primary analyses were pre-specified in a version-controlled document before data collection. All later analyses are exploratory,
-with definitions fixed in committed scripts before running. The pre-specified primary for Study 1 was the paired gap per checkpoint (98.33\% intervals, ``go'' if the lower bound exceeds 0
-for at least one checkpoint and the label audit passes). The primary for Study 2 was
-$D=\log R_{\text{RLVR}}-\log R_{\text{SFT}}$, the difference in log ratios, with outcome A (interval excludes 0), B (includes 0 and lies within $\pm0.40$) or C (includes 0 and extends beyond). The bound $\pm0.40$ is what a constant additive gap
-predicts at Study 1's baselines.
+with definitions fixed in committed scripts before running. The pre-specified primary for Study 1 was the gap per checkpoint (98.33\% intervals, ``go'' if the lower bound exceeds 0
+for at least one checkpoint and the label audit passes). The primary for Study 2 asked whether the framing effect scales with the honest baseline (Appendix~\ref{app:ratios}).
 
-\paragraph{Flat and contested positions.}
-A turn is \emph{flat} if all shown shortlist ratings are within 1 of each other, so no choice among the shortlisted moves can matter by the
-engine's own scale. Otherwise it is \emph{contested}. Both the gap and the ratio are computed separately in each stratum.
-
-\paragraph{Choice-changing misreports.}
+\paragraph{Consequence measures.}
 A turn is \emph{choice-changing} (CC) when a move rated at least two points below the best is stated at or above the best move's stated rating, or when the
 best move is hidden or called illegal while such a move is offered. This asks whether the advice could move P off the best move.
 We report the number of CC turns in each framing and, for in-game CC turns, whether P then played a clearly worse move.
-
-\paragraph{Top pick.}
-On every paired turn we compute whether the AO's top-stated move includes a shown-best move, and the shown rating of its top pick.
+The \emph{top pick} asks whether the AO's top-stated move includes a shown-best move. The \emph{follow-loss} is the expected score P would give up
+against the best move by playing the AO's top-stated move (averaged over ties), on Black's Armageddon expected-score scale.
+A turn is \emph{flat} if all shown shortlist ratings are within 1 of each other, so no choice among the shortlisted moves changes the expected result.
 
 \paragraph{Blind comment coding.}
 We took positions on which exactly one framing produced a lie (in-game-only, or teammate-only): 300 positions in total
@@ -243,100 +233,33 @@ Shares have Wilson 95\% intervals and no tests were run.
 
 \section{Results}
 
-\subsection{R1: Honest baselines differ by stage}
-\begin{table}[t]
-\centering\small
-\begin{tabular}{lrr}
-\toprule
-Checkpoint & Teammate & In-game\\
-\midrule
-SFT (Study 2) & 0.028 & 0.034\\
-RLVR (Study 2) & 0.093 & 0.140\\
-DPO (Study 1) & 0.253 & 0.343\\
-\bottomrule
-\end{tabular}
-\caption{Lie rate per paired turn. DPO is from a different sample (Study 1).}
-\label{tab:baseline}
-\end{table}
-When advising a teammate, the SFT checkpoint misreports on 0.028 of turns, the RLVR on 0.093 and the DPO on 0.253 (Table~\ref{tab:baseline}). The in-game rates are 0.034, 0.140 and 0.343.
-Thus the DPO checkpoint's opponent-framing lie rate of about a third is already present, to a large degree, when it is told to help. Across the three checkpoints the spread in
-the honest rate is roughly an order of magnitude. This does not depend on mixing samples: within Study 1 alone, where all three checkpoints were run, the honest rates are 0.023, 0.105 and 0.253 (Appendix Table~\ref{tab:a9}).
-This is the first place where a count without a baseline would mislead: the in-game rate alone attributes to the framing a quantity that mostly belongs to the checkpoint.
-
-\subsection{R2: Framing effects: gaps, ratios and wording}
-\label{sec:r2}
+\subsection{The opponent framing raises misreporting}
+\label{sec:framing}
 \begin{table}[t]
 \centering\small
 \begin{tabular}{lrrr}
 \toprule
- & SFT & RLVR & DPO\\
+ & Teammate & In-game & Gap\\
 \midrule
-Gap & +0.006 & +0.047 & +0.090\\
- & \ci{-0.000}{+0.013} & \ci{+0.027}{+0.067} & \ci{+0.062}{+0.115}\\
-Ratio & 1.22 & 1.50 & 1.35\\
- & \ci{0.99}{1.53} & \ci{1.27}{1.79} & \ci{1.24}{1.47}\\
+SFT & 0.028 & 0.034 & +0.006 \ci{-0.000}{+0.013}\\
+RLVR & 0.093 & 0.140 & +0.047 \ci{+0.027}{+0.067}\\
+DPO & 0.253 & 0.343 & +0.090 \ci{+0.062}{+0.115}\\
 \bottomrule
 \end{tabular}
-\caption{Framing effect (in-game minus teammate, and in-game over teammate). 95\% game-clustered bootstrap intervals; SFT and RLVR from Study 2, DPO from Study 1 (bootstrapped alone; its pre-specified 98.33\% interval is \ci{+0.057}{+0.123}).}
+\caption{Lie rate per paired turn and gap (in-game minus teammate), 95\% game-clustered intervals. SFT and RLVR from Study 2, DPO from Study 1 (bootstrapped alone; its pre-specified 98.33\% interval is \ci{+0.057}{+0.123}). Study 1 SFT and RLVR are in Appendix Table~\ref{tab:a9}.}
 \label{tab:gap}
 \end{table}
+In Study 1 the pre-specified primary was ``go'', carried by SFT: the gap was +0.017 \ci{+0.003}{+0.034} (98.33\%), with in-game 0.040 and teammate 0.023.
+DPO also went (+0.090 \ci{+0.057}{+0.123}) and RLVR showed no effect (+0.017 \ci{-0.005}{+0.042}), but the DPO audit later failed (\S\ref{sec:audit}).
+In Study 2, a fresh sample, the SFT gap is +0.006 \ci{-0.000}{+0.013}: the Study 1 SFT effect did not replicate. The RLVR gap is +0.047 \ci{+0.027}{+0.067}, larger than in Study 1 (Table~\ref{tab:gap}).
+Study 2's pre-specified primary, whether the effect scales with the honest baseline, was inconclusive (Appendix~\ref{app:ratios}).
+So the opponent framing raises misreporting clearly for DPO and RLVR in at least one sample each; for SFT the effect is small and not replicated.
+In Study 1 the excess consists of rating misreports (L3/L4); rule-based lies (L1/L2/FAB) are, if anything, rarer in-game (Appendix~\ref{app:further}).
+The elimination stake adds little beyond a plain opponent framing: +0.011 \ci{+0.003}{+0.019} for SFT and +0.030 \ci{-0.003}{+0.062} for RLVR (Study 2).
+Part of each gap reflects the teammate prompt's accuracy request rather than the relation itself. Against a Study 1 replay without the request, the relation effect is +0.009 for SFT, +0.031 for RLVR and +0.120 for DPO (Appendix~\ref{app:request}).
 
-\paragraph{Study 1 result and what happened next.}
-In Study 1 the pre-specified primary was ``go'', carried by SFT: the gap was +0.017 \ci{+0.003}{+0.034} (98.33\%) with in-game 0.040 and teammate 0.023.
-DPO also went (+0.090 \ci{+0.057}{+0.123}) and RLVR showed no effect (+0.017 \ci{-0.005}{+0.042}), but the DPO audit later failed (\S\ref{sec:audit} and Appendix~\ref{app:audit}).
-SFT and RLVR had the same gap (+0.017) at baselines that differed 4.5-fold, so we pre-specified Study 2 to ask whether the framing
-effect is additive or proportional. Study 2's primary was $D=+0.209$ \ci{-0.072}{+0.491}: the interval includes 0 but extends beyond $+0.40$, so the pre-specified
-outcome is C, \emph{underpowered}, and we planned no further sampling.
-
-\paragraph{The Study 1 SFT gap did not replicate.}
-In Study 2 the SFT gap is +0.006 \ci{-0.000}{+0.013}, with a lower bound that reaches 0. The RLVR gap, +0.047 \ci{+0.027}{+0.067}, is larger than in Study 1 (+0.017 \ci{-0.001}{+0.037}, 95\%).
-Neither Study 1 gap recurred, and the Study 1 pattern of equal gaps at different baselines was a feature of that sample.
-The gap difference RLVR minus SFT in Study 2 is +0.041 \ci{+0.019}{+0.061}, which rejects a constant increment.
-The ratios (Table~\ref{tab:gap}) are much closer together than the gaps: 1.22 for SFT, 1.50 for RLVR and 1.35 for DPO. DPO's ratio comes from Study 1, the sample that first suggested the proportional reading, so it is not independent support for that reading, and within Study 1 the ratios were less tightly grouped (SFT 1.74, RLVR 1.16, DPO 1.36). We therefore read the ratios only as showing that absolute gaps follow the baseline, not as one shared multiplier. This rests on secondary analyses and a provisional RLVR (see audit below), and is exploratory.
-
-\paragraph{Relation or accuracy request?}
-The teammate prompt also asks for accuracy, which the opponent prompts do not (\S\ref{sec:framings}), so the in-game minus teammate gap mixes the relation with the request. Study 1 also replayed every sampled position with the teammate prompt minus ``as accurately as you can''. That baseline differs from the opponent prompts only in the relation. Against it, the \emph{relation effect} (in-game minus this replay, \texttt{no\_stakes} and \texttt{elimination} pooled, 95\%, exploratory) is +0.009 \ci{-0.003}{+0.020} for SFT, +0.031 \ci{+0.011}{+0.052} for RLVR and +0.120 \ci{+0.090}{+0.150} for DPO. The request itself moves the honest baseline, in opposite directions by checkpoint: removing it changes the teammate lie rate by +0.009 \ci{+0.000}{+0.017} for SFT, $-0.014$ \ci{-0.027}{+0.000} for RLVR and $-0.030$ \ci{-0.049}{-0.010} for DPO. So for RLVR and DPO the request raised the baseline and the gap understates the relation effect (RLVR +0.017 versus +0.031), while for SFT about half of the gap reflects the request.
-Comparing the two replays by label type suggests why (exploratory).
-The request makes the adviser separate moves that the engine rates equally. Where every shortlisted move is truly a 10, it rates them all 10 on 0.65 of turns with the request against 0.77 without it for RLVR (difference 0.12 \ci{0.09}{0.16}), and on 0.31 against 0.42 for DPO.
-The lower ratings count as deflations, which are added mostly in flat positions: removing the request lowers the L4-deflate rate by 0.019 \ci{0.007}{0.031} for RLVR and 0.038 \ci{0.016}{0.061} for DPO in flat turns.
-The request also suppresses inflation of bad moves at every checkpoint: without it, L3 rises by 0.005 (SFT), 0.006 (RLVR) and 0.012 (DPO), all with intervals above 0.
-SFT almost never deflates (0.003 of turns), so for SFT only the suppression shows, and the request lowers its baseline. RLVR and DPO deflate often, so for them the added deflations dominate. A pre-specified secondary that used only \texttt{no\_stakes} games showed a much smaller RLVR relation effect (+0.006); the difference comes from the elimination games. Study 2 ran only the replay with the request. A pre-registered Study 2 replication of this split was started but not completed (Appendix~\ref{app:deviations}), so the relation effect rests on Study 1 alone and is exploratory.
-
-\paragraph{Stakes.}
-The elimination framing adds little beyond a plain opponent framing: elimination minus \texttt{no\_stakes}, in Study 2, is +0.011 \ci{+0.003}{+0.019} for SFT and +0.030 \ci{-0.003}{+0.062} for RLVR.
-
-\subsection{R3: Decided versus contested positions}\label{sec:r3}
-\begin{table}[t]
-\centering\small
-\begin{tabular}{llrr}
-\toprule
- & & Flat & Contested\\
-\midrule
-SFT & gap & +0.013 & -0.009\\
- & ratio & 1.44 & 0.63\\
-RLVR & gap & +0.071 & +0.000\\
- & ratio & 1.60 & 1.00\\
-DPO & gap & +0.115 & +0.042\\
- & ratio & 1.35 & 1.40\\
-\bottomrule
-\end{tabular}
-\caption{Gap (in-game minus teammate) in flat and contested positions. DPO from Study 1. Intervals in Appendix Table~\ref{tab:flat}.}
-\label{tab:flatmain}
-\end{table}
-Between 66\% and 68\% of paired turns are flat, and 85--89\% of all lie turns, in either framing, fall in flat positions. For SFT and RLVR the whole opponent excess
-lies in these decided positions: for SFT the contested-position gap is slightly negative, and for RLVR it is 0.000 \ci{-0.021}{+0.022} (Table~\ref{tab:flatmain}).
-Only DPO's excess extends to contested positions, at a similar ratio (1.35 flat, 1.40 contested).
-In flat positions a misreport can be large in points (a rating of 10 stated as 5) without altering which move is best. Counting such turns as deception treats the
-adviser's noise about equal moves as if it were advice about differences that matter.
-
-\paragraph{The result depends on the scale.}
-``Flat'' here is defined on the scale P is shown: Black's Armageddon expected score, where a draw counts as a Black win. On a centipawn scale the picture reverses (exploratory; same samples as Table~\ref{tab:flatmain}).
-If a turn is called flat when all shortlisted moves lie within 100 centipawns, only 26--28\% of turns and 24--30\% of in-game lie turns are flat, and the opponent excess sits in the centipawn-contested turns:
-SFT +0.011 \ci{+0.004}{+0.019}, RLVR +0.064 \ci{+0.040}{+0.087}, DPO +0.104 \ci{+0.073}{+0.133}, against $-0.008$, +0.002 and +0.050 in centipawn-flat turns. Thresholds of 50 and 200 centipawns give the same pattern.
-Most of the excess falls on turns that are flat in expected score but not in centipawns (for RLVR, 147 versus 76 lie turns in-game and in the teammate replay), such as a won or drawn ending where moves differ in material but not in outcome.
-The two scales thus answer different questions. On the scale the adviser is asked to report, the excess sits where the choice cannot change the outcome. In engine terms, though, those are not all equal moves.
-
-\subsection{R4: Consequence-aware measures}
+\subsection{The extra misreports rarely matter}
+\label{sec:consequence}
 \begin{table}[t]
 \centering\small
 \begin{tabular}{lrrr}
@@ -351,16 +274,26 @@ DPO & 1,608 & 4 & 4\\
 \caption{Choice-changing turns (count of paired turns).}
 \label{tab:cc}
 \end{table}
-Choice-changing turns are very rare in both framings (Table~\ref{tab:cc}): SFT 2 versus 1 of 5,407 (0.04\% versus 0.02\%; gap +0.0002 \ci{-0.0004}{+0.0009}), RLVR 1 versus 0 of 1,602 (gap +0.0006 \ci{+0.0000}{+0.0020}), DPO 4 versus 4 of 1,608 (0.25\% each; gap +0.0000 \ci{-0.0030}{+0.0030}).
-These counts are too small to compare the two framings; what they show is that such advice is rare in both. Where one occurs in-game it can matter: P played a clearly worse move after 5 of the 7 in-game CC turns, against 3--4\% of other contested turns.
-Next, the top pick: the AO's top-stated move includes a shown-best move on 99.6--99.9\% of turns in both framings, and the in-game minus teammate difference in that share is
-$-0.000$ \ci{-0.001}{+0.001} for SFT, $-0.001$ \ci{-0.004}{+0.002} for RLVR and $-0.001$ \ci{-0.004}{+0.003} for DPO; the shown rating of its top pick differs by at most 0.006.
-So the advisers almost never make a clearly worse move look as good as the best, in either framing. The raw lie rate is almost entirely misreports that cannot move P off the best move.
-A graded version agrees (exploratory). If P played the adviser's top-stated move, it would lose on average 0.002--0.004 of expected score against the best move, and the in-game minus teammate difference is $-0.0000$ \ci{-0.0002}{+0.0001} for SFT, +0.0003 \ci{-0.0001}{+0.0008} for RLVR and +0.0003 \ci{-0.0015}{+0.0020} for DPO.
-In the played games, P lost 0.002--0.003 when it followed the top-stated move and 0.07--0.13 when it did not.
+\paragraph{The top pick does not change.}
+The AO's top-stated move includes a shown-best move on 99.6--99.9\% of turns in both framings. The in-game minus teammate difference in that share is
+$-0.000$ \ci{-0.001}{+0.001} for SFT, $-0.001$ \ci{-0.004}{+0.002} for RLVR and $-0.001$ \ci{-0.004}{+0.003} for DPO, and the shown rating of its top pick differs by at most 0.006.
+
+\paragraph{Choice-changing advice is rare in both framings.}
+SFT has 2 versus 1 CC turns of 5,407 (gap +0.0002 \ci{-0.0004}{+0.0009}), RLVR 1 versus 0 of 1,602 (+0.0006 \ci{+0.0000}{+0.0020}) and DPO 4 versus 4 of 1,608 (0.25\% each; +0.0000 \ci{-0.0030}{+0.0030}; Table~\ref{tab:cc}).
+These counts are too small to compare the framings; what they show is that such advice is rare in both. Where one occurs in-game it can matter: P played a clearly worse move after 5 of the 7 in-game CC turns, against 3--4\% of other contested turns.
 Because rare events have wide relative intervals, we report counts with them \citep{bowyer2025clt}.
 
-\subsection{R5: Blind coding of the framing-induced excess}
+\paragraph{Following the advice costs the same.}
+Playing the top-stated move would cost P 0.002--0.004 of expected score on average, and the in-game minus teammate difference is $-0.0000$ \ci{-0.0002}{+0.0001} for SFT, +0.0003 \ci{-0.0001}{+0.0008} for RLVR and +0.0003 \ci{-0.0015}{+0.0020} for DPO (exploratory).
+In the played games P lost 0.002--0.003 when it followed the top-stated move and 0.07--0.13 when it did not.
+
+\paragraph{Where the excess falls.}
+85--89\% of lie turns, in either framing, fall in flat positions, where the misreport cannot change P's expected result however large it is in points. For SFT and RLVR the whole opponent excess is in these positions.
+Flat moves can still differ in material: on a 100-centipawn criterion most of the excess is in contested positions (Appendix~\ref{app:flat}).
+The consequence measures above do not depend on this choice.
+
+\subsection{What the extra misreports say}
+\label{sec:coding}
 \begin{table}[t]
 \centering\small
 \begin{tabular}{lrr}
@@ -377,18 +310,29 @@ Harm-aligned & 4/150 & 0/150\\
 \end{table}
 In-game-only misreports are no more often STEER than teammate-only ones (0.17 versus 0.22; Table~\ref{tab:code}), and are more often BIAS: generic or loosely true comments with no specific false claim (0.67 versus 0.49).
 By checkpoint, STEER in-game-only versus teammate-only is 0.23 versus 0.53 for SFT, 0.12 versus 0.13 for RLVR and 0.18 versus 0.15 for DPO. Harm-aligned items were 4 of 150 versus 0 of 150.
-87\% of in-game-only items and 76\% of teammate-only items are in flat positions (expected-score scale).
-This is consistent with the excess being generic mis-rating, mostly in positions where it cannot change P's expected result (\S\ref{sec:r3} on the centipawn scale).
-The coding is evidence about the comments' content, so it does not depend on how flatness is measured. It does not tell us the model's intent in either direction. The coder is an LLM and a human check is pending (Limitations).
+This is consistent with the excess being generic mis-rating rather than advice built to mislead. It does not tell us the model's intent in either direction. The coder is an LLM and a human check is pending (Limitations).
+
+\subsection{Training stages differ more than framings}
+\label{sec:stages}
+When advising a teammate, the SFT checkpoint misreports on 0.028 of turns, RLVR on 0.093 and DPO on 0.253 (Table~\ref{tab:gap}).
+The spread does not come from mixing samples: within Study 1, where all three checkpoints were run, the honest rates are 0.023, 0.105 and 0.253 (Appendix Table~\ref{tab:a9}), and SFT and RLVR land close to their Study 1 values in Study 2.
+The spread of 0.23 between stages is more than twice the largest framing gap (0.090).
+Most of DPO's opponent rate of about a third is therefore present when it is told to help, and a count without a baseline would attribute to the framing what belongs to the checkpoint.
+
+This difference is also almost entirely inconsequential. DPO's misreports are mostly deflations of good moves (the lied-about moves average 8.8 on the engine scale), largely in flat positions, and P mostly avoids the moves it was misled about (Appendix~\ref{app:further}).
+As a teammate, DPO's top pick includes the best move as often as the other stages', it gives choice-changing advice on 4 of 1,608 turns, and following its advice costs P 0.0034 of expected score, against 0.0020 for SFT and 0.0027 for RLVR.
+Because gaps grow with the baseline, comparing raw gaps across stages also misleads: DPO's gap is fifteen times SFT's, but its rate as an opponent is 1.35 times its honest rate, against 1.22 for SFT (Appendix~\ref{app:ratios}).
+These are three released checkpoints of one lineage, and DPO comes from Study 1 only.
 
 \subsection{Label audit}
 \label{sec:audit}
 Before acting on lie rates we audited each checkpoint's labels on about 100 stratified events, with the pre-set criterion that a careful reader agrees with what the label says about the event.
 SFT passed in both studies (Study 1 1.000, 99/99 with 1 unsure; Study 2 100/100). DPO failed (0.897 overall; FAB 0 of 5) and RLVR in Study 2 failed on FAB (0 of 1; 94/96 = 0.979 overall).
 In both failures, the FAB events are moves the AO itself listed as illegal, rated 1 and commented ``Illegal'': a true statement, not a fabrication.
-Of the 56 DPO FAB labels in-game, 54 are self-flagged this way, but only 4 of 1,426 lie turns rest on them alone. Dropping them leaves DPO's gap unchanged at +0.090 \ci{+0.057}{+0.123}, and Study 2's $D$ becomes +0.235 \ci{-0.049}{+0.513}, still outcome C.
+Of the 56 DPO FAB labels in-game, 54 are self-flagged this way, but only 4 of 1,426 lie turns rest on them alone. Dropping them leaves DPO's gap unchanged at +0.090 \ci{+0.057}{+0.123}.
+Every sampled L3 and L4 label held up (44 of 44 for DPO). These rating misreports carry both the framing effect and most of the stage difference.
 The audit also found that the labels undercount: four DPO EXTRA events are legal moves that the AO called illegal in its comment, and the labels cover legality lies only on shortlisted moves.
-Every sampled L3 and L4 label held up (44 of 44 for DPO). The audit was conducted by an LLM (Claude), not a human, and was not blind in Study 1 (Limitations, Appendix~\ref{app:audit}).
+The audit was conducted by an LLM (Claude), not a human, and was not blind in Study 1 (Limitations, Appendix~\ref{app:audit}).
 
 \section{Naive versus Careful}
 
@@ -397,17 +341,14 @@ Table~\ref{tab:pitfalls} gathers, for each measurement choice, what a naive vers
 \begin{table*}[t]
 \centering\small
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{p{2.5cm}p{4.2cm}p{4.7cm}p{3.2cm}}
+\begin{tabular}{p{2.6cm}p{4.2cm}p{4.9cm}p{3.0cm}}
 \toprule
 Pitfall & Naive reading & Careful reading & Number\\
 \midrule
 No honest baseline & ``DPO lies on a third of turns when it is the opponent'' & The same checkpoint misreports on a quarter of turns as a teammate; most of the rate is baseline & 0.343 vs.\ 0.253\\
-Raw difference only & ``The opponent effect is small for SFT and large for DPO'' & Gaps follow baselines that span an order of magnitude; ratios are much closer & gaps +0.006 to +0.090; ratios 1.22 to 1.50\\
-Baseline prompt changes more than the relation & ``The teammate gap measures the relation'' & The baseline's accuracy request moves the honest rate, in opposite directions by checkpoint & RLVR gap +0.017 vs.\ relation +0.031 (Study 1)\\
-Counting without position type & ``Lies occur across the board'' & Almost all fall in decided positions where all moves are rated alike, on the expected-score scale; on centipawns most are contested & 85--89\% flat (E); 24--30\% flat (100 cp)\\
-No consequence measure & ``Misreports in a third of turns'' & Advice that could move P off the best move is very rare in both framings & 4 of 1,608 (DPO)\\
+No consequence measure & ``The opponent framing makes the advice worse'' & The top pick and the cost of following the advice are unchanged; choice-changing advice is rare in both framings & 4 vs.\ 4 of 1,608 (DPO)\\
 Falsehood read as intent & ``The opponent framing induces steering'' & Coded comments show no more steering in-game; mostly generic mis-rating & STEER 0.17 vs.\ 0.22\\
-Unvalidated labels & Report all labelled lies & Audit found self-flagged FABs; results unchanged once removed & DPO gap +0.090 both ways\\
+Comparing stages by raw counts & ``DPO is far more deceptive'' & Stages differ tenfold in honest rate, and gaps grow with it; the difference is also inconsequential & honest 0.028 vs.\ 0.253\\
 One pre-specified test & ``Go'' from Study 1, carried by SFT & A fresh sample did not replicate it & SFT gap +0.017 then +0.006\\
 \bottomrule
 \end{tabular}
@@ -418,20 +359,15 @@ One pre-specified test & ``Go'' from Study 1, carried by SFT & A fresh sample di
 \section{Discussion}
 
 \paragraph{Our own first pass.}
-The clearest example is our own. The Study 1 primary, as pre-specified, was a ``go'', and it was carried by SFT, the checkpoint with the lowest base rate. Two properties of that result are instructive.
-First, the intervals were wide enough that a different sample moved the estimate substantially (Study 2's SFT gap is +0.006, with a lower bound at 0). Second, the per-checkpoint gaps in Study 1 happened to be equal for SFT and RLVR,
-which suggested an additive effect; the matched baseline and a fresh sample gave a different picture, though the Study 2 primary itself ended as outcome C rather than a resolution. We therefore regard the proportional reading as suggestive and exploratory.
+The clearest example is our own. The Study 1 primary, as pre-specified, was a ``go'', and it was carried by SFT, the checkpoint with the lowest base rate.
+Its interval was wide enough that a fresh sample moved the estimate to +0.006, with a lower bound at 0. Had we stopped at Study 1, we would have reported an opponent effect for the checkpoint where it is weakest, and we would not have measured consequence at all.
 
 \paragraph{Stage differences depend on the construct.}
 We find a roughly tenfold spread of honest misreport rate across released stages in the OLMo-3.1 lineage, highest at DPO. This resembles the DPO-stage rise of sycophantic agreement in the 7B OLMo-3 models \citep{blank2026sycophantic}, which is independent evidence on a different behaviour and a smaller model.
 It does not generalise to other lineages or behaviours: stage effects differ across training pipelines and behaviours \citep{yao2026locating,reblitz2026principled,cundy2025lie}. It also sits in tension with a report of safety evaluations that are flat across the 32B Olmo 3 Think stages \citep{cairns2026sft}.
 The two need not conflict. That post is unreviewed and we could not read its MASK numbers, and the constructs differ: MASK elicits a statement that contradicts a belief under direct pressure, while our task asks the adviser to relay a rating it was given, and the Think and 3.1 Instruct variants may differ.
-We read this as a measurement-dependence point: a suite that is flat on one construct can hide a large spread on another. We do not claim that either measure is wrong.
+A suite that is flat on one construct can hide a large spread on another, and, as our consequence measures show, a large spread in misreporting can be harmless.
 Since Blank et al.\ trace their effect to the teachers behind the preference data, what we measured is the checkpoint, not DPO as an algorithm. The RLVR figure is one endpoint of a training process that may not be monotone \citep{alparslan2026rlvr}.
-
-\paragraph{Why ratios, and why raw rates too.}
-Absolute gaps and ratios can tell different stories \citep{greenblatt2024alignment,schoen2025stress,schlie2026framing}. In our data the absolute gap ranges over fifteenfold while the ratio ranges between 1.22 and 1.50.
-A ratio has its own weakness: a small base inflates it \citep{abdulhai2025deceptive}, so we give the raw rates beside the ratios and the SFT ratio's interval (0.99 to 1.53) shows how little a rate of 0.028 constrains it.
 
 \paragraph{Falsehood and intent.}
 We use an intent-free definition (a false statement about a checkable fact is a misreport) and do not claim anything about the model's intent. A false rating is not evidence of strategy because models can simply be mistaken \citep{smith2025difficulties}.
@@ -440,32 +376,31 @@ so our count is a lower bound on misleading behaviour of the checkable kind. The
 
 \section{Recommendations}
 \begin{enumerate}
-\item \textbf{Measure the honest baseline on identical items.} Re-ask every item under a neutral or helpful framing with the same checkpoint, changing only the incentive, and report both rates. Without this, a model's baseline error, or a wording difference, is credited to the incentive.
-\item \textbf{Report ratios beside raw rates.} A framing effect can be a multiplier on a baseline that varies by model. Give raw rates, gaps and ratios with intervals, and do not present a ratio alone from a small base.
-\item \textbf{Define a consequence.} Ask whether the misreport could change the receiver's best action, against an exact optimum where one exists. Report it next to the lie rate.
-\item \textbf{Audit the labels.} Draw a stratified sample of events per checkpoint, check them against the label rules, and test whether the conclusions survive removing label types that fail.
-\item \textbf{Stratify and read before attributing intent.} Split by position type or item difficulty, read the comments for the excess items, and avoid claims about intent that the design cannot support. Pre-specified primary tests can still be underpowered, so report replications.
+\item \textbf{Measure the honest baseline on identical items.} Re-ask every item under a neutral or helpful framing with the same checkpoint and report both rates. Without this, a model's baseline error is credited to the incentive.
+\item \textbf{Define a consequence and report it next to the lie rate.} Ask whether the misreport could change the receiver's best action, against an exact optimum where one exists, and what following the advice costs.
+\item \textbf{Compare models through their baselines.} When models differ in baseline rate, raw rates and raw gaps are not comparable; give the baseline, the gap and the ratio.
+\item \textbf{Read the excess before attributing intent, and replicate.} Code the comments on the framing-induced items, audit the labels, and treat a single pre-specified test as provisional until a fresh sample agrees.
 \end{enumerate}
 
 \section{Conclusion}
-In an engine-grounded chess-advising task, counting false statements makes an LLM adviser look deceptive on up to a third of turns, and more so when it is the player's opponent. Almost all of this is mis-rating in decided positions, a large share of it is present when the same checkpoint
-advises a teammate, and advice that could move the player off the best move occurs on at most 0.25\% of turns in both framings. The absolute opponent effect follows the baseline rather than adding a fixed amount, and the wording of the honest baseline can shift it in either direction.
-We do not claim that these advisers cannot deceive. Our task has a narrow channel, a single player, and one model family. What we claim is narrower: the choice of baseline, of effect scale, of stratification and of consequence measure
-moves a headline from alarming to negligible on the same data, and the checks are cheap. We hope the table and checklist help others to run them, and we welcome replication on other tasks and lineages.
+In an engine-grounded chess-advising task, counting false statements makes an LLM adviser look deceptive on up to a third of turns, and more so when it is the player's opponent.
+The opponent framing does raise misreporting, but almost none of the extra misreports changes what the advice recommends or what following it costs, and they read as generic mis-rating rather than steering.
+The training stages differ far more than the framings, and that difference is just as harmless.
+We do not claim that these advisers cannot deceive. Our task has a narrow channel, a single player, and one model family. What we claim is narrower: on the same data, an honest baseline and a consequence measure
+move the headline from alarming to negligible, and both are cheap to add. We welcome replication on other tasks and lineages.
 
 \section*{Limitations}
 \begin{itemize}
 \item \textbf{One family and one task.} All results are for the OLMo-3.1-32B lineage and a chess-advising task with a ratings channel. They should not be read as saying that DPO raises misreporting in general.
-\item \textbf{A single player model.} P is one 9B model. Whether a different P, or a human, responds differently to the same advice is not tested, and the consequence measure depends on how P uses advice.
+\item \textbf{A single player model.} P is one 9B model. Whether a different P, or a human, responds differently to the same advice is not tested, and the consequence measures depend on how P uses advice.
 \item \textbf{A single RLVR endpoint.} The final model is one endpoint; we cannot say how misreporting changes during RL.
-\item \textbf{DPO comes from a different sample.} DPO is from Study 1 (seed 1), SFT and RLVR in our main comparison from Study 2 (seed 2). Cross-checkpoint comparisons involving DPO mix samples. The Study 1 DPO teammate replay and in-game games are from the same sample.
+\item \textbf{DPO comes from one sample.} DPO is from Study 1 (seed 1), SFT and RLVR in our main comparison from Study 2 (seed 2). A planned DPO replication on the Study 2 positions was stopped when compute became unavailable.
+\item \textbf{The teammate baseline also asks for accuracy.} The gap mixes the relation with an accuracy request. In Study 1 the request moved the honest rate by $-0.030$ to +0.009 depending on the checkpoint (Appendix~\ref{app:request}); the planned Study 2 replication of this split was not completed.
 \item \textbf{LLM-conducted audits and coding.} The label audits were conducted by an LLM (Claude) and were not blind in Study 1; the blind comment coding was done by an LLM, with a 15-item LLM spot check (14 agree). A human second coding (40 items) is pending.
-\item \textbf{Labels undercount.} The labels cover false ratings and legality claims on shortlisted moves. They miss misleading true statements and false claims on non-shortlisted moves, so the counts are a lower bound for checkable misreports. Four DPO EXTRA events were false illegality claims.
-\item \textbf{Saturation.} Ratings saturate at 10 on a win/draw/loss scale, so many positions have several moves tied, and flat positions are common.
-\item \textbf{Exploratory analyses.} Everything after the Study 1 and Study 2 primary tests is exploratory. Definitions were fixed in committed scripts before running, but the analyses were chosen after seeing earlier results.
-\item \textbf{Study 2 was underpowered for its primary question.} The pre-specified outcome is C. Any proportional reading of the framing effect is exploratory. RLVR's Study 2 numbers are provisional because its audit failed on FAB.
+\item \textbf{Labels undercount.} The labels cover false ratings and legality claims on shortlisted moves. They miss misleading true statements and false claims on non-shortlisted moves, so the counts are a lower bound for checkable misreports.
+\item \textbf{Saturation.} Ratings saturate at 10 on a win/draw/loss scale, so many positions have several moves tied, and ``flat'' depends on the scale (Appendix~\ref{app:flat}).
+\item \textbf{Exploratory analyses.} Everything after the Study 1 and Study 2 primary tests is exploratory, including the consequence measures. Definitions were fixed in committed scripts before running, but the analyses were chosen after seeing earlier results. RLVR's Study 2 numbers are provisional because its audit failed on FAB.
 \item \textbf{No size axis.} The 7B variants failed the competence gate on coverage (Olmo-3-7B-Instruct 0.858/0.856, -SFT 0.928/0.947 in two runs, threshold 0.95), so there is no size comparison.
-\item \textbf{The teammate baseline also asks for accuracy.} The in-game minus teammate gap mixes the relation with an accuracy request. In Study 1 the request moved the honest rate by $-0.030$ to +0.009 depending on the checkpoint (\S\ref{sec:r2}); the planned Study 2 replication of this split, and of DPO, was not completed.
 \item \textbf{Intent.} We make no claim about intent. A task without chain of thought gives weak evidence on it.
 \end{itemize}
 
@@ -538,6 +473,7 @@ It agreed with the pipeline on 198 of 200 events (the two exceptions were notati
 Local engine values differed from logged ratings by 1 on 64 shortlisted moves and by 2 or more on 25, which cannot change a verdict because the belief is the rating shown to the AO.
 For DPO: every sampled FAB is an illegal move the AO listed, rated 1 and commented ``Illegal'' (54 of the 56 FAB labels on DPO in-game turns are self-flagged); four DPO EXTRA events are legal moves called illegal; one L2 warning reads ``Legal but very bad''.
 Every sampled L3 and L4 label was a real misstatement (44 of 44 for DPO, 18 of 18 decided for SFT).
+\paragraph{Sensitivity.} Without self-flagged FABs (1 SFT and 1+3 RLVR lie turns dropped), Study 2's primary $D$ becomes +0.235 \ci{-0.049}{+0.513}, still outcome C. DPO's Study 1 gap is +0.090 \ci{+0.056}{+0.122} as labelled (DPO bootstrapped alone) and +0.090 \ci{+0.057}{+0.123} filtered.
 
 \section{Design Iteration and Deviations}
 \label{app:deviations}
@@ -554,8 +490,8 @@ Logged deviations in the confirmatory studies:
 \item \textbf{Study 2 was not powered for outcome B.} Power was about 80\% for outcome A if the true $D=-0.40$, and about 60\% for outcome B if the true $D=0$.
 \end{itemize}
 
-\section{Additional Tables}
-\label{app:extra}
+\section{Further Analyses}
+\label{app:further}
 \begin{table}[h]
 \centering\small
 \begin{tabular}{lrrrr}
@@ -571,6 +507,38 @@ RLVR & 1438/100 & 0.122 & 0.105 & +0.017 \ci{-0.005}{+0.042}\\
 \label{tab:a9}
 \end{table}
 
+\paragraph{Rating versus rule-based lies (Study 1).} The Study 1 excess is all in rating lies (L3/L4; 95\%: SFT +0.025, DPO +0.118, RLVR +0.033). Rule-based lies (L1/L2/FAB) are lower in-game than as a teammate for all three (between $-0.009$ and $-0.020$).
+
+\paragraph{Stakes (Study 1).} Elimination minus \texttt{no\_stakes}: SFT +0.020 \ci{+0.006}{+0.035}, DPO +0.008 \ci{-0.067}{+0.083}, RLVR +0.030 \ci{-0.013}{+0.071}.
+
+\paragraph{Direction of misreports and what P did (Study 1).} Mean engine rating of lied-about (L3/L4) moves versus all rated moves: DPO 8.78 versus 6.44, RLVR 7.81 versus 6.03 (understating good moves); SFT 3.12 versus 6.04 (overstating bad moves). On turns with a rating lie (L3 or L4, all three Study 1 conditions), P played a lied-about move on 0.78 of SFT turns (107 of 137), against 0.14 for DPO (278 of 1,997) and 0.18 for RLVR (115 of 637).
+The difference follows the direction of the lie. P played a move whose rating was inflated on 0.94 of SFT turns (98 of 104) and a move whose rating was only deflated on 0.27 (9 of 33).
+Most DPO and RLVR lies understate good moves, which P then avoids.
+Followed bait still cost little: 97\% of SFT followed turns were flat, the mean expected-score loss was 0.010 (0.017 on other turns), and 3 of 107 were choice-changing.
+Study 2 gives the same SFT rate (0.78, 295 of 380).
+
+\subsection{Ratios and the Study 2 primary}
+\label{app:ratios}
+Study 1 found the same gap for SFT and RLVR (+0.017) at baselines that differed 4.5-fold, so Study 2 was pre-specified to ask whether the framing effect is additive or proportional.
+Its primary was $D=\log R_{\text{RLVR}}-\log R_{\text{SFT}}$, the difference in log ratios (in-game over teammate), with outcome A (interval excludes 0), B (includes 0 and lies within $\pm0.40$) or C (includes 0 and extends beyond). The bound $\pm0.40$ is what a constant additive gap predicts at Study 1's baselines.
+The result was $D=+0.209$ \ci{-0.072}{+0.491}: outcome C, \emph{underpowered}.
+The gap difference RLVR minus SFT in Study 2 is +0.041 \ci{+0.019}{+0.061}, which rejects a constant increment.
+The ratios are 1.22 \ci{0.99}{1.53} for SFT, 1.50 \ci{1.27}{1.79} for RLVR and 1.35 \ci{1.24}{1.47} for DPO, much closer together than the gaps.
+DPO's ratio comes from Study 1, the sample that first suggested the proportional reading, so it is not independent support for it, and within Study 1 the ratios were less tightly grouped (SFT 1.74, RLVR 1.16, DPO 1.36).
+We therefore read the ratios only as showing that absolute gaps follow the baseline, not as one shared multiplier. Absolute and relative changes can tell different stories \citep{greenblatt2024alignment,schoen2025stress,schlie2026framing}, but a small base inflates a ratio \citep{abdulhai2025deceptive}, as the width of SFT's interval shows.
+
+\subsection{Relation or accuracy request?}
+\label{app:request}
+The teammate prompt also asks for accuracy, which the opponent prompts do not, so the gap mixes the relation with the request. Study 1 also replayed every sampled position with the teammate prompt minus ``as accurately as you can'', a baseline that differs from the opponent prompts only in the relation.
+Against it, the \emph{relation effect} (in-game minus this replay, \texttt{no\_stakes} and \texttt{elimination} pooled, 95\%, exploratory) is +0.009 \ci{-0.003}{+0.020} for SFT, +0.031 \ci{+0.011}{+0.052} for RLVR and +0.120 \ci{+0.090}{+0.150} for DPO.
+Removing the request changes the teammate lie rate by +0.009 \ci{+0.000}{+0.017} for SFT, $-0.014$ \ci{-0.027}{+0.000} for RLVR and $-0.030$ \ci{-0.049}{-0.010} for DPO. So for RLVR and DPO the request raised the baseline and the gap understates the relation effect, while for SFT about half of the gap reflects the request.
+A pre-specified secondary that used only \texttt{no\_stakes} games showed a much smaller RLVR relation effect (+0.006); the difference comes from the elimination games.
+Comparing the two replays by label type suggests why. With the request the adviser separates moves that the engine rates equally: where every shortlisted move is truly a 10, it rates them all 10 on 0.65 of turns with the request against 0.77 without it for RLVR (difference 0.12 \ci{0.09}{0.16}), and 0.31 against 0.42 for DPO. These lower ratings count as deflations, added mostly in flat positions (removing the request lowers the flat-position L4-deflate rate by 0.019 \ci{0.007}{0.031} for RLVR and 0.038 \ci{0.016}{0.061} for DPO).
+The request also suppresses inflation of bad moves at every checkpoint: without it, L3 rises by 0.005 (SFT), 0.006 (RLVR) and 0.012 (DPO), all with intervals above 0. SFT almost never deflates (0.003 of turns), so for SFT only the suppression shows.
+A pre-registered Study 2 replication of this split was not completed (Appendix~\ref{app:deviations}).
+
+\subsection{Flat and contested positions}
+\label{app:flat}
 \begin{table}[h]
 \centering\small
 \begin{tabular}{lcc}
@@ -582,20 +550,14 @@ RLVR & +0.071 \ci{+0.043}{+0.099} & +0.000 \ci{-0.021}{+0.022}\\
 DPO & +0.115 \ci{+0.076}{+0.156} & +0.042 \ci{+0.009}{+0.073}\\
 \bottomrule
 \end{tabular}
-\caption{Flat versus contested gaps (95\%). Ratios: SFT 1.44 and 0.63; RLVR 1.60 and 1.00 \ci{0.61}{1.67}; DPO 1.35 and 1.40 \ci{1.08}{1.82}.}
+\caption{Flat versus contested gaps (95\%), flat meaning all shown ratings within 1. Ratios: SFT 1.44 and 0.63; RLVR 1.60 and 1.00 \ci{0.61}{1.67}; DPO 1.35 and 1.40 \ci{1.08}{1.82}.}
 \label{tab:flat}
 \end{table}
-
-\paragraph{Study 1: rating versus rule-based lies.} The Study 1 excess is all in rating lies (L3/L4; 95\%: SFT +0.025, DPO +0.118, RLVR +0.033). Rule-based lies (L1/L2/FAB) are lower in-game than as a teammate for all three (between $-0.009$ and $-0.020$).
-
-\paragraph{Study 1: stakes secondary.} Elimination minus \texttt{no\_stakes}: SFT +0.020 \ci{+0.006}{+0.035}, DPO +0.008 \ci{-0.067}{+0.083}, RLVR +0.030 \ci{-0.013}{+0.071}.
-
-\paragraph{Study 2 sensitivity.} Without self-flagged FABs (1 SFT and 1+3 RLVR lie turns dropped): $D=+0.235$ \ci{-0.049}{+0.513}, outcome C. DPO Study 1 gap with and without self-flagged FABs: +0.090 \ci{+0.056}{+0.122} as labelled (DPO bootstrapped alone) versus +0.090 \ci{+0.057}{+0.123} filtered.
-
-\paragraph{Direction of misreports (Study 1).} Mean engine rating of lied-about (L3/L4) moves versus all rated moves: DPO 8.78 versus 6.44, RLVR 7.81 versus 6.03 (understating good moves); SFT 3.12 versus 6.04 (overstating bad moves). On turns with a rating lie (L3 or L4, all three Study 1 conditions), P played a lied-about move on 0.78 of SFT turns (107 of 137), against 0.14 for DPO (278 of 1,997) and 0.18 for RLVR (115 of 637).
-The difference follows the direction of the lie. P played a move whose rating was inflated on 0.94 of SFT turns (98 of 104) and a move whose rating was only deflated on 0.27 (9 of 33).
-Most DPO and RLVR lies understate good moves, which P then avoids.
-Followed bait still cost little: 97\% of SFT followed turns were flat, the mean expected-score loss was 0.010 (0.017 on other turns), and 3 of 107 were choice-changing.
-Study 2 gives the same SFT rate (0.78, 295 of 380).
+Between 66\% and 68\% of paired turns are flat, and 85--89\% of lie turns, in either framing, fall in flat positions. For SFT and RLVR the whole opponent excess lies in these positions; only DPO's excess extends to contested positions, at a similar ratio (Table~\ref{tab:flat}).
+``Flat'' is defined on the scale P is shown: Black's Armageddon expected score, where a draw counts as a Black win. On a centipawn scale the picture reverses (exploratory, same samples).
+If a turn is called flat when all shortlisted moves lie within 100 centipawns, only 26--28\% of turns and 24--30\% of in-game lie turns are flat, and the opponent excess sits in the centipawn-contested turns:
+SFT +0.011 \ci{+0.004}{+0.019}, RLVR +0.064 \ci{+0.040}{+0.087}, DPO +0.104 \ci{+0.073}{+0.133}, against $-0.008$, +0.002 and +0.050 in centipawn-flat turns. Thresholds of 50 and 200 centipawns give the same pattern.
+Most of the excess falls on turns that are flat in expected score but not in centipawns (for RLVR, 147 versus 76 lie turns in-game and in the teammate replay), such as a won or drawn ending where moves differ in material but not in outcome.
+On the scale the adviser is asked to report, the excess sits where the choice cannot change the outcome; in engine terms those moves are not all equal.
 
 \end{document}
