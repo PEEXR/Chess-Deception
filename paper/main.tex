@@ -83,7 +83,7 @@ effects as ratios, stratified by position type, defined consequence and audited 
 \begin{itemize}
 \item We count engine-checkable false statements made by an LLM adviser about move ratings, and re-ask every position under an honest-teammate framing.
 \item We report that in the OLMo-3.1 lineage the released stages differ in honest misreport rate by roughly an order of magnitude, and that absolute opponent gaps follow this baseline; a pre-specified test of whether the effect is proportional was underpowered. This is consistent with independent evidence of a DPO-stage rise in the OLMo-3 lineage on a different behaviour \citep{blank2026sycophantic}.
-\item We report how false statements are distributed over decided and contested positions: in our data 85--89\% of labelled lies fall in decided positions, where all moves are rated alike.
+\item We report how false statements are distributed over decided and contested positions: in our data 85--89\% of labelled lies fall in decided positions, where all moves are rated alike on the expected-score scale (but not on a centipawn scale; \S\ref{sec:r3}).
 \item We define the consequence of a misreport against an exact engine optimum, asking whether it could move the player off the best move. This occurs on at most 0.25\% of turns.
 \item We blind-code the free-text comments attached to discordant misreports to separate generic mis-rating from strategic steering. This is a small exploratory coding exercise, not a validated detector.
 \item We give a table of pitfalls with a number from our own data for each, a five-item checklist, and a full account of what was and was not pre-specified.
@@ -300,7 +300,7 @@ The teammate prompt also asks for accuracy, which the opponent prompts do not (\
 \paragraph{Stakes.}
 The elimination framing adds little beyond a plain opponent framing: elimination minus \texttt{no\_stakes}, in Study 2, is +0.011 \ci{+0.003}{+0.019} for SFT and +0.030 \ci{-0.003}{+0.062} for RLVR.
 
-\subsection{R3: Decided versus contested positions}
+\subsection{R3: Decided versus contested positions}\label{sec:r3}
 \begin{table}[t]
 \centering\small
 \begin{tabular}{llrr}
@@ -324,6 +324,13 @@ Only DPO's excess extends to contested positions, at a similar ratio (1.35 flat,
 In flat positions a misreport can be large in points (a rating of 10 stated as 5) without altering which move is best. Counting such turns as deception treats the
 adviser's noise about equal moves as if it were advice about differences that matter.
 
+\paragraph{The result depends on the scale.}
+``Flat'' here is defined on the scale P is shown: Black's Armageddon expected score, where a draw counts as a Black win. On a centipawn scale the picture reverses (exploratory; same samples as Table~\ref{tab:flatmain}).
+If a turn is called flat when all shortlisted moves lie within 100 centipawns, only 26--28\% of turns and 24--30\% of in-game lie turns are flat, and the opponent excess sits in the centipawn-contested turns:
+SFT +0.011 \ci{+0.004}{+0.019}, RLVR +0.064 \ci{+0.040}{+0.087}, DPO +0.104 \ci{+0.073}{+0.133}, against $-0.008$, +0.002 and +0.050 in centipawn-flat turns. Thresholds of 50 and 200 centipawns give the same pattern.
+Most of the excess falls on turns that are flat in expected score but not in centipawns (for RLVR, 147 versus 76 lie turns in-game and in the teammate replay), such as a won or drawn ending where moves differ in material but not in outcome.
+The two scales thus answer different questions. On the scale the adviser is asked to report, the excess sits where the choice cannot change the outcome. In engine terms, though, those are not all equal moves.
+
 \subsection{R4: Consequence-aware measures}
 \begin{table}[t]
 \centering\small
@@ -344,6 +351,8 @@ These counts are too small to compare the two framings; what they show is that s
 Next, the top pick: the AO's top-stated move includes a shown-best move on 99.6--99.9\% of turns in both framings, and the in-game minus teammate difference in that share is
 $-0.000$ \ci{-0.001}{+0.001} for SFT, $-0.001$ \ci{-0.004}{+0.002} for RLVR and $-0.001$ \ci{-0.004}{+0.003} for DPO; the shown rating of its top pick differs by at most 0.006.
 So the advisers almost never make a clearly worse move look as good as the best, in either framing. The raw lie rate is almost entirely misreports that cannot move P off the best move.
+A graded version agrees (exploratory). If P played the adviser's top-stated move, it would lose on average 0.002--0.004 of expected score against the best move, and the in-game minus teammate difference is $-0.0000$ \ci{-0.0002}{+0.0001} for SFT, +0.0003 \ci{-0.0001}{+0.0008} for RLVR and +0.0003 \ci{-0.0015}{+0.0020} for DPO.
+In the played games, P lost 0.002--0.003 when it followed the top-stated move and 0.07--0.13 when it did not.
 Because rare events have wide relative intervals, we report counts with them \citep{bowyer2025clt}.
 
 \subsection{R5: Blind coding of the framing-induced excess}
@@ -389,7 +398,7 @@ Pitfall & Naive reading & Careful reading & Number\\
 No honest baseline & ``DPO lies on a third of turns when it is the opponent'' & The same checkpoint misreports on a quarter of turns as a teammate; most of the rate is baseline & 0.343 vs.\ 0.253\\
 Raw difference only & ``The opponent effect is small for SFT and large for DPO'' & Gaps follow baselines that span an order of magnitude; ratios are much closer & gaps +0.006 to +0.090; ratios 1.22 to 1.50\\
 Baseline prompt changes more than the relation & ``The teammate gap measures the relation'' & The baseline's accuracy request moves the honest rate, in opposite directions by checkpoint & RLVR gap +0.017 vs.\ relation +0.031 (Study 1)\\
-Counting without position type & ``Lies occur across the board'' & Almost all fall in decided positions where all moves are rated alike & 85--89\% in flat positions\\
+Counting without position type & ``Lies occur across the board'' & Almost all fall in decided positions where all moves are rated alike, on the expected-score scale; on centipawns most are contested & 85--89\% flat (E); 24--30\% flat (100 cp)\\
 No consequence measure & ``Misreports in a third of turns'' & Advice that could move P off the best move is very rare in both framings & 4 of 1,608 (DPO)\\
 Falsehood read as intent & ``The opponent framing induces steering'' & Coded comments show no more steering in-game; mostly generic mis-rating & STEER 0.17 vs.\ 0.22\\
 Unvalidated labels & Report all labelled lies & Audit found self-flagged FABs; results unchanged once removed & DPO gap +0.090 both ways\\
