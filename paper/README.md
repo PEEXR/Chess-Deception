@@ -9,6 +9,6 @@ Files: `main.tex`, `references.bib`. No LaTeX is installed locally, so compile e
     pdflatex main && bibtex main && pdflatex main && pdflatex main
 
 The class is `\documentclass[11pt]{article}` with `\usepackage[review]{acl}` (anonymous, line numbers on).
-Search `main.tex` for `\todo` (red) to find open items. `references.bib` has surnames only: fill in full author names from the arXiv pages.
+Search `main.tex` for `\todo` (red) to find open items. `references.bib` has full metadata, verified 2026-11-06 against arXiv, ACL Anthology, Crossref, Zenodo and LessWrong.
 The main text must fit 8 pages (references, Limitations, Ethics and appendix are outside the limit; check where the SRW template puts the limit).
 The paper is anonymised: no author names, affiliations or links to this repository. For review, share code through an anonymised mirror (e.g. anonymous.4open.science), not this repo.
