@@ -30,3 +30,12 @@ logs from `runs/outputs/`, which isn't in the repository (see the top-level READ
 | `comments/mech_topmove.py` | Whether the top-stated move includes the engine's best move |
 | `comments/flat_split.py` | Misreports in flat vs contested positions |
 | `comments/choice_changing.py` | Consequence-aware measure: misreports that could change P's choice |
+
+## `review/`: Exploratory analyses for the paper review
+
+| Script | What it does |
+|---|---|
+| `cp_strata.py` | Flat vs contested on a centipawn scale (thresholds 50/100/200 cp) and an E-spread variant |
+| `graded_loss.py` | Expected-score loss from following the advice, in-game vs teammate replay |
+| `bait_followed.py` | How often P followed an L3 bait move, and what it cost |
+| `_common.py` | Shared loaders, pairing, stated-rating helpers and game-clustered bootstrap |
