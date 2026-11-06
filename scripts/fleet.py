@@ -169,7 +169,7 @@ for st in sorted((w / "a9").glob("*/state.json")):
         "step": s.get("step"), "alive": alive(s.get("pid", 0)), "games": prog, "gates": gates[-2:],
         "failed_log": next((l.split("FAILED ", 1)[1] for l in reversed(lines[-3:]) if "] FAILED " in l), None),
         "last": lines[-1] if lines else "", "log_age_s": (int(time.time() - max(q.stat().st_mtime for q in logs)) if logs else None),
-        "finished": any(l.endswith(("A9_DONE", "A10_DONE", "PROBE_DONE")) for l in lines[-3:]),
+        "finished": any(l.endswith(("A9_DONE", "A10_DONE", "PROBE_DONE", "A11_DONE", "A11_REPLAY_DONE")) for l in lines[-3:]),
     })
 sh = lambda c: subprocess.run(c, shell=True, capture_output=True, text=True).stdout.strip()
 res["gpu"] = sh("nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader")
@@ -369,7 +369,8 @@ def cmd_watch(a) -> None:
     boxes = select(a.roles)
     seen: dict[str, tuple] = {}
     warned: set[tuple] = set()
-    last_fetch: dict[str, float] = {b.role: time.time() for b in boxes}
+    # 0 = copy on the first reachable poll, so every (re)start of the watch secures outputs at once
+    last_fetch: dict[str, float] = {b.role: 0.0 for b in boxes}
     print(f"watching {[b.role for b in boxes]} every {a.interval}s; safety fetch every {a.fetch_min} min", flush=True)
     while True:
         events = []
@@ -381,7 +382,10 @@ def cmd_watch(a) -> None:
                 if key not in warned:
                     warned.add(key); events.append(f"{box.role}: {'GONE' if h.get('gone') else 'unreachable'} ({h['error']})")
                 continue
-            warned.discard((box.role, "error"))
+            if (box.role, "error") in warned:  # reachable again after an outage: copy outputs now
+                warned.discard((box.role, "error"))
+                events.append(f"{box.role}: reachable again | " + _safe(lambda: fetch_one(box), box))
+                last_fetch[box.role] = time.time()
             for p in h["pipelines"]:
                 k = f"{box.role}/{p['run']}"
                 sig = (tuple(p["completed"]), bool(p["done"] or p["finished"]), p["failed"])

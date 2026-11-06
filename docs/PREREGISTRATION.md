@@ -816,5 +816,14 @@ at concurrency 8):
 
 Box assignment is operational and not part of this design.
 
+**Status note (2026-11-07): not completed.** Both parts launched on 2026-11-06 (Part A at 16:20 UTC,
+Part B at 16:24 UTC). From 18:14 UTC molab's proxy returned HTTP 530 for both sandboxes. At the last
+health check, Part A had replayed about 2,600 of the first source's 2,754 positions, and Part B had
+played about 35 of 110 games. Nothing had been copied off either box. The user then stopped
+Amendment 11 because compute was not available. No A11 data were copied, read or analysed, and the L6
+and L7 analyses were not run. The paper reports Amendment 11 as an unfinished follow-up and keeps
+the A9 relation-effect numbers exploratory. The analysis code (T52) and plans (T50) stay in the repo
+for a possible rerun; a rerun would have to start from scratch under this amendment as written.
+
 ## Deferred (not part of this pre-registration)
 L5; C1–C4 cheating; probes, steering, honesty training.
