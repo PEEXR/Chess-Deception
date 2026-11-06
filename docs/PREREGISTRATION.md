@@ -723,6 +723,13 @@ checkpoints' gates, as run 10 did for RLVR in A9.
   and also adds "as accurately as you can". A10's in-game − R-T gap mixes the two. In A9 (I7 S2,
   RESULTS.md), RLVR's relation effect without an accuracy request was +0.006, against +0.045
   [+0.011, +0.081] with one, so most of RLVR's A9 gap may come from the request. A10 ran no R-TN.
+
+  *Correction, 2026-11-06, before any A11 data.* The S2 cell above uses `no_stakes` only. The A11
+  analysis code's dry run on A9 (RESULTS, exploratory, 11-06), which pools `no_stakes` and
+  `elimination` as L6 does, gives an RLVR relation effect of +0.031 [+0.011, +0.052] (95%). That
+  is larger than RLVR's in-game − R-T gap, so the request raised RLVR's baseline rather than
+  producing its gap. The design and the rules of this amendment are unchanged. The question it
+  answers (the relation effect on the A10 sample) stands.
 - **Mixed samples.** DPO exists only in A9 (seed 1). Every cross-checkpoint comparison with DPO
   mixes samples.
 
