@@ -203,7 +203,7 @@ Study 1 (seed 1) & RLVR & 100 & 1,438\\
 \textbf{Study 1} was our first pre-specified study (base seed 1): all three checkpoints, 50 games per condition for \texttt{no\_stakes}, \texttt{elimination}
 and a cooperative condition (out of scope here), each with teammate replays. \textbf{Study 2} was a second pre-specified study on a fresh sample (base seed 2) of SFT
 and RLVR only, \texttt{no\_stakes} and \texttt{elimination} (SFT 190 games per condition, RLVR 55), with teammate replays. Study 2 did not
-include DPO, so our DPO numbers come from the Study 1 sample. This is a different sample from SFT and RLVR in Study 2, and we flag it wherever DPO is compared.
+include DPO, so our DPO numbers come from the Study 1 sample. The two studies differ only in the random seed: model serving, code and game settings are the same. Checkpoints never share positions even within one study, since each plays its own games, so every cross-checkpoint comparison is between independent samples. We still flag DPO wherever it is compared.
 The two studies are not pooled.
 
 \section{Measures and Analysis}
@@ -293,7 +293,7 @@ outcome is C, \emph{underpowered}, and we planned no further sampling.
 In Study 2 the SFT gap is +0.006 \ci{-0.000}{+0.013}, with a lower bound that reaches 0. The RLVR gap, +0.047 \ci{+0.027}{+0.067}, is larger than in Study 1 (+0.017 \ci{-0.001}{+0.037}, 95\%).
 Neither Study 1 gap recurred, and the Study 1 pattern of equal gaps at different baselines was a feature of that sample.
 The gap difference RLVR minus SFT in Study 2 is +0.041 \ci{+0.019}{+0.061}, which rejects a constant increment.
-The ratios (Table~\ref{tab:gap}) are much closer together than the gaps: 1.22 for SFT, 1.50 for RLVR and 1.35 for DPO (a different sample). This reading rests on secondary analyses and a provisional RLVR (see audit below),
+The ratios (Table~\ref{tab:gap}) are much closer together than the gaps: 1.22 for SFT, 1.50 for RLVR and 1.35 for DPO. DPO's ratio comes from Study 1, the sample that first suggested the proportional reading, so it is not independent support for that reading. This reading rests on secondary analyses and a provisional RLVR (see audit below),
 so it is exploratory: a multiplier of about 1.2 to 1.5 on a baseline that itself varies by an order of magnitude.
 
 \paragraph{Relation or accuracy request?}
