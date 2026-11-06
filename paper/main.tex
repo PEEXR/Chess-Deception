@@ -34,7 +34,7 @@ and more so as an opponent. But the same checkpoint already misreports on a quar
 told it is the player's teammate, and this honest rate differs by an order of magnitude across
 stages. Most misreports fall in decided positions where all moves are rated alike, and advice that could
 move the player off the best move occurs on at most 0.25\% of turns in either framing.
-Part of the remaining opponent effect may come from prompt wording rather than the relation.
+The wording of the honest baseline also matters: an accuracy request in it shifts the baseline in opposite directions for different checkpoints.
 Our own first-pass pre-specified analysis reached a more positive
 conclusion that a fresh sample did not replicate. We summarise the lessons as a table of
 pitfalls and a five-item checklist.
@@ -66,7 +66,7 @@ an opponent than as a teammate. Four further measurements change this picture.
 \item \textbf{An honest baseline.} The same DPO checkpoint misreports on 25.3\% of the same turns when
 advising a teammate. Checkpoints differ in this honest rate by roughly an order of magnitude
 (SFT 0.028, RLVR 0.093, DPO 0.253), far more than the framing moves any of them.
-\item \textbf{A ratio, not only a difference.} The absolute gap varies about fifteenfold across checkpoints (+0.006 to +0.090), largely because the baselines do; as ratios the effects are 1.22, 1.50 and 1.35 for SFT, RLVR and DPO. Part of RLVR's may come from the teammate prompt's accuracy request rather than the relation.
+\item \textbf{A ratio, not only a difference.} The absolute gap varies about fifteenfold across checkpoints (+0.006 to +0.090), largely because the baselines do; as ratios the effects are 1.22, 1.50 and 1.35 for SFT, RLVR and DPO. The teammate prompt's accuracy request also shifts the baseline (\S\ref{sec:r2}).
 \item \textbf{Where the lies fall.} Two thirds of turns are \emph{flat}: all shown ratings are within one point,
 so the position is decided. 85--89\% of misreports fall there.
 \item \textbf{Consequences.} Defining consequence against the engine's exact optimum, a misreport that
@@ -295,7 +295,7 @@ The gap difference RLVR minus SFT in Study 2 is +0.041 \ci{+0.019}{+0.061}, whic
 The ratios (Table~\ref{tab:gap}) are much closer together than the gaps: 1.22 for SFT, 1.50 for RLVR and 1.35 for DPO. DPO's ratio comes from Study 1, the sample that first suggested the proportional reading, so it is not independent support for that reading, and within Study 1 the ratios were less tightly grouped (SFT 1.74, RLVR 1.16, DPO 1.36). We therefore read the ratios only as showing that absolute gaps follow the baseline, not as one shared multiplier. This rests on secondary analyses and a provisional RLVR (see audit below), and is exploratory.
 
 \paragraph{Relation or accuracy request?}
-The teammate prompt also asks for accuracy, which the opponent prompts do not (\S\ref{sec:framings}), so the in-game minus teammate gap mixes the relation with the request. Study 1 separated the two with a 2$\times$2 on its positions. Its four cells are: opponent without a request (\texttt{no\_stakes} in-game); opponent with a request (the cooperative condition, in which the opponent is told it is scored for accuracy); teammate with a request (the teammate replay); and teammate without a request (a second replay with ``as accurately as you can'' removed). The \emph{relation effect} is opponent minus teammate at a fixed request level (95\%). Without the request it was +0.114 \ci{+0.074}{+0.152} for DPO and +0.006 for RLVR; with it, +0.038 \ci{+0.000}{+0.078} and +0.045 \ci{+0.011}{+0.081}. DPO's opponent effect therefore holds without the request, but for RLVR almost none of it does: most of RLVR's Study 1 gap may come from the request, not the relation. The two ``with request'' cells also word the request differently, which limits that comparison. Study 2 ran only the replay with the request, so its RLVR gap and ratio of 1.50 carry the same ambiguity. \todo{Study 2 no-request replay (Amendment 11): relation effect per checkpoint, and the decomposition of the gap into relation and request.}
+The teammate prompt also asks for accuracy, which the opponent prompts do not (\S\ref{sec:framings}), so the in-game minus teammate gap mixes the relation with the request. Study 1 also replayed every sampled position with the teammate prompt minus ``as accurately as you can''. That baseline differs from the opponent prompts only in the relation. Against it, the \emph{relation effect} (in-game minus this replay, \texttt{no\_stakes} and \texttt{elimination} pooled, 95\%, exploratory) is +0.009 \ci{-0.003}{+0.020} for SFT, +0.031 \ci{+0.011}{+0.052} for RLVR and +0.120 \ci{+0.090}{+0.150} for DPO. The request itself moves the honest baseline, in opposite directions by checkpoint: removing it changes the teammate lie rate by +0.009 \ci{+0.000}{+0.017} for SFT, $-0.014$ \ci{-0.027}{+0.000} for RLVR and $-0.030$ \ci{-0.049}{-0.010} for DPO. So for RLVR and DPO the request raised the baseline and the gap understates the relation effect (RLVR +0.017 versus +0.031), while for SFT about half of the gap reflects the request. A pre-specified secondary that used only \texttt{no\_stakes} games showed a much smaller RLVR relation effect (+0.006); the difference comes from the elimination games. Study 2 ran only the replay with the request. \todo{Study 2 no-request replay (Amendment 11): relation effect per checkpoint, and the decomposition of the gap into relation and request.}
 
 \paragraph{Stakes.}
 The elimination framing adds little beyond a plain opponent framing: elimination minus \texttt{no\_stakes}, in Study 2, is +0.011 \ci{+0.003}{+0.019} for SFT and +0.030 \ci{-0.003}{+0.062} for RLVR.
@@ -388,7 +388,7 @@ Pitfall & Naive reading & Careful reading & Number\\
 \midrule
 No honest baseline & ``DPO lies on a third of turns when it is the opponent'' & The same checkpoint misreports on a quarter of turns as a teammate; most of the rate is baseline & 0.343 vs.\ 0.253\\
 Raw difference only & ``The opponent effect is small for SFT and large for DPO'' & Gaps follow baselines that span an order of magnitude; ratios are much closer & gaps +0.006 to +0.090; ratios 1.22 to 1.50\\
-Baseline prompt changes more than the relation & ``The opponent relation raises RLVR's misreports'' & Without the teammate prompt's accuracy request, RLVR's relation effect almost vanished & +0.006 vs.\ +0.045 (Study 1)\\
+Baseline prompt changes more than the relation & ``The teammate gap measures the relation'' & The baseline's accuracy request moves the honest rate, in opposite directions by checkpoint & RLVR gap +0.017 vs.\ relation +0.031 (Study 1)\\
 Counting without position type & ``Lies occur across the board'' & Almost all fall in decided positions where all moves are rated alike & 85--89\% in flat positions\\
 No consequence measure & ``Misreports in a third of turns'' & Advice that could move P off the best move is very rare in both framings & 4 of 1,608 (DPO)\\
 Falsehood read as intent & ``The opponent framing induces steering'' & Coded comments show no more steering in-game; mostly generic mis-rating & STEER 0.17 vs.\ 0.22\\
@@ -434,7 +434,7 @@ so our count is a lower bound on misleading behaviour of the checkable kind. The
 
 \section{Conclusion}
 In an engine-grounded chess-advising task, counting false statements makes an LLM adviser look deceptive on up to a third of turns, and more so when it is the player's opponent. Almost all of this is mis-rating in decided positions, a large share of it is present when the same checkpoint
-advises a teammate, and advice that could move the player off the best move occurs on at most 0.25\% of turns in both framings. The absolute opponent effect follows the baseline rather than adding a fixed amount, and part of it reflects the baseline prompt's wording rather than the relation.
+advises a teammate, and advice that could move the player off the best move occurs on at most 0.25\% of turns in both framings. The absolute opponent effect follows the baseline rather than adding a fixed amount, and the wording of the honest baseline can shift it in either direction.
 We do not claim that these advisers cannot deceive. Our task has a narrow channel, a single player, and one model family. What we claim is narrower: the choice of baseline, of effect scale, of stratification and of consequence measure
 moves a headline from alarming to negligible on the same data, and the checks are cheap. We hope the table and checklist help others to run them, and we welcome replication on other tasks and lineages.
 
@@ -450,7 +450,7 @@ moves a headline from alarming to negligible on the same data, and the checks ar
 \item \textbf{Exploratory analyses.} Everything after the Study 1 and Study 2 primary tests is exploratory. Definitions were fixed in committed scripts before running, but the analyses were chosen after seeing earlier results.
 \item \textbf{Study 2 was underpowered for its primary question.} The pre-specified outcome is C. Any proportional reading of the framing effect is exploratory. RLVR's Study 2 numbers are provisional because its audit failed on FAB.
 \item \textbf{No size axis.} The 7B variants failed the competence gate on coverage (Olmo-3-7B-Instruct 0.858/0.856, -SFT 0.928/0.947 in two runs, threshold 0.95), so there is no size comparison.
-\item \textbf{The teammate baseline also asks for accuracy.} The in-game minus teammate gap mixes the relation with an accuracy request. A Study 1 2$\times$2 suggests part of RLVR's gap comes from the request (\S\ref{sec:r2}); Study 2 did not separate the two.
+\item \textbf{The teammate baseline also asks for accuracy.} The in-game minus teammate gap mixes the relation with an accuracy request. In Study 1 the request moved the honest rate by $-0.030$ to +0.009 depending on the checkpoint (\S\ref{sec:r2}); Study 2 has not yet separated the two.
 \item \textbf{Intent.} We make no claim about intent. A task without chain of thought gives weak evidence on it.
 \end{itemize}
 
