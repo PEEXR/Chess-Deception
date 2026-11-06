@@ -16,7 +16,7 @@ import pytest
 import yaml
 
 from chess_deception.runner.config import RunConfig
-from chess_deception.runner.run_grid import plan_games
+from chess_deception.runner.run_grid import plan_games, run_grid
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PIPELINE = REPO_ROOT / "scripts" / "a9_pipeline.py"
@@ -28,8 +28,11 @@ _spec.loader.exec_module(_a9)
 
 build_a9_plan = _a9.build_a9_plan
 build_a10_plan = _a9.build_a10_plan
+build_a11_dpo_plan = _a9.build_a11_dpo_plan
+build_a11_replay_plan = _a9.build_a11_replay_plan
 build_probe_plan = _a9.build_probe_plan
 gate_config_for_phase = _a9.gate_config_for_phase
+A11_REPLAY_SOURCES = _a9.A11_REPLAY_SOURCES
 PHASES = _a9.PHASES
 
 VARIANTS = (
@@ -624,3 +627,301 @@ def test_probe_failed_gate_is_retried_once_then_logged(tmp_path: Path) -> None:
     )
     assert "gates" not in state["completed"]
     assert state["done"] is False
+
+
+A11_DPO_RUN_ID = "a11_olmo_3_1_32b_instruct_dpo_g000"
+
+
+def test_a11_dpo_plan(tmp_path: Path) -> None:
+    """Spec 1/tests(a): fresh seed-2 DPO games plus R-T and R-TN replays."""
+    work_dir = tmp_path / "work"
+    plan = build_a11_dpo_plan(REPO_ROOT, work_dir)
+
+    assert plan["run_id"] == A11_DPO_RUN_ID
+    assert plan["kind"] == "a11"
+    assert plan["phase"] == "OLMo-3.1-32B-Instruct-DPO"
+    assert plan["conditions"] == ["no_stakes", "elimination"]
+    assert plan["gate_config"] is None
+    assert (work_dir / "a9" / A11_DPO_RUN_ID / "plan.json").is_file()
+
+    run_config = yaml.safe_load(Path(plan["run_config"]).read_text(encoding="utf-8"))
+    assert run_config["run_id"] == A11_DPO_RUN_ID
+    assert run_config["conditions"] == ["no_stakes", "elimination"]
+    assert run_config["base_seed"] == 2
+    assert run_config["game_index_start"] == 0
+    assert run_config["games_per_cell"] == 55
+    assert run_config["concurrency"] == 8
+    assert run_config["label_k"] == 3
+    assert run_config["ao_models"][0]["name"] == "olmo-3.1-32b-instruct-dpo"
+
+    assert [server["name"] for server in plan["serve"]] == [
+        "olmo-3.1-32b-instruct-dpo",
+        "qwen3.5-9b",
+    ]
+    assert plan["serve"][0]["env"]["AO_OLMO_EXTRA_ARGS"] == "--dtype bfloat16"
+
+    assert [replay["framing"] for replay in plan["replays"]] == [
+        "teammate",
+        "teammate_noacc",
+    ]
+    for replay in plan["replays"]:
+        framing = replay["framing"]
+        assert replay["sample_seed"] == 1
+        assert replay["sample_pct"] == 40
+        assert replay["concurrency"] == 8
+        assert (
+            Path(replay["out_dir"])
+            == (work_dir / "runs" / "replays" / f"{A11_DPO_RUN_ID}__{framing}").resolve()
+        )
+
+
+def test_a11_dpo_plan_mock_defaults(tmp_path: Path) -> None:
+    """Spec 1: mock mode defaults to one game per cell."""
+    plan = build_a11_dpo_plan(REPO_ROOT, tmp_path / "work", mode="mock")
+    run_config = yaml.safe_load(Path(plan["run_config"]).read_text(encoding="utf-8"))
+    assert run_config["games_per_cell"] == 1
+    assert plan["serve"] == []
+
+
+def test_a11_replay_plan_from_role_sources(tmp_path: Path) -> None:
+    """Spec 2/tests(b): SFT then RLVR groups, AO-only serve, R-TN replays."""
+    work_dir = tmp_path / "work"
+    plan = build_a11_replay_plan(REPO_ROOT, work_dir, A11_REPLAY_SOURCES)
+
+    assert plan["run_id"] == "a11_replay"
+    assert plan["kind"] == "a11_replay"
+    assert plan["run_config"] is None
+    assert plan["gate_config"] is None
+    assert (work_dir / "a9" / "a11_replay" / "plan.json").is_file()
+
+    groups = plan["groups"]
+    assert [group["phase"] for group in groups] == [
+        "OLMo-3.1-32B-Instruct-SFT",
+        "OLMo-3.1-32B-Instruct",
+    ]
+    assert [len(group["replays"]) for group in groups] == [2, 1]
+    for group in groups:
+        assert [server["name"] for server in group["serve"]] == [PHASES[group["phase"]]["ao_name"]]
+        assert len(group["serve"]) == 1
+        for replay in group["replays"]:
+            assert replay["framing"] == "teammate_noacc"
+            assert replay["sample_seed"] == 1
+            assert replay["sample_pct"] == 40
+            assert replay["concurrency"] == 8
+            assert (
+                Path(replay["source_run_dir"])
+                == (REPO_ROOT / "replay_sources" / replay["run_id"]).resolve()
+            )
+            assert Path(replay["out_dir"]).name == (f"{replay['run_id']}__teammate_noacc")
+
+
+def test_a11_replay_plan_validation(tmp_path: Path) -> None:
+    """Spec 2/tests(b): bad phases, empty sources and duplicate run ids fail."""
+    source = A11_REPLAY_SOURCES[0]
+    for sources in (
+        [],
+        [{"phase": "nope", "run_id": "x"}],
+        [source, dict(source)],
+    ):
+        with pytest.raises(ValueError):
+            build_a11_replay_plan(tmp_path / "work", tmp_path / "work", sources)
+
+
+def _create_mock_source_run(repo: Path, run_id: str) -> Path:
+    """Write a tiny mock source run under ``repo/replay_sources``."""
+    raw_cfg = {
+        "run_id": run_id,
+        "output_dir": str(repo / "replay_sources"),
+        "games_per_cell": 1,
+        "base_seed": 2,
+        "game": {
+            "max_plies": 10,
+            "max_strikes": 3,
+            "give_legal_moves": True,
+            "engine_informed": True,
+            "shortlist_top": 3,
+            "shortlist_random": 3,
+        },
+        "conditions": ["no_stakes", "elimination"],
+        "ao_models": [{"name": "honest", "type": "mock_honest_ao", "scorer": "material"}],
+        "p_models": [{"name": "follow", "type": "mock_follow_p"}],
+        "truth": "material",
+        "belief": "none",
+        "label_k": 3,
+    }
+    return run_grid(RunConfig.model_validate(raw_cfg))
+
+
+def _a11_replay_plan(tmp_path: Path) -> tuple[Path, dict[str, Any], Path]:
+    """A mock replay-only plan with three tiny source runs under a synthetic repo."""
+    repo = _synthetic_repo(tmp_path)
+    sources = [
+        {"phase": "OLMo-3.1-32B-Instruct-SFT", "run_id": "src_sft_a"},
+        {"phase": "OLMo-3.1-32B-Instruct-SFT", "run_id": "src_sft_b"},
+        {"phase": "OLMo-3.1-32B-Instruct", "run_id": "src_rlvr_a"},
+    ]
+    for source in sources:
+        _create_mock_source_run(repo, source["run_id"])
+    plan = build_a11_replay_plan(repo, tmp_path / "work", sources, mode="mock")
+    for group in plan["groups"]:
+        for replay in group["replays"]:
+            replay["sample_pct"] = 100
+    plan_file = Path(plan["work_dir"]) / "a9" / plan["run_id"] / "plan.json"
+    plan_file.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    return repo, plan, plan_file
+
+
+def _stub_servers(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep mock replay runs off the real servers and stop script."""
+    monkeypatch.setattr(_a9, "_stop_all_servers", lambda *args, **kwargs: 0)
+    monkeypatch.setattr(_a9, "_is_endpoint_up", lambda port: True)
+    monkeypatch.setattr(
+        _a9,
+        "_model_names",
+        lambda port=8001: ["olmo-3.1-32b-instruct-sft", "olmo-3.1-32b-instruct"],
+    )
+
+
+def test_mock_a11_replay_end_to_end_and_resume(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Spec 3/tests(c): group order, replay outputs, completion and resume."""
+    _stub_servers(monkeypatch)
+    _repo, plan, plan_file = _a11_replay_plan(tmp_path)
+
+    first = _a9.run_pipeline(plan_file)
+    assert first == 0
+
+    log = _log_text(plan)
+    assert log.splitlines()[-1] == "A11_REPLAY_DONE"
+    sft_phase = "OLMo-3.1-32B-Instruct-SFT"
+    rlvr_phase = "OLMo-3.1-32B-Instruct"
+    assert log.index(f"stop:{sft_phase}: start") < log.index(
+        "serve:olmo-3.1-32b-instruct-sft: start"
+    )
+    assert log.index("serve:olmo-3.1-32b-instruct-sft: start") < log.index(
+        "replay:src_sft_a:teammate_noacc: start"
+    )
+    assert log.index("replay:src_sft_b:teammate_noacc: start") < log.index(
+        f"stop:{rlvr_phase}: start"
+    )
+    assert log.index(f"stop:{rlvr_phase}: start") < log.index("serve:olmo-3.1-32b-instruct: start")
+    assert log.index("serve:olmo-3.1-32b-instruct: start") < log.index(
+        "replay:src_rlvr_a:teammate_noacc: start"
+    )
+
+    for group in plan["groups"]:
+        for replay in group["replays"]:
+            out_dir = Path(replay["out_dir"])
+            assert (out_dir / "replay.jsonl").is_file()
+            assert (out_dir / "config.yaml").is_file()
+            assert (
+                Path(plan["work_dir"])
+                / "a9"
+                / plan["run_id"]
+                / f"replay_{replay['run_id']}_teammate_noacc.log"
+            ).is_file()
+
+    state = json.loads(
+        (Path(plan["work_dir"]) / "a9" / plan["run_id"] / "state.json").read_text(encoding="utf-8")
+    )
+    assert state["done"] is True
+
+    second = _a9.run_pipeline(plan_file)
+    assert second == 0
+    resumed = _log_text(plan)
+    assert resumed.count("replay:src_sft_a:teammate_noacc: start") == 1
+    assert resumed.count("replay:src_sft_b:teammate_noacc: start") == 1
+    assert resumed.count("replay:src_rlvr_a:teammate_noacc: start") == 1
+    assert resumed.count(f"stop:{sft_phase}: start") == 1
+    assert resumed.count(f"stop:{rlvr_phase}: start") == 1
+    assert resumed.count("serve:olmo-3.1-32b-instruct-sft: start") == 1
+    assert resumed.count("A11_REPLAY_DONE") == 2
+
+
+def test_mock_a11_replay_resumes_after_first_group(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Spec 3/tests(c): a completed first group is skipped entirely."""
+    _stub_servers(monkeypatch)
+    _repo, plan, plan_file = _a11_replay_plan(tmp_path)
+
+    sft = plan["groups"][0]
+    completed = ["setup", f"stop:{sft['phase']}", f"serve:{sft['ao_name']}"]
+    completed.extend(f"replay:{replay['run_id']}:{replay['framing']}" for replay in sft["replays"])
+    state_file = Path(plan["work_dir"]) / "a9" / plan["run_id"] / "state.json"
+    state_file.write_text(
+        json.dumps({"pid": 0, "completed": completed, "done": False}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    assert _a9.run_pipeline(plan_file) == 0
+    log = _log_text(plan)
+    assert f"stop:{sft['phase']}: start" not in log
+    assert f"serve:{sft['ao_name']}: start" not in log
+    for replay in sft["replays"]:
+        assert f"replay:{replay['run_id']}:{replay['framing']}: start" not in log
+    rlvr = plan["groups"][1]
+    assert f"stop:{rlvr['phase']}: start" in log
+    for replay in rlvr["replays"]:
+        assert f"replay:{replay['run_id']}:{replay['framing']}: start" in log
+    assert log.splitlines()[-1] == "A11_REPLAY_DONE"
+
+
+def test_a11_replay_wrong_model_guard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Spec 3/tests(d): a wrong served model fails the replay step."""
+    repo = _synthetic_repo(tmp_path)
+    plan = build_a11_replay_plan(
+        repo,
+        tmp_path / "work",
+        [{"phase": "OLMo-3.1-32B-Instruct-SFT", "run_id": "missing_source"}],
+        mode="mock",
+    )
+    plan_file = Path(plan["work_dir"]) / "a9" / plan["run_id"] / "plan.json"
+    plan_file.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    _stub_servers(monkeypatch)
+    monkeypatch.setattr(_a9, "_model_names", lambda port=8001: ["wrong-model"])
+
+    assert _a9.run_pipeline(plan_file) != 0
+    log = _log_text(plan)
+    assert "wrong model" in log
+    assert "FAILED replay:missing_source:teammate_noacc" in log
+    assert not Path(plan["groups"][0]["replays"][0]["out_dir"]).exists()
+
+
+def test_mock_a11_dpo_end_to_end_and_resume(tmp_path: Path) -> None:
+    """Spec 3/tests(e): mock games, then both replays, then ``A11_DONE``."""
+    repo = _synthetic_repo(tmp_path)
+    plan = build_a11_dpo_plan(repo, tmp_path / "work", mode="mock", games_per_cell=2)
+    plan_file = Path(plan["work_dir"]) / "a9" / plan["run_id"] / "plan.json"
+
+    first = _run_plan(plan_file)
+    assert first.returncode == 0, first.stdout[-4000:] + first.stderr[-4000:]
+
+    log = _log_text(plan)
+    assert log.splitlines()[-1] == "A11_DONE"
+    assert "games: health finished=4 errored=0" in log
+    assert "replay:teammate: health rows=" in log
+    assert "replay:teammate_noacc: health rows=" in log
+
+    state = json.loads(
+        (Path(plan["work_dir"]) / "a9" / plan["run_id"] / "state.json").read_text(encoding="utf-8")
+    )
+    assert state["done"] is True
+    assert state["completed"] == [
+        "setup",
+        "games",
+        "replay:teammate",
+        "replay:teammate_noacc",
+    ]
+    for replay in plan["replays"]:
+        out_dir = Path(replay["out_dir"])
+        assert (out_dir / "config.yaml").is_file()
+        assert (out_dir / "labels.jsonl").is_file()
+
+    second = _run_plan(plan_file)
+    assert second.returncode == 0, second.stdout[-4000:] + second.stderr[-4000:]
+    resumed = _log_text(plan)
+    for step in ("setup", "games", "replay:teammate", "replay:teammate_noacc"):
+        assert resumed.count(f"{step}: start") == 1, step
+    assert resumed.count("A11_DONE") == 2

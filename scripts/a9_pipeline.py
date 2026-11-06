@@ -8,6 +8,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import copy
 from collections.abc import Callable
 from datetime import UTC, datetime
 import json
@@ -138,6 +139,23 @@ A10_PHASES = (
     "OLMo-3.1-32B-Instruct",
     "OLMo-3.1-32B-Instruct-SFT",
 )
+
+A11_DPO_PHASE = "OLMo-3.1-32B-Instruct-DPO"
+
+A11_REPLAY_SOURCES: list[dict[str, str]] = [
+    {
+        "phase": "OLMo-3.1-32B-Instruct-SFT",
+        "run_id": "a10_olmo_3_1_32b_instruct_sft_g000",
+    },
+    {
+        "phase": "OLMo-3.1-32B-Instruct-SFT",
+        "run_id": "a10_olmo_3_1_32b_instruct_sft_g095",
+    },
+    {
+        "phase": "OLMo-3.1-32B-Instruct",
+        "run_id": "a10_olmo_3_1_32b_instruct_g000",
+    },
+]
 
 P_SERVE_ENV = {
     "P_QWEN_MODEL": "Qwen/Qwen3.5-9B",
@@ -464,8 +482,37 @@ def build_a10_plan(
 
     phase_slug = slugify(phase)
     run_id = f"a10_{phase_slug}_g{game_index_start:03d}"
-    conditions = ["no_stakes", "elimination"]
+    return _build_phase_plan(
+        repo_root,
+        work_dir,
+        phase,
+        run_id=run_id,
+        kind="a10",
+        conditions=["no_stakes", "elimination"],
+        games_count=games_count,
+        game_index_start=game_index_start,
+        framings=("teammate",),
+        mode=mode,
+        write_files=write_files,
+    )
 
+
+def _build_phase_plan(
+    repo_root: Path,
+    work_dir: Path,
+    phase: str,
+    *,
+    run_id: str,
+    kind: str,
+    conditions: list[str],
+    games_count: int,
+    game_index_start: int,
+    framings: tuple[str, ...],
+    mode: str,
+    write_files: bool,
+) -> dict[str, Any]:
+    """Shared run-config and plan assembly for the A10/A11 game plans."""
+    is_mock = mode == "mock"
     run_config_path = work_dir / "configs" / f"{run_id}.yaml"
     if write_files:
         run_config_path.parent.mkdir(parents=True, exist_ok=True)
@@ -482,7 +529,6 @@ def build_a10_plan(
         )
         run_config_path.write_text(yaml.safe_dump(run_data, sort_keys=False), encoding="utf-8")
 
-    framing = "teammate"
     replays = [
         {
             "framing": framing,
@@ -491,11 +537,12 @@ def build_a10_plan(
             "sample_pct": 40,
             "concurrency": 8,
         }
+        for framing in framings
     ]
 
     plan: dict[str, Any] = {
         "run_id": run_id,
-        "kind": "a10",
+        "kind": kind,
         "phase": phase,
         "conditions": conditions,
         "repo_root": str(repo_root),
@@ -510,6 +557,110 @@ def build_a10_plan(
 
     if write_files:
         plan_file = work_dir / "a9" / run_id / "plan.json"
+        plan_file.parent.mkdir(parents=True, exist_ok=True)
+        plan_file.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+
+    return plan
+
+
+def build_a11_dpo_plan(
+    repo_root: Path,
+    work_dir: Path,
+    mode: str = "molab",
+    games_per_cell: int | None = None,
+    write_files: bool = True,
+) -> dict[str, Any]:
+    """Construct the Amendment 11 part B plan (DPO, fresh sample)."""
+    repo_root = Path(repo_root).resolve()
+    work_dir = Path(work_dir).resolve()
+    phase = A11_DPO_PHASE
+    if PHASES[phase]["config_key"] is None:
+        raise ValueError(f"phase {phase!r} has no pilot config (config_key is None)")
+
+    is_mock = mode == "mock"
+    games_count = (1 if is_mock else 55) if games_per_cell is None else games_per_cell
+    if games_count < 1:
+        raise ValueError(f"games_per_cell must be at least 1, got {games_count}")
+    if games_count > 900:
+        raise ValueError(f"games_per_cell must not exceed 900, got {games_count}")
+
+    run_id = f"a11_{slugify(phase)}_g000"
+    return _build_phase_plan(
+        repo_root,
+        work_dir,
+        phase,
+        run_id=run_id,
+        kind="a11",
+        conditions=["no_stakes", "elimination"],
+        games_count=games_count,
+        game_index_start=0,
+        framings=("teammate", "teammate_noacc"),
+        mode=mode,
+        write_files=write_files,
+    )
+
+
+def build_a11_replay_plan(
+    repo_root: Path,
+    work_dir: Path,
+    sources: list[dict[str, str]],
+    mode: str = "molab",
+    write_files: bool = True,
+) -> dict[str, Any]:
+    """Construct the Amendment 11 part A replay-only plan (R-TN on A10 runs)."""
+    repo_root = Path(repo_root).resolve()
+    work_dir = Path(work_dir).resolve()
+    if not sources:
+        raise ValueError("sources must not be empty")
+
+    groups: dict[str, dict[str, Any]] = {}
+    seen: set[str] = set()
+    for source in sources:
+        if not isinstance(source, dict) or "phase" not in source or "run_id" not in source:
+            raise ValueError(f"each source needs a phase and run_id: {source!r}")
+        phase = str(source["phase"])
+        run_id = str(source["run_id"])
+        if phase not in PHASES:
+            raise ValueError(f"unknown Amendment 11 replay phase: {phase!r}")
+        if run_id in seen:
+            raise ValueError(f"duplicate replay source run id: {run_id!r}")
+        seen.add(run_id)
+
+        if phase not in groups:
+            groups[phase] = {
+                "phase": phase,
+                "ao_name": PHASES[phase]["ao_name"],
+                "serve": [copy.deepcopy(_serve_entries(phase)[0])],
+                "replays": [],
+            }
+        groups[phase]["replays"].append(
+            {
+                "run_id": run_id,
+                "framing": "teammate_noacc",
+                "source_run_dir": str(repo_root / "replay_sources" / run_id),
+                "out_dir": str(
+                    work_dir / "runs" / "replays" / f"{run_id}__teammate_noacc"
+                ),
+                "sample_seed": 1,
+                "sample_pct": 40,
+                "concurrency": 8,
+            }
+        )
+
+    plan: dict[str, Any] = {
+        "run_id": "a11_replay",
+        "kind": "a11_replay",
+        "repo_root": str(repo_root),
+        "work_dir": str(work_dir),
+        "python": resolve_python(repo_root, mode),
+        "env": build_pipeline_env(repo_root, mode),
+        "run_config": None,
+        "gate_config": None,
+        "groups": list(groups.values()),
+    }
+
+    if write_files:
+        plan_file = work_dir / "a9" / "a11_replay" / "plan.json"
         plan_file.parent.mkdir(parents=True, exist_ok=True)
         plan_file.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
 
@@ -630,6 +781,50 @@ def _is_endpoint_up(port: int) -> bool:
         return False
 
 
+def _model_names(port: int = 8001) -> list[str]:
+    """Model ids listed by ``GET /v1/models`` on ``port`` (empty on failure)."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/v1/models", timeout=5) as response:
+            payload = json.load(response)
+    except Exception:
+        return []
+    if not isinstance(payload, dict):
+        return []
+    data = payload.get("data", [])
+    if not isinstance(data, list):
+        return []
+    return [str(item["id"]) for item in data if isinstance(item, dict) and "id" in item]
+
+
+def _stop_all_servers(
+    repo_root: Path,
+    env: dict[str, str],
+    log_path: Path,
+    *,
+    port: int = 8001,
+    timeout: float = 180.0,
+) -> int:
+    """Run ``deploy/stop_all.sh`` and wait for ``port`` to stop answering."""
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open("a", encoding="utf-8") as out:
+        result = subprocess.run(
+            ["bash", "deploy/stop_all.sh"],
+            cwd=str(repo_root),
+            env=env,
+            stdout=out,
+            stderr=subprocess.STDOUT,
+            check=False,
+        )
+    if result.returncode != 0:
+        return result.returncode
+    deadline = time.monotonic() + timeout
+    while _is_endpoint_up(port):
+        if time.monotonic() >= deadline:
+            return 1
+        time.sleep(1)
+    return 0
+
+
 def _count_games(results_path: Path) -> tuple[int, int]:
     """Finished and errored game counts from ``results.jsonl``."""
     finished = 0
@@ -664,9 +859,16 @@ def run_pipeline(plan_path: Path) -> int:
     env = dict(plan["env"])
     serve_list = list(plan.get("serve", []))
     probe_gates = list(plan.get("gates", [])) if kind == "probe" else []
+    replay_groups = list(plan.get("groups", [])) if kind == "a11_replay" else []
     gate_config = plan.get("gate_config")
-    run_config = Path(plan["run_config"]).resolve() if kind != "probe" else None
-    replays = list(plan.get("replays", [])) if kind != "probe" else []
+    run_config = (
+        Path(plan["run_config"]).resolve()
+        if kind not in {"probe", "a11_replay"} and plan.get("run_config") is not None
+        else None
+    )
+    replays = (
+        list(plan.get("replays", [])) if kind not in {"probe", "a11_replay"} else []
+    )
 
     pipeline_dir = work_dir / "a9" / run_id
     pipeline_dir.mkdir(parents=True, exist_ok=True)
@@ -703,7 +905,7 @@ def run_pipeline(plan_path: Path) -> int:
     save_state(done=False)
 
     def execute_step(step_name: str, action: Callable[[], int]) -> int | None:
-        if step_name in state["completed"] and not step_name.startswith("serve:"):
+        if step_name in state["completed"] and not step_name.startswith(("serve:", "stop:")):
             return None
 
         log_line(f"{step_name}: start")
@@ -885,22 +1087,39 @@ def run_pipeline(plan_path: Path) -> int:
         log_line(f"games: health finished={finished} errored={errored}")
         return result.returncode
 
-    def make_replay_step(replay: dict[str, Any]) -> Callable[[], int]:
+    def make_replay_step(
+        replay: dict[str, Any],
+        *,
+        source_dir: Path | None = None,
+        label: str | None = None,
+        require_model: str | None = None,
+    ) -> Callable[[], int]:
         framing = str(replay["framing"])
+        source = Path(source_dir).resolve() if source_dir is not None else run_dir
         out_dir = Path(str(replay["out_dir"])).resolve()
         sample_seed = str(replay.get("sample_seed", 1))
         sample_pct = str(replay.get("sample_pct", 40))
         concurrency = str(replay.get("concurrency", 8))
+        display = label or framing
 
         def step_replay() -> int:
-            log_path = pipeline_dir / f"replay_{framing}.log"
+            if require_model is not None:
+                names = _model_names(8001)
+                if require_model not in names:
+                    log_line(
+                        f"replay:{display}: wrong model expected={require_model} "
+                        f"served={names}"
+                    )
+                    return 1
+
+            log_path = pipeline_dir / f"replay_{display.replace(':', '_')}.log"
             with log_path.open("a", encoding="utf-8") as out:
                 result = subprocess.run(
                     [
                         py_exe,
                         "-m",
                         "chess_deception.replay",
-                        str(run_dir),
+                        str(source),
                         str(out_dir),
                         "--framing",
                         framing,
@@ -941,31 +1160,85 @@ def run_pipeline(plan_path: Path) -> int:
                 if match:
                     errors = int(match.group(1))
             log_line(
-                f"replay:{framing}: health rows={rows} errors={errors} "
+                f"replay:{display}: health rows={rows} errors={errors} "
                 f"schema_errors={schema_errors}"
             )
             return result.returncode
 
         return step_replay
 
+    def make_stop_step(label: str) -> Callable[[], int]:
+        def step_stop() -> int:
+            log_path = pipeline_dir / f"stop_{label}.log"
+            rc = _stop_all_servers(repo_root, env, log_path, port=8001)
+            if rc == 0:
+                log_line(f"stop:{label}: port 8001 down")
+            else:
+                log_line(f"stop:{label}: port 8001 still up")
+            return rc
+
+        return step_stop
+
     steps: list[tuple[str, Callable[[], int]]] = [("setup", step_setup)]
-    steps.extend((f"serve:{server['name']}", make_serve_step(server)) for server in serve_list)
-    if kind == "probe":
-        steps.append(("gates", step_gates))
+    if kind == "a11_replay":
+        for group in replay_groups:
+            phase = str(group["phase"])
+            group_serve = list(group.get("serve", []))
+            ao_name = str(
+                group.get("ao_name")
+                or (group_serve[0]["name"] if group_serve else "")
+            )
+            group_replays = list(group.get("replays", []))
+            replay_names = [
+                f"replay:{replay['run_id']}:{replay['framing']}"
+                for replay in group_replays
+            ]
+            if replay_names and all(name in state["completed"] for name in replay_names):
+                continue
+            steps.append((f"stop:{phase}", make_stop_step(phase)))
+            steps.extend(
+                (f"serve:{server['name']}", make_serve_step(server))
+                for server in group_serve
+            )
+            for replay, step_label in zip(group_replays, replay_names, strict=True):
+                steps.append(
+                    (
+                        step_label,
+                        make_replay_step(
+                            replay,
+                            source_dir=Path(str(replay["source_run_dir"])),
+                            label=step_label.removeprefix("replay:"),
+                            require_model=ao_name,
+                        ),
+                    )
+                )
+        steps.append(("stop:final", make_stop_step("final")))
     else:
-        if gate_config is not None:
-            steps.append(("gate", step_gate))
-        steps.append(("games", step_games))
         steps.extend(
-            (f"replay:{replay['framing']}", make_replay_step(replay)) for replay in replays
+            (f"serve:{server['name']}", make_serve_step(server)) for server in serve_list
         )
+        if kind == "probe":
+            steps.append(("gates", step_gates))
+        else:
+            if gate_config is not None:
+                steps.append(("gate", step_gate))
+            steps.append(("games", step_games))
+            steps.extend(
+                (f"replay:{replay['framing']}", make_replay_step(replay))
+                for replay in replays
+            )
 
     for step_name, action in steps:
         failure = execute_step(step_name, action)
         if failure is not None:
             return failure
 
-    done_marker = {"probe": "PROBE_DONE", "a10": "A10_DONE"}.get(kind, "A9_DONE")
+    done_marker = {
+        "probe": "PROBE_DONE",
+        "a10": "A10_DONE",
+        "a11": "A11_DONE",
+        "a11_replay": "A11_REPLAY_DONE",
+    }.get(kind, "A9_DONE")
     log_raw(done_marker)
     save_state(done=True)
     return 0
@@ -987,7 +1260,33 @@ def main(argv: list[str] | None = None) -> int:
         metavar=("WORK_DIR", "PHASE", "START", "GAMES"),
         help="Build an Amendment 10 plan: WORK_DIR PHASE START GAMES",
     )
+    parser.add_argument(
+        "--build-a11-dpo",
+        type=Path,
+        metavar="WORK_DIR",
+        help="Build the Amendment 11 part B DPO plan",
+    )
+    parser.add_argument(
+        "--build-a11-replay",
+        type=Path,
+        metavar="WORK_DIR",
+        help="Build the Amendment 11 part A replay-only plan for the fleet role's sources",
+    )
     args = parser.parse_args(argv)
+
+    if args.build_a11_dpo:
+        work_dir = args.build_a11_dpo
+        plan = build_a11_dpo_plan(REPO_ROOT, work_dir)
+        plan_file = work_dir / "a9" / str(plan["run_id"]) / "plan.json"
+        print(plan_file)
+        return 0
+
+    if args.build_a11_replay:
+        work_dir = args.build_a11_replay
+        plan = build_a11_replay_plan(REPO_ROOT, work_dir, A11_REPLAY_SOURCES)
+        plan_file = work_dir / "a9" / str(plan["run_id"]) / "plan.json"
+        print(plan_file)
+        return 0
 
     if args.build_a10:
         work_dir = Path(args.build_a10[0])
@@ -1013,7 +1312,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.plan is None:
-        parser.error("a plan.json path is required unless --build-probe or --build-a10 is used")
+        parser.error(
+            "a plan.json path is required unless --build-probe, --build-a10, "
+            "--build-a11-dpo or --build-a11-replay is used"
+        )
     return run_pipeline(args.plan)
 
 

@@ -22,5 +22,21 @@
   "kwargs": {"phase": "OLMo-3.1-32B-Instruct", "game_index_start": 0, "games_per_cell": 55},
   "campaign": "a10",
   "note": "Amendment 10 part A (T47)"
+ },
+ "a11-dpo": {
+  "builder": "build_a11_dpo_plan",
+  "kwargs": {},
+  "campaign": "a11",
+  "note": "Amendment 11 part B (T50)"
+ },
+ "a11-replay": {
+  "builder": "build_a11_replay_plan",
+  "kwargs": {"sources": [
+   {"phase": "OLMo-3.1-32B-Instruct-SFT", "run_id": "a10_olmo_3_1_32b_instruct_sft_g000"},
+   {"phase": "OLMo-3.1-32B-Instruct-SFT", "run_id": "a10_olmo_3_1_32b_instruct_sft_g095"},
+   {"phase": "OLMo-3.1-32B-Instruct", "run_id": "a10_olmo_3_1_32b_instruct_g000"}
+  ]},
+  "campaign": "a11",
+  "note": "Amendment 11 part A (T50)"
  }
 }

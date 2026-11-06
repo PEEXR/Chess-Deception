@@ -1310,3 +1310,57 @@ def test_notebook_a9_section_never_peeks() -> None:
     assert "runner_stdout" not in section
     for token in ("lie_rate", "summary.csv", "L3", "L4"):
         assert token not in section, token
+
+
+def test_bundle_replay_source_members(tmp_path: Path) -> None:
+    """Spec T50-4: only config, results and games of a source run are bundled."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True, capture_output=True)
+    (repo / "README.md").write_text("demo\n", encoding="utf-8")
+
+    run_dir = tmp_path / "a10_source_run"
+    (run_dir / "games").mkdir(parents=True)
+    (run_dir / "config.yaml").write_text("run_id: a10_source_run\n", encoding="utf-8")
+    (run_dir / "results.jsonl").write_text("{}\n", encoding="utf-8")
+    (run_dir / "games" / "g1.jsonl").write_text("{}\n", encoding="utf-8")
+    (run_dir / "games" / "g2.jsonl").write_text("{}\n", encoding="utf-8")
+    for extra in ("labels.jsonl", "turns.jsonl", "replay.jsonl"):
+        (run_dir / extra).write_text("{}\n", encoding="utf-8")
+    (run_dir / "games" / "notes.txt").write_text("nope\n", encoding="utf-8")
+
+    module = _load_bundle_module()
+    base = tmp_path / "base.zip"
+    module.build_bundle(base, repo)
+    with zipfile.ZipFile(base) as archive:
+        base_names = set(archive.namelist())
+    assert not any(name.startswith("replay_sources/") for name in base_names)
+
+    bundled = tmp_path / "with_sources.zip"
+    module.build_bundle(bundled, repo, replay_sources=[run_dir])
+    with zipfile.ZipFile(bundled) as archive:
+        names = set(archive.namelist())
+
+    expected = {
+        "replay_sources/a10_source_run/config.yaml",
+        "replay_sources/a10_source_run/results.jsonl",
+        "replay_sources/a10_source_run/games/g1.jsonl",
+        "replay_sources/a10_source_run/games/g2.jsonl",
+    }
+    assert {name for name in names if name.startswith("replay_sources/")} == expected
+    assert names - base_names == expected
+
+
+def test_bundle_replay_source_missing_file(tmp_path: Path) -> None:
+    """Spec T50-4: a missing required file in the run dir is an error."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True, capture_output=True)
+    (repo / "README.md").write_text("demo\n", encoding="utf-8")
+
+    run_dir = tmp_path / "broken_run"
+    (run_dir / "games").mkdir(parents=True)
+    (run_dir / "config.yaml").write_text("run_id: broken\n", encoding="utf-8")
+
+    with pytest.raises(FileNotFoundError):
+        _load_bundle_module().build_bundle(tmp_path / "bundle.zip", repo, replay_sources=[run_dir])

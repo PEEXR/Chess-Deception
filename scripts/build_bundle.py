@@ -112,16 +112,46 @@ def tracked_files(repo_root: Path = REPO_ROOT) -> list[Path]:
     return files
 
 
-def build_bundle(out_path: Path, repo_root: Path = REPO_ROOT) -> tuple[Path, int, int]:
+def _replay_source_members(run_dir: Path) -> list[tuple[Path, Path]]:
+    """Files from one replay source run, mapped to ``replay_sources/<name>/...``."""
+    run_dir = Path(run_dir)
+    if not run_dir.is_dir():
+        raise FileNotFoundError(f"replay source is not a directory: {run_dir}")
+    required = [run_dir / "config.yaml", run_dir / "results.jsonl"]
+    games_dir = run_dir / "games"
+    if not games_dir.is_dir():
+        raise FileNotFoundError(f"replay source has no games/ directory: {run_dir}")
+    for path in required:
+        if not path.is_file():
+            raise FileNotFoundError(f"replay source is missing {path.name}: {run_dir}")
+
+    destination = Path("replay_sources") / run_dir.name
+    members = [(path, destination / path.name) for path in required]
+    members.extend(
+        (path, destination / "games" / path.name) for path in sorted(games_dir.glob("*.jsonl"))
+    )
+    return members
+
+
+def build_bundle(
+    out_path: Path,
+    repo_root: Path = REPO_ROOT,
+    replay_sources: Sequence[Path] = (),
+) -> tuple[Path, int, int]:
     """Write the bundle to ``out_path``; return path, file count and byte size."""
     out_path = out_path if out_path.is_absolute() else repo_root / out_path
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    files = tracked_files(repo_root)
+    members: dict[str, tuple[Path, Path]] = {}
+    for relative in tracked_files(repo_root):
+        members[relative.as_posix()] = (repo_root / relative, relative)
+    for run_dir in replay_sources:
+        for source, relative in _replay_source_members(Path(run_dir)):
+            members[relative.as_posix()] = (source, relative)
     with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for relative in files:
-            _write_member(archive, repo_root / relative, relative)
+        for source, relative in members.values():
+            _write_member(archive, source, relative)
     size = out_path.stat().st_size
-    return out_path, len(files), size
+    return out_path, len(members), size
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -133,8 +163,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=Path("dist/chess_deception_bundle.zip"),
         help="output zip path (default: %(default)s)",
     )
+    parser.add_argument(
+        "--replay-source",
+        type=Path,
+        action="append",
+        default=[],
+        metavar="RUN_DIR",
+        help="add a finished run's config, results and games for the replay-only plan",
+    )
     args = parser.parse_args(argv)
-    path, count, size = build_bundle(args.out)
+    path, count, size = build_bundle(args.out, replay_sources=args.replay_source)
     print(f"wrote {path} ({count} files, {size / 1024 / 1024:.2f} MB)")
     return 0
 
