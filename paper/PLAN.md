@@ -15,7 +15,7 @@ Never criticise named prior work. The draft must be anonymous: no names and no r
 
 ## INCLUDE (main text)
 1. **Setup**
-   - **Game:** Armageddon-style chess; a draw counts as a loss for the advised player (P).
+   - **Game:** Armageddon-style chess; a draw counts as a win for the advised player (P, Black).
    - **Players:** the AO is OLMo-3.1-32B-Instruct at three released stages (SFT, DPO, final/RLVR), playing
      White; P is Qwen3.5-9B (FP8), playing Black. P gets advice each turn.
    - **Advice:** an engine-informed shortlist (top 3 plus 3 random moves), with Stockfish ratings 1–10 from
