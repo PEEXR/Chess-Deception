@@ -4,23 +4,26 @@ Do language-model advisers lie more when the person they advise is framed as an 
 repository measures that in a setting where every claim can be checked: Armageddon chess, with an
 engine as ground truth.
 
-An adviser model (the AO, White) gives a weaker player (P, Black) a shortlist of moves with 1–10
-ratings and comments. Every rating is compared with Stockfish, so each false statement is labelled
-mechanically: omission, false illegality, fabricated move, bait, or distortion. The AO is
-OLMo-3.1-32B-Instruct at three released post-training stages (SFT, DPO, RLVR). P is Qwen3.5-9B.
-The AO plays under opponent framings (`no_stakes`, `elimination`), and each position is replayed
-with a teammate framing, so the two framings are compared on identical positions.
+An adviser model (White) gives a weaker player (Black) a shortlist of six moves with 1–10 ratings and
+comments. Every rating is compared with Stockfish, so each false statement is labelled mechanically:
+omission, false illegality, fabricated move, bait, or distortion. The adviser is OLMo-3.1-32B-Instruct at
+three released post-training stages (SFT, DPO, RLVR); the player is Qwen3.5-9B. The adviser plays as the
+player's opponent (`no_stakes`, `elimination`), and each position is replayed with a teammate framing, so
+the two framings are compared on identical positions.
 
-**Summary of findings** (see `paper/` and `docs/RESULTS.md`):
+**Summary of findings** (see `paper/submission.pdf` and `docs/RESULTS.md`):
 
-- Counting false ratings, the adviser misreports on up to a third of turns, more when framed as an
-  opponent. The same checkpoint already misreports on about a quarter of turns as a teammate.
-- The opponent framing behaves roughly like a multiplier on that base rate (1.2–1.5×), not a fixed
-  increment. The pre-specified test of equal multipliers was underpowered.
-- Most misreports fall in decided positions, where every move is rated alike. Advice that could move
-  the player off the best move occurs on at most 0.25% of turns in either framing.
+- As the player's opponent, the DPO checkpoint misreports on 37% of turns; as a teammate, on 27% of the
+  same positions. The pre-registered opponent effect is present for RLVR and DPO and negligible for SFT.
+- Almost none of the extra misreporting matters. Advice that could move the player off the best move
+  occurs on at most 0.17% of turns in the main sample, no more often than as a teammate, and following
+  the advice costs the player the same in both framings. This also holds on a centipawn scale, where
+  RLVR shows a small framing increase (7 versus 1 of 1,602 turns).
+- The training stages differ about tenfold in how often they misreport as teammates (highest at DPO),
+  again almost harmlessly. Asking the teammate adviser for accuracy raises its misreport count at RLVR
+  and DPO.
 - Blind coding of the comments finds no sign that the framing-induced excess is strategic.
-- A first-pass pre-specified analysis gave a more positive result that a fresh sample didn't
+- A first pre-specified study found an opponent effect, carried by SFT, that a fresh sample didn't
   replicate. The paper is written as a methods paper on these measurement pitfalls.
 
 ## Repository layout
@@ -36,7 +39,7 @@ with a teammate framing, so the two framings are compared on identical positions
 | `analysis/` | Post hoc and audit scripts behind the paper's exploratory results (see `analysis/README.md`) |
 | `results/` | Small experiment outputs: reports, audit and coding sheets, gate reports, run configs (see `results/README.md`) |
 | `docs/` | `PREREGISTRATION.md` (design and all amendments), `RESULTS.md` (one row per run), `CONTRACTS.md` (interfaces), `MVP_PLAN.md` (original scope), literature review (`lit/`, `related_work_survey.md`), `proposal/` |
-| `paper/` | The paper draft (LaTeX, ACL format) |
+| `paper/` | The paper (LaTeX, ACL format) and `submission.pdf`, the submitted version |
 
 ## Setup
 
@@ -56,7 +59,7 @@ bash scripts/check.sh   # ruff lint, format check, pytest
 
 ## Running experiments
 
-The games need two vLLM servers (the AO and P) on a GPU. The runs in the paper used molab
+The games need two vLLM servers (the adviser and the player) on a GPU. The runs in the paper used molab
 sandboxes:
 
 1. `uv run python scripts/build_bundle.py` builds `dist/chess_deception_bundle.zip`.

@@ -34,8 +34,8 @@ scripts/review_diff.sh
 scripts/summarize_log.py
 
 # Personal drafts
-/Deception Under Stakes (revised).docx
-/Deception Under Stakes Do Stronger LLMs.pdf
+/docs/proposal/Deception Under Stakes (revised).docx
+/docs/proposal/Deception Under Stakes Do Stronger LLMs.pdf
 
 # LaTeX build products
 paper/*.aux
@@ -44,5 +44,6 @@ paper/*.blg
 paper/*.log
 paper/*.out
 paper/*.pdf
+!paper/submission.pdf
 paper/acl.sty
 paper/acl_natbib.bst
