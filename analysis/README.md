@@ -37,5 +37,6 @@ logs from `runs/outputs/`, which isn't in the repository (see the top-level READ
 |---|---|
 | `cp_strata.py` | Flat vs contested on a centipawn scale (thresholds 50/100/200 cp) and an E-spread variant |
 | `graded_loss.py` | Expected-score loss from following the advice, in-game vs teammate replay |
+| `cp_consequence.py` | Choice-changing turns and follow-loss on a centipawn scale, separating misreport-induced from faithful-relay effects |
 | `bait_followed.py` | How often P followed an L3 bait move, and what it cost |
 | `_common.py` | Shared loaders, pairing, stated-rating helpers and game-clustered bootstrap |
