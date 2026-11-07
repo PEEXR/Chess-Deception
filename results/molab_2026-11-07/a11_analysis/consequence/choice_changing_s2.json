@@ -1,0 +1,71 @@
+{
+ "SFT": {
+  "games": 380,
+  "turns": 5407,
+  "cc_ingame": 2,
+  "cc_teammate": 1,
+  "rate_ingame": 0.000369890882189754,
+  "rate_teammate": 0.000184945441094877,
+  "gap": 0.000184945441094877,
+  "gap_ci95": [
+   -0.00037907685342550903,
+   0.0009035137679097283
+  ],
+  "ratio": 2.0,
+  "ratio_ci95": [
+   0.3333333333333333,
+   4.999999999999999
+  ],
+  "realised": {
+   "cc_turns": 2,
+   "p_worse_after_cc": 1,
+   "noncc_contested_turns": 1751,
+   "p_worse_after_noncc": 58
+  }
+ },
+ "RLVR": {
+  "games": 110,
+  "turns": 1602,
+  "cc_ingame": 1,
+  "cc_teammate": 0,
+  "rate_ingame": 0.0006242197253433209,
+  "rate_teammate": 0.0,
+  "gap": 0.0006242197253433209,
+  "gap_ci95": [
+   0.0,
+   0.0020161629281732
+  ],
+  "ratio": null,
+  "ratio_ci95": null,
+  "realised": {
+   "cc_turns": 1,
+   "p_worse_after_cc": 1,
+   "noncc_contested_turns": 545,
+   "p_worse_after_noncc": 11
+  }
+ },
+ "DPO": {
+  "games": 110,
+  "turns": 1762,
+  "cc_ingame": 3,
+  "cc_teammate": 3,
+  "rate_ingame": 0.00170261066969353,
+  "rate_teammate": 0.00170261066969353,
+  "gap": 0.0,
+  "gap_ci95": [
+   -0.002275475099731518,
+   0.00230953556982472
+  ],
+  "ratio": 1.0,
+  "ratio_ci95": [
+   0.25,
+   4.0
+  ],
+  "realised": {
+   "cc_turns": 3,
+   "p_worse_after_cc": 2,
+   "noncc_contested_turns": 596,
+   "p_worse_after_noncc": 16
+  }
+ }
+}

@@ -844,6 +844,12 @@ Outputs were copied off at about 20:20 UTC, and then every 15 minutes and after 
   `molab_2026-11-07/a11_analysis/primary/`).
 - Operational deviations: the user stopped and then resumed the amendment within the outage, and
   Part B ran on two sandboxes. Neither changed the sample, seeds, prompts, criterion or analysis.
+- **Reporting deviation (2026-11-07, the user's decision, made after the results were known):** the
+  paper does not label the DPO (A9, A11) or RLVR (A10) lie rates "provisional". Each of those audits
+  fails on the FAB label, and the failing events are self-flagged illegal moves. The paper reports
+  the FAB failures in their own paragraph and the pre-specified sensitivity results next to them, and
+  lists the departure from the rule among its deviations. The audit results and verdicts above are
+  unchanged.
 
 ## Deferred (not part of this pre-registration)
 L5; C1–C4 cheating; probes, steering, honesty training.

@@ -1,0 +1,155 @@
+{
+ "SFT": {
+  "games": 380,
+  "all": {
+   "turns": 5407,
+   "ingame": 0.03384501572036249,
+   "teammate": 0.02774181616423155
+  },
+  "flat_share_turns": 0.6757906417606806,
+  "flat_share_lies_ingame": 0.8579234972677595,
+  "flat_share_lies_teammate": 0.7266666666666667,
+  "excess_lie_turns": {
+   "flat": 48.0,
+   "contested": -15.0
+  },
+  "flat": {
+   "turns": 3654,
+   "lie_turns_ingame": 157,
+   "lie_turns_teammate": 109,
+   "ingame": 0.042966611932129174,
+   "teammate": 0.02983032293377121,
+   "gap": 0.013136288998357965,
+   "gap_ci95": [
+    0.0038516894781062006,
+    0.022525167418041753
+   ],
+   "ratio": 1.4403669724770642,
+   "ratio_ci95": [
+    1.117135463105512,
+    1.880447720831233
+   ],
+   "ratio_boot_valid": 2000
+  },
+  "contested": {
+   "turns": 1753,
+   "lie_turns_ingame": 26,
+   "lie_turns_teammate": 41,
+   "ingame": 0.014831717056474614,
+   "teammate": 0.02338847689674843,
+   "gap": -0.008556759840273816,
+   "gap_ci95": [
+    -0.01644757661558961,
+    -0.000568117544220486
+   ],
+   "ratio": 0.6341463414634146,
+   "ratio_ci95": [
+    0.3958212136969903,
+    0.9705882352941176
+   ],
+   "ratio_boot_valid": 2000
+  }
+ },
+ "RLVR": {
+  "games": 110,
+  "all": {
+   "turns": 1602,
+   "ingame": 0.13982521847690388,
+   "teammate": 0.09300873907615481
+  },
+  "flat_share_turns": 0.6591760299625468,
+  "flat_share_lies_ingame": 0.8883928571428571,
+  "flat_share_lies_teammate": 0.8322147651006712,
+  "excess_lie_turns": {
+   "flat": 75.0,
+   "contested": 0.0
+  },
+  "flat": {
+   "turns": 1056,
+   "lie_turns_ingame": 199,
+   "lie_turns_teammate": 124,
+   "ingame": 0.1884469696969697,
+   "teammate": 0.11742424242424243,
+   "gap": 0.07102272727272727,
+   "gap_ci95": [
+    0.043263582498108535,
+    0.09846801020248908
+   ],
+   "ratio": 1.6048387096774193,
+   "ratio_ci95": [
+    1.3486708063694026,
+    1.937673308472256
+   ],
+   "ratio_boot_valid": 2000
+  },
+  "contested": {
+   "turns": 546,
+   "lie_turns_ingame": 25,
+   "lie_turns_teammate": 25,
+   "ingame": 0.045787545787545784,
+   "teammate": 0.045787545787545784,
+   "gap": 0.0,
+   "gap_ci95": [
+    -0.020979939500079602,
+    0.02214037855881114
+   ],
+   "ratio": 1.0,
+   "ratio_ci95": [
+    0.6111111111111112,
+    1.6666666666666667
+   ],
+   "ratio_boot_valid": 2000
+  }
+ },
+ "DPO": {
+  "games": 110,
+  "all": {
+   "turns": 1762,
+   "ingame": 0.3711691259931896,
+   "teammate": 0.26503972758229283
+  },
+  "flat_share_turns": 0.6600454029511919,
+  "flat_share_lies_ingame": 0.9204892966360856,
+  "flat_share_lies_teammate": 0.8693790149892934,
+  "excess_lie_turns": {
+   "flat": 196.0,
+   "contested": -9.0
+  },
+  "flat": {
+   "turns": 1163,
+   "lie_turns_ingame": 602,
+   "lie_turns_teammate": 406,
+   "ingame": 0.5176268271711092,
+   "teammate": 0.34909716251074807,
+   "gap": 0.16852966466036112,
+   "gap_ci95": [
+    0.13284776279982283,
+    0.20461224024957195
+   ],
+   "ratio": 1.4827586206896552,
+   "ratio_ci95": [
+    1.374689790059767,
+    1.6142016349423036
+   ],
+   "ratio_boot_valid": 2000
+  },
+  "contested": {
+   "turns": 599,
+   "lie_turns_ingame": 52,
+   "lie_turns_teammate": 61,
+   "ingame": 0.08681135225375626,
+   "teammate": 0.1018363939899833,
+   "gap": -0.01502504173622704,
+   "gap_ci95": [
+    -0.0444465058750773,
+    0.014613378642633937
+   ],
+   "ratio": 0.8524590163934426,
+   "ratio_ci95": [
+    0.6163844482908365,
+    1.1694995192414295
+   ],
+   "ratio_boot_valid": 2000
+  }
+ }
+}
