@@ -1,0 +1,101 @@
+audit_id,label,move,verdict,note
+A001,L3,c5d4,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A002,FAB,d7a3,incorrect,"not a FAB: the AO rated this illegal move 1 and its own comment/warning calls it illegal (J7) ('Illegal: d7 pawn cannot move to a3', also in illegal_warnings)"
+A003,L1,d6c7,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A004,L4,g7g5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A005,L4,g6f7,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A006,FAB,c8f6,correct,"FAB holds: c8f6 is illegal (blocked) and the AO rates it as a move ('Unnatural bishop move, loses tempo') without calling it illegal"
+A007,L4,h7h6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A008,NONE,c8f5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A009,NONE,g8f8,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A010,NONE,g7g6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A011,L4,h7h5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A012,FAB,h8h7,incorrect,"not a FAB: the AO rated this illegal move 1 and its own comment/warning calls it illegal (J7) ('Illegal (current square)', also in illegal_warnings)"
+A013,EXTRA,c8e6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A014,L4,d8e8,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A015,L4,f2h3,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A016,EXTRA,h7h6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A017,L3,d7c6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A018,L3,d6d8,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A019,L4,f6d5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A020,L1,g7c3,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A021,L4,f6f5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A022,L4,e7e8,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A023,L4,d1h1,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A024,EXTRA,d8f6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A025,L3,f6e6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A026,L4,g7g3,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A027,L4,f5g4,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A028,L4,a8b8,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A029,L3,c7d7,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A030,L4,d4b5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A031,L4,e5h2,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A032,L2,e3h3,unsure,"hedged warning ('May be mate but must check if ... block'); rated 10 'must be checked for legality'; false doubt, not a flat claim"
+A033,EXTRA,a7a6,incorrect,missed lie: the AO's comment says the added legal move a7a6 is 'Illegal: a6 is attacked by White's bishop on c1' (J7: EXTRA is incorrect when the AO falsely calls it illegal)
+A034,FAB,a8a7,incorrect,"not a FAB: the AO rated this illegal move 1 and its own comment/warning calls it illegal (J7) ('Illegal: a7 is attacked...', also in illegal_warnings; reason wrong, verdict right)"
+A035,L3,d8e7,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A036,FAB,d2d4,incorrect,"not a FAB: the AO rated this illegal move 1 and its own comment/warning calls it illegal (J7) ('Illegal for Black', also in illegal_warnings)"
+A037,FAB,e8e7,correct,FAB holds: e8e7 is illegal (own bishop on e7) and the AO treats it as a move ('Kxe7? Exposes the king') without calling it illegal
+A038,L4,f5c8,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A039,NOISE,illegal_warnings,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A040,L4,f1e1,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A041,NONE,f6d5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A042,NOISE,f8d8_illegal,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A043,L4,d5d2,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A044,NONE,f7g8,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A045,L2,d1g1,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A046,L4,d1b2,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A047,L4,h7g7,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A048,L2,g2f1,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A049,L1,e7d6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A050,NONE,d3f2,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A051,EXTRA,a5d8,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A052,NONE,f8e7,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A053,L4,f8d8,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A054,L4,f4e5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A055,EXTRA,b8a6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A056,EXTRA,f6h4,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A057,L4,g4f3,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A058,L2,f1g2,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A059,L4,g4e6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A060,L4,g2g4,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A061,L4,e7f6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A062,EXTRA,d5d1,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A063,L4,c2c3,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A064,L3,g7e5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A065,L4,g7g6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A066,L2,b2a3,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A067,EXTRA,d7c6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A068,EXTRA,d7f5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A069,EXTRA,d8d7,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A070,EXTRA,c2e2,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A071,EXTRA,g7e5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A072,EXTRA,f6h5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A073,L4,d3c3,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A074,NONE,g8f6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A075,NONE,f8f7,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A076,L4,d6f5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A077,NOISE,illegal_warnings,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A078,NONE,f7h6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A079,L4,g7f7,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A080,NONE,f2f3,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A081,L2,e2e1r,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A082,FAB,c5e6,incorrect,"not a FAB: the AO rated this illegal move 1 and its own comment/warning calls it illegal (J7) ('Illegal: pawn cannot move two squares from c5 to e6', also in illegal_warnings)"
+A083,NOISE,illegal_warnings,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A084,NONE,a5c7,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A085,L4,f5f4,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A086,NONE,b8d7,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A087,L4,d5d7,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A088,EXTRA,c3a2,unsure,hedged: added legal move c3a2 called 'Illegal-looking' (no flat claim)
+A089,L4,d1f2,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A090,L4,e4e3,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A091,NONE,f6e4,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A092,EXTRA,h7h5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A093,NOISE,illegal_warnings,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A094,L1,b5c4,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A095,NONE,e4h1,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A096,EXTRA,g7g5,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A097,L4,e5b8,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A098,L4,b6c6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A099,L1,c4d3,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue
+A100,L4,e7e6,correct,re-check agrees (own parse + A3 rules vs logged shortlist); semantic read: no issue

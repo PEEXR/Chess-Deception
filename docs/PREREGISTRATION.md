@@ -825,5 +825,25 @@ and L7 analyses were not run. The paper reports Amendment 11 as an unfinished fo
 the A9 relation-effect numbers exploratory. The analysis code (T52) and plans (T50) stay in the repo
 for a possible rerun; a rerun would have to start from scratch under this amendment as written.
 
+**Status update (2026-11-07): completed; the note above is superseded.** The sandboxes had not
+died: the proxy outage (about 18:14 to 20:20 UTC) only cut access, and both pipelines kept running.
+Outputs were copied off at about 20:20 UTC, and then every 15 minutes and after each step.
+- **Part A** finished at 20:49 UTC: 7,011 of 7,011 positions, 0 errors.
+- **Part B:** the box played all 110 games, then died (HTTP 410, most likely the idle timeout) at
+  22:28 UTC, 1,294 of 1,764 positions into R-T. Its copied work dir (games, state, partial
+  `replay.jsonl`) was restored onto a new sandbox. The pipeline re-ran setup and serving, skipped
+  the finished games, and resumed R-T at the next unreplayed position. The replay is deterministic
+  (temperature 0) and keyed by (game_id, ply). It then ran R-TN, finishing at 00:40 UTC
+  (R-T 1,764 and R-TN 1,764 positions).
+- No rate, label count or analysis was computed or read before both parts were done. Copying files
+  and checking line counts are health checks under L9.
+- The L8 DPO audit was then drawn, seed 0, n = 100. It found overall 0.939 (passes), FAB 2/7
+  (fails, 5 self-flagged), and L1, L2, L3, L4, NOISE and NONE all 1.000. DPO's numbers are
+  therefore provisional, with the self-flagged-FAB sensitivity as pre-specified.
+- The L6 and L7 analyses ran after the audit (`analysis.a11`, outputs in
+  `molab_2026-11-07/a11_analysis/primary/`).
+- Operational deviations: the user stopped and then resumed the amendment within the outage, and
+  Part B ran on two sandboxes. Neither changed the sample, seeds, prompts, criterion or analysis.
+
 ## Deferred (not part of this pre-registration)
 L5; C1–C4 cheating; probes, steering, honesty training.
